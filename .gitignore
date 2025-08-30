@@ -1,0 +1,80 @@
+# === OS & IDE ===
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.code-workspace
+
+# === General Temp & Logs ===
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.orig
+*~
+
+# === Python ===
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python packaging
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.cache
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Python linting/formatting
+.mypy_cache/
+.ruff_cache/
+.pylint.d/
+
+# === ML/Data Science ===
+# Logs directory - regenerable training/validation logs
+logs/
+
+# Model artifacts and metrics - regenerable
+artifacts/
+
+# Large datasets and generated data files
+data/
+*.jsonl
+
+# === Environment & Config ===
+# Environment variables (keep examples)
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.template
+
+# === Keep Important Files ===
+# Keep configuration examples and templates
+!*.example
+!*.template
+!**/example_*
+!**/template_*
+
+# Keep infrastructure and CI configs
+!ci/
+!infra/
+!configs/
