@@ -1,0 +1,13 @@
+{
+  "model_state_dict": "mock_model_step_50",
+  "optimizer_state_dict": "mock_optimizer_step_50",
+  "step": 50,
+  "metrics": {
+    "total_loss": 0.29538909892309606,
+    "action_ce_loss": 0.2067723692461672,
+    "risk_l1_loss": 0.08861672967692882,
+    "action_accuracy": 0.7553655425175501
+  },
+  "vocab_size": 20,
+  "hidden_dim": 512
+}

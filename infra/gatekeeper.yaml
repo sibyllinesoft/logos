@@ -1,0 +1,250 @@
+# CI Gatekeeper Configuration
+# Defines quality gates that must pass for variant promotion
+
+meta:
+  description: "Quality gates for Constrained S-Expression Agent variants"
+  version: "1.0"
+  
+# Gate definitions
+gates:
+  # Core validity gates (mandatory for all variants)
+  - name: IRValidity
+    description: "IR validity rate must be >= 99.9%"
+    metric: ir_valid_rate
+    operator: ">="
+    value: 0.999
+    mandatory: true
+    variants: ["V1", "V2", "V3", "V4", "V5", "V6", "V7"]
+    
+  - name: BudgetViolations
+    description: "Budget violations must be exactly 0"
+    metric: budget_violation_rate
+    operator: "=="
+    value: 0.0
+    mandatory: true
+    variants: ["V1", "V2", "V3", "V4", "V5", "V6", "V7"]
+    
+  - name: DominanceViolations
+    description: "Dominance violations must be exactly 0"  
+    metric: dominance_violation_rate
+    operator: "=="
+    value: 0.0
+    mandatory: true
+    variants: ["V2", "V3", "V4", "V5", "V6", "V7"]  # Not applicable to V1 point estimates
+    
+  # Test quality gates
+  - name: MutationScore
+    description: "Mutation testing score >= 80%"
+    metric: mutation_score
+    operator: ">="
+    value: 0.80
+    mandatory: true
+    variants: ["V1", "V2", "V3", "V4", "V5", "V6", "V7"]
+    
+  - name: MetaCoverage
+    description: "Metamorphic test coverage >= 70%"
+    metric: metamorphic_coverage
+    operator: ">="
+    value: 0.70
+    mandatory: true
+    variants: ["V1", "V2", "V3", "V4", "V5", "V6", "V7"]
+    
+  # Probabilistic calibration gates
+  - name: CalibrationBrier
+    description: "Oracle calibration Brier score <= 0.12"
+    metric: brier_score_oracle
+    operator: "<="
+    value: 0.12
+    mandatory: true
+    variants: ["V2", "V3", "V4", "V5", "V6", "V7"]
+    
+  - name: CredibleCoverage
+    description: "95% credible interval coverage in [0.92, 0.98]"
+    metric: ci_95_coverage
+    operator: "range"
+    range: [0.92, 0.98]
+    mandatory: true
+    variants: ["V2", "V3", "V4", "V5", "V6", "V7"]
+    
+  # Performance gates
+  - name: SuccessRate
+    description: "Episode success rate >= variant-specific threshold"
+    metric: success_rate
+    operator: ">="
+    mandatory: true
+    variant_thresholds:
+      V1: 0.75   # ≥75% success
+      V2: 0.74   # ≥ V1-1% 
+      V3: 0.73   # ≥ V2-1%
+      V4: 0.73   # parity success
+      V5: 0.73   # parity success
+      V6: 0.71   # ≥ V5-2%
+      V7: 0.81   # +10% abs success over V6
+      
+  - name: OptimalityGap
+    description: "Optimality gap <= 0.15 for solved episodes"
+    metric: optimality_gap_mean
+    operator: "<="
+    value: 0.15
+    mandatory: false
+    variants: ["V3", "V4", "V5", "V6", "V7"]
+    
+  # VOI-specific gates  
+  - name: VOICalibration
+    description: "VOI surrogate calibration ECE <= 3%"
+    metric: voi_ece
+    operator: "<="
+    value: 0.03
+    mandatory: true
+    variants: ["V3", "V4", "V5", "V6", "V7"]
+    
+  - name: EpistemicEfficiency
+    description: "Epistemic efficiency improvement vs baseline"
+    metric: epistemic_efficiency_improvement
+    operator: ">="
+    mandatory: true
+    variant_thresholds:
+      V3: -0.30  # -30% vs V2
+      V4: -0.40  # -40% critical errors
+      V5: 0.0    # maintain efficiency
+      V6: 0.0    # maintain efficiency  
+      V7: 0.1    # +10% improvement
+      
+  # Cost constraint gates (V6+)
+  - name: LambdaStability
+    description: "Lambda coefficient of variation < 0.2"
+    metric: lambda_cov
+    operator: "<="
+    value: 0.20
+    mandatory: true
+    variants: ["V6", "V7"]
+    
+  - name: BudgetRespected
+    description: "Budget constraints respected in expectation"
+    metric: budget_respected_rate
+    operator: ">="
+    value: 0.95
+    mandatory: true
+    variants: ["V6", "V7"]
+    
+  # Unlock curriculum gates (V5+)
+  - name: UnlockRate
+    description: "Curriculum unlock rate >= 90%"
+    metric: unlock_rate
+    operator: ">="
+    value: 0.90
+    mandatory: true  
+    variants: ["V5", "V6", "V7"]
+    
+  - name: QueryDecline
+    description: "Query rate decline from stage to stage"
+    metric: query_decline_rate
+    operator: ">="
+    value: 0.1  # 10% decline per stage
+    mandatory: true
+    variants: ["V5", "V6", "V7"]
+    
+  # Advanced gates (V7+)
+  - name: ParetoCompetitive
+    description: "Variant is Pareto competitive with predecessor"
+    metric: pareto_competitive
+    operator: "=="
+    value: true
+    mandatory: true
+    variants: ["V7"]
+    
+  - name: NonMyopicPilot
+    description: "Non-myopic VOI pilot shows improvement (behind flag)"
+    metric: non_myopic_improvement
+    operator: ">="
+    value: 0.05  # 5% improvement in pilot
+    mandatory: false
+    variants: ["V7"]
+
+# Gate groupings for different phases
+gate_groups:
+  core_validity:
+    description: "Basic system validity"
+    gates: ["IRValidity", "BudgetViolations", "DominanceViolations"]
+    
+  test_quality:
+    description: "Test suite quality metrics"
+    gates: ["MutationScore", "MetaCoverage"]
+    
+  probabilistic_quality:
+    description: "Probabilistic reasoning quality"
+    gates: ["CalibrationBrier", "CredibleCoverage", "VOICalibration"]
+    
+  performance:
+    description: "Task performance metrics" 
+    gates: ["SuccessRate", "OptimalityGap", "EpistemicEfficiency"]
+    
+  advanced_features:
+    description: "Advanced feature validation"
+    gates: ["LambdaStability", "BudgetRespected", "UnlockRate", "QueryDecline"]
+
+# Promotion rules
+promotion:
+  description: "Rules for promoting variants to next stage"
+  requirements:
+    - all_mandatory_gates_pass: true
+    - core_validity_group_pass: true
+    - test_quality_group_pass: true
+    
+  variant_specific:
+    V1:
+      additional_requirements:
+        - success_rate >= 0.75
+        - ir_valid_rate >= 0.999
+        - budget_violations == 0
+        
+    V2:
+      additional_requirements:
+        - ci_coverage in [0.92, 0.98]  
+        - brier_score <= 0.12
+        - success_rate >= V1_success_rate - 0.01
+        
+    V3:
+      additional_requirements:
+        - voi_ece <= 0.03
+        - epistemic_efficiency_improvement >= -0.30
+        - success_rate >= V2_success_rate - 0.01
+        
+    V4:
+      additional_requirements:
+        - critical_error_reduction >= 0.40
+        - parity_success: true
+        - budget_respected: true
+        
+    V5:
+      additional_requirements:
+        - unlock_rate >= 0.90
+        - query_decline_stage_to_stage: true
+        - parity_success: true
+        
+    V6:
+      additional_requirements:
+        - lambda_stability: true
+        - cost_budget_respected: true
+        - success_rate >= V5_success_rate - 0.02
+        
+    V7:
+      additional_requirements:
+        - pareto_dominance: true
+        - success_rate >= V6_success_rate + 0.10
+        - non_myopic_pilot_behind_flag: true
+
+# Reporting configuration
+reporting:
+  output_formats: ["json", "markdown", "html"]
+  include_plots: true
+  plot_types: ["success_rate", "calibration", "pareto_front", "lambda_trajectory"]
+  
+  failure_analysis:
+    include_failure_modes: true
+    include_debug_traces: true
+    max_failure_examples: 10
+    
+  comparison:
+    include_historical_comparison: true
+    baseline_variants: ["V1", "V2", "V3"]

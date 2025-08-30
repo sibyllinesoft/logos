@@ -1,0 +1,39 @@
+2025-08-30 18:37:26,918 - INFO - Starting teacher data validation
+2025-08-30 18:37:26,919 - INFO - Input files: ['data/teacher_traces/arith_traces.jsonl', 'data/teacher_traces/blocks_traces.jsonl', 'data/teacher_traces/hanoi_traces.jsonl']
+2025-08-30 18:37:26,919 - INFO - Fail on error: False
+2025-08-30 18:37:26,919 - INFO - Validating file: data/teacher_traces/arith_traces.jsonl
+2025-08-30 18:37:26,919 - ERROR - Line 14: Invalid risk_before: 1.1428571428571428
+2025-08-30 18:37:26,919 - ERROR - Line 14: Invalid risk_after: 1.1428571428571428
+2025-08-30 18:37:26,919 - ERROR - Line 15: Invalid risk_before: 1.1428571428571428
+2025-08-30 18:37:26,919 - ERROR - Line 15: Invalid risk_after: 1.1428571428571428
+2025-08-30 18:37:26,920 - ERROR - Line 21: Invalid risk_before: 1.1428571428571428
+2025-08-30 18:37:26,920 - ERROR - Line 21: Invalid risk_after: 1.1428571428571428
+2025-08-30 18:37:26,920 - ERROR - Line 22: Invalid risk_before: 1.1428571428571428
+2025-08-30 18:37:26,920 - ERROR - Line 22: Invalid risk_after: 1.1428571428571428
+2025-08-30 18:37:26,920 - ERROR - Line 51: Invalid risk_before: 3.3333333333333335
+2025-08-30 18:37:26,920 - ERROR - Line 51: Invalid risk_after: 3.3333333333333335
+2025-08-30 18:37:26,920 - ERROR - Line 52: Invalid risk_before: 3.3333333333333335
+2025-08-30 18:37:26,920 - ERROR - Line 52: Invalid risk_after: 3.3333333333333335
+2025-08-30 18:37:26,920 - INFO - File data/teacher_traces/arith_traces.jsonl: 46/52 valid records
+2025-08-30 18:37:26,920 - INFO - Validating file: data/teacher_traces/blocks_traces.jsonl
+2025-08-30 18:37:26,920 - ERROR - Line 4: Invalid risk_before: 2.0
+2025-08-30 18:37:26,921 - ERROR - Line 6: Invalid risk_before: 1.3333333333333333
+2025-08-30 18:37:26,921 - ERROR - Line 6: Invalid risk_after: 1.3233333333333333
+2025-08-30 18:37:26,921 - ERROR - Line 7: Invalid risk_before: 2.0
+2025-08-30 18:37:26,921 - ERROR - Line 7: Invalid risk_after: 1.3333333333333333
+2025-08-30 18:37:26,921 - ERROR - Line 8: Invalid risk_before: 1.3333333333333333
+2025-08-30 18:37:26,921 - ERROR - Line 10: Invalid risk_before: 2.0
+2025-08-30 18:37:26,921 - ERROR - Line 15: Invalid risk_before: 1.3333333333333333
+2025-08-30 18:37:26,921 - ERROR - Line 17: Invalid risk_before: 1.3333333333333333
+2025-08-30 18:37:26,921 - ERROR - Line 19: Invalid risk_before: 2.0
+2025-08-30 18:37:26,921 - ERROR - Line 21: Invalid risk_before: 1.3333333333333333
+2025-08-30 18:37:26,921 - INFO - File data/teacher_traces/blocks_traces.jsonl: 13/22 valid records
+2025-08-30 18:37:26,921 - INFO - Validating file: data/teacher_traces/hanoi_traces.jsonl
+2025-08-30 18:37:26,923 - INFO - File data/teacher_traces/hanoi_traces.jsonl: 112/112 valid records
+2025-08-30 18:37:26,923 - INFO - ==================================================
+2025-08-30 18:37:26,923 - INFO - Validation complete
+2025-08-30 18:37:26,923 - INFO - Files processed: 3
+2025-08-30 18:37:26,923 - INFO - Total records: 186
+2025-08-30 18:37:26,923 - INFO - Valid records: 171
+2025-08-30 18:37:26,923 - INFO - Invalid records: 15
+2025-08-30 18:37:26,923 - WARNING - ❌ 15 records failed validation

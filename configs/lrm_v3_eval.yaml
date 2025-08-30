@@ -1,0 +1,30 @@
+seed: 2025
+variant: V3
+env:
+  episodes: 200
+  domains: ["hanoi","blocks","arith"]
+  max_steps_per_episode: 200
+policy:
+  lookahead:
+    enabled: true
+    depth: 1
+    branch_cap: 16
+    time_cap_ms: 5
+  epistemics:
+    enabled: true
+    scheduler: myopic      # VOI per cost
+    voi_model: artifacts/models/lrm_v3/voi_head.pt
+    budget: { dt_ms: 2000, dollars: 0.01 }
+gates:
+  success_threshold: 0.74
+  monotone_steps_ratio: 0.95
+  teacher_match_min: 0.90
+  epistemic_efficiency_min: 0.05    # ΔRisk/ms
+  epistemic_budget_median: 2        # median epistemics ≤ 2
+  budget_violation: 0.0
+  dominance_violation: 0.0
+outputs:
+  report_json: artifacts/reports/lrm_v3_eval.json
+  report_md:   artifacts/reports/lrm_v3_eval.md
+  step_metrics: artifacts/metrics/lrm_v3_eval_steps.jsonl
+  episode_metrics: artifacts/metrics/lrm_v3_eval_episodes.jsonl

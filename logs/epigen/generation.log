@@ -1,0 +1,40 @@
+2025-08-30 19:32:22,160 - INFO - Starting epistemic trace generation with config: configs/epi_gen.yaml
+2025-08-30 19:32:22,164 - INFO - Target: 533 episodes per domain (3 domains)
+2025-08-30 19:32:22,164 - INFO - Generating traces for domain: arith
+2025-08-30 19:32:22,166 - INFO - arith: Generated 50/533 records
+2025-08-30 19:32:22,171 - INFO - arith: Generated 100/533 records
+2025-08-30 19:32:22,172 - INFO - arith: Generated 150/533 records
+2025-08-30 19:32:22,174 - INFO - arith: Generated 200/533 records
+2025-08-30 19:32:22,175 - INFO - arith: Generated 250/533 records
+2025-08-30 19:32:22,177 - INFO - arith: Generated 300/533 records
+2025-08-30 19:32:22,178 - INFO - arith: Generated 350/533 records
+2025-08-30 19:32:22,180 - INFO - arith: Generated 400/533 records
+2025-08-30 19:32:22,181 - INFO - arith: Generated 450/533 records
+2025-08-30 19:32:22,185 - INFO - arith: Generated 500/533 records
+2025-08-30 19:32:22,203 - INFO - arith: Generated 533 records, saved to data/epistemic_traces/arith_epis.jsonl
+2025-08-30 19:32:22,205 - INFO - Generating traces for domain: hanoi
+2025-08-30 19:32:22,216 - INFO - hanoi: Generated 50/533 records
+2025-08-30 19:32:22,219 - INFO - hanoi: Generated 100/533 records
+2025-08-30 19:32:22,220 - INFO - hanoi: Generated 150/533 records
+2025-08-30 19:32:22,222 - INFO - hanoi: Generated 200/533 records
+2025-08-30 19:32:22,225 - INFO - hanoi: Generated 250/533 records
+2025-08-30 19:32:22,227 - INFO - hanoi: Generated 300/533 records
+2025-08-30 19:32:22,230 - INFO - hanoi: Generated 350/533 records
+2025-08-30 19:32:22,233 - INFO - hanoi: Generated 400/533 records
+2025-08-30 19:32:22,236 - INFO - hanoi: Generated 450/533 records
+2025-08-30 19:32:22,238 - INFO - hanoi: Generated 500/533 records
+2025-08-30 19:32:22,266 - INFO - hanoi: Generated 533 records, saved to data/epistemic_traces/hanoi_epis.jsonl
+2025-08-30 19:32:22,268 - INFO - Generating traces for domain: blocks
+2025-08-30 19:32:22,271 - INFO - blocks: Generated 50/533 records
+2025-08-30 19:32:22,274 - INFO - blocks: Generated 100/533 records
+2025-08-30 19:32:22,278 - INFO - blocks: Generated 150/533 records
+2025-08-30 19:32:22,280 - INFO - blocks: Generated 200/533 records
+2025-08-30 19:32:22,287 - INFO - blocks: Generated 250/533 records
+2025-08-30 19:32:22,290 - INFO - blocks: Generated 300/533 records
+2025-08-30 19:32:22,292 - INFO - blocks: Generated 350/533 records
+2025-08-30 19:32:22,295 - INFO - blocks: Generated 400/533 records
+2025-08-30 19:32:22,298 - INFO - blocks: Generated 450/533 records
+2025-08-30 19:32:22,300 - INFO - blocks: Generated 500/533 records
+2025-08-30 19:32:22,357 - INFO - blocks: Generated 533 records, saved to data/epistemic_traces/blocks_epis.jsonl
+2025-08-30 19:32:22,362 - INFO - GENERATION COMPLETE: 1599 total records generated
+2025-08-30 19:32:22,365 - INFO - Generation successful

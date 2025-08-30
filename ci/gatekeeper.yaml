@@ -1,0 +1,87 @@
+# Gatekeeper Configuration for LRM V2 Evaluation
+# Defines acceptance gates according to TODO.md specifications
+
+gates:
+  # Core success metrics
+  success_threshold:
+    value: 0.74
+    operator: ">="
+    description: "Success rate must be >= 74%"
+    
+  monotone_steps_ratio:
+    value: 0.95
+    operator: ">="
+    description: "Monotone steps ratio must be >= 95%"
+    
+  teacher_match_min:
+    value: 0.90
+    operator: ">="
+    description: "Teacher match ratio must be >= 90% (when available)"
+    required: false  # May not be available during evaluation
+    
+  # Violation gates (must be zero)
+  budget_violation:
+    value: 0.0
+    operator: "=="
+    description: "Budget violations must be zero"
+    
+  dominance_violation:
+    value: 0.0
+    operator: "=="
+    description: "Dominance violations must be zero"
+
+# Additional validation rules
+validation:
+  ir_validity_min:
+    value: 0.999
+    operator: ">="
+    description: "IR validity must be >= 99.9%"
+    
+  reproducibility:
+    required: true
+    description: "Evaluation must be reproducible with same seed"
+
+# Report requirements
+report_requirements:
+  required_files:
+    - "artifacts/reports/lrm_v2_eval.json"
+    - "artifacts/reports/lrm_v2_eval.md"
+    - "artifacts/metrics/lrm_eval_steps.jsonl"
+    - "artifacts/metrics/lrm_eval_episodes.jsonl"
+  
+  required_json_fields:
+    - "variant"
+    - "episodes"
+    - "success_rate"
+    - "avg_monotone_steps_ratio"
+    - "budget_violation_rate"
+    - "dominance_violation_rate"
+    - "by_domain"
+    - "pass"
+
+# Extended validation rules (TODO.md requirements)
+extended_validation:
+  # Risk monotonicity: fail on non-decreasing risk for K consecutive steps
+  max_consecutive_non_decreasing: 4
+  
+  # Smoke test: require > 0 successful episodes
+  min_smoke_success_rate: 0.01
+  
+  # Progress watchdog: max percentage of episodes timing out due to no progress
+  progress_timeout_threshold: 0.10
+  
+  # Golden goals: tolerance for is_done false negatives (should be 0)
+  is_done_false_negative_tolerance: 0.0
+  
+  # Risk tolerance for occasional increases (5% tolerance)
+  risk_monotonicity_tolerance: 0.05
+  
+  # Enable/disable extended validation components
+  enable_golden_goals_validation: true
+  enable_progress_watchdog_validation: true
+  enable_lookahead_validation: true
+
+# Logging configuration
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

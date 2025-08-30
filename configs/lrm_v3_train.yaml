@@ -1,0 +1,35 @@
+seed: 2025
+device: auto
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+data:
+  train_files:
+    - data/teacher_traces/hanoi_traces.jsonl
+    - data/teacher_traces/blocks_traces.jsonl  
+    - data/teacher_traces/arith_traces.jsonl
+    - data/epistemic_traces/arith_epis.jsonl
+    - data/epistemic_traces/hanoi_epis.jsonl
+    - data/epistemic_traces/blocks_epis.jsonl
+  splits:
+    train_ids: artifacts/splits/train_ids.txt
+    valid_ids: artifacts/splits/valid_ids.txt
+    test_ids:  artifacts/splits/test_ids.txt
+training:
+  batch_size: 64
+  max_steps: 150000
+  lr: 2.5e-4
+  optimizer: adamw
+  weight_decay: 0.01
+losses:
+  action_ce_weight: 1.0
+  delta_risk_l1_weight: 0.3
+  voi_l1_weight: 0.5
+validation:
+  metric: success_rate
+  early_stop_patience: 15
+outputs:
+  ckpt_dir: artifacts/models/lrm_v3/
+  train_log: logs/lrm_v3_train.log
+  metrics_file: artifacts/metrics/lrm_v3_train.jsonl
