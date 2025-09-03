@@ -114,7 +114,8 @@ def cmd_validate(args):
     # Validate files
     if len(args.files) == 1:
         # Single file validation
-        result = validate_trace(args.files[0], validation_level)
+        guardrails = TraceGuardrailsSystem(validation_level)
+        result = guardrails.validate_trace_file(args.files[0])
         print(format_validation_result(result, args.verbose))
         
         if args.output:
@@ -146,7 +147,10 @@ def cmd_validate(args):
     
     else:
         # Batch validation
-        results = batch_validate(args.files, validation_level)
+        guardrails = TraceGuardrailsSystem(validation_level)
+        results = {}
+        for filepath in args.files:
+            results[filepath] = guardrails.validate_trace_file(filepath)
         
         valid_count = 0
         tampered_count = 0
