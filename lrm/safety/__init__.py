@@ -4,7 +4,7 @@ CRM Safety Module
 Implements safety invariants and rollback mechanisms for Cognitive Resource Management:
 
 1. Blackwell dominance checking for epistemic actions
-2. Decision-critical auto-expand guards  
+2. Decision-critical auto-expand guards
 3. Witness integrity verification
 4. State checkpointing and rollback
 5. Comprehensive guard violation tracking
@@ -15,7 +15,7 @@ from .dominance import (
     BlackwellDominanceChecker,
     DominanceResult,
     VarianceEstimate,
-    create_dominance_checker
+    create_dominance_checker,
 )
 
 from .guards import (
@@ -23,7 +23,7 @@ from .guards import (
     DecisionCriticalGuard,
     WitnessIntegrityGuard,
     GuardResult,
-    GuardViolation
+    GuardViolation,
 )
 
 from .rollback import (
@@ -31,17 +31,17 @@ from .rollback import (
     RollbackReason,
     RollbackRecord,
     StateCheckpoint,
-    IntegrityError
+    IntegrityError,
 )
 
 # V9 Hardening: Rank-flip detection
 from .rank_flip_detector import (
     RankFlipDetector,
-    RankFlipEvent, 
+    RankFlipEvent,
     RankFlipSeverity,
     ActionRanking,
     create_rank_flip_detector,
-    decision_instability_check
+    decision_instability_check,
 )
 
 # V9 Hardening: Integrated hardening system
@@ -50,45 +50,41 @@ from .hardening_integration import (
     HardeningContext,
     HardeningDecision,
     create_hardening_integrator,
-    simple_risk_function
+    simple_risk_function,
 )
 
 __all__ = [
     # Dominance checking
-    'BlackwellDominanceChecker',
-    'DominanceResult', 
-    'VarianceEstimate',
-    'create_dominance_checker',
-    
+    "BlackwellDominanceChecker",
+    "DominanceResult",
+    "VarianceEstimate",
+    "create_dominance_checker",
     # Guard system
-    'SafetyGuardSystem',
-    'DecisionCriticalGuard',
-    'WitnessIntegrityGuard', 
-    'GuardResult',
-    'GuardViolation',
-    
+    "SafetyGuardSystem",
+    "DecisionCriticalGuard",
+    "WitnessIntegrityGuard",
+    "GuardResult",
+    "GuardViolation",
     # Rollback management
-    'RollbackManager',
-    'RollbackReason',
-    'RollbackRecord',
-    'StateCheckpoint',
-    'IntegrityError',
-    
+    "RollbackManager",
+    "RollbackReason",
+    "RollbackRecord",
+    "StateCheckpoint",
+    "IntegrityError",
     # V9 Hardening: Rank-flip detection
-    'RankFlipDetector',
-    'RankFlipEvent',
-    'RankFlipSeverity', 
-    'ActionRanking',
-    'create_rank_flip_detector',
-    'decision_instability_check',
-    
+    "RankFlipDetector",
+    "RankFlipEvent",
+    "RankFlipSeverity",
+    "ActionRanking",
+    "create_rank_flip_detector",
+    "decision_instability_check",
     # V9 Hardening: Integrated hardening system
-    'HardeningIntegrator',
-    'HardeningContext',
-    'HardeningDecision', 
-    'create_hardening_integrator',
-    'simple_risk_function'
+    "HardeningIntegrator",
+    "HardeningContext",
+    "HardeningDecision",
+    "create_hardening_integrator",
+    "simple_risk_function",
 ]
 
 # Version info
-__version__ = '1.0.0'
+__version__ = "1.0.0"

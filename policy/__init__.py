@@ -8,4 +8,4 @@ through lookahead search.
 
 from .search_light import OnePlyLookahead, LookaheadConfig, create_lookahead_from_config
 
-__all__ = ['OnePlyLookahead', 'LookaheadConfig', 'create_lookahead_from_config']
+__all__ = ["OnePlyLookahead", "LookaheadConfig", "create_lookahead_from_config"]

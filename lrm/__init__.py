@@ -19,14 +19,14 @@ from .shape_invariants import (
 )
 
 __all__ = [
-    'ShapeValidator',
-    'ShapeViolationError', 
-    'ShapeSpec',
-    'get_validator',
-    'set_validator_strict',
-    'validate_lrm_forward',
-    'validate_shapes',
-    'shape_validation_disabled',
-    'log_training_step_shapes',
-    'create_shape_summary',
+    "ShapeValidator",
+    "ShapeViolationError",
+    "ShapeSpec",
+    "get_validator",
+    "set_validator_strict",
+    "validate_lrm_forward",
+    "validate_shapes",
+    "shape_validation_disabled",
+    "log_training_step_shapes",
+    "create_shape_summary",
 ]

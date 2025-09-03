@@ -22,9 +22,4 @@ Features:
 from .buffer import ReplayBuffer, Experience
 from .priority import PriorityManager, PriorityConfig
 
-__all__ = [
-    'ReplayBuffer',
-    'Experience', 
-    'PriorityManager',
-    'PriorityConfig'
-]
+__all__ = ["ReplayBuffer", "Experience", "PriorityManager", "PriorityConfig"]

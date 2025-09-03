@@ -20,32 +20,32 @@ Technical Specifications:
 
 Integration:
 - Compatible with all six cognitive games from Phase 2
-- Integrates with IR validator for dominance checking  
+- Integrates with IR validator for dominance checking
 - Supports 4D cost vectors (Δt, ΔE, Δ$, Δrisk)
 - Policy/value distillation for LRM training
 """
 
 from .voi_mcts import VOIMCTSSearcher, MCTSNode, SearchConfig
 from .blackwell import BlackwellPruner, DominanceChecker
-from .progressive_widen import ProgressiveWidener, WideningConfig  
+from .progressive_widen import ProgressiveWidener, WideningConfig
 from .transpo import TranspositionTable, CanonicalStateHash
 from .budget_controller import BudgetController, LagrangianController
 from .ir_integration import VOIMCTSGameIntegrator, create_game_integrator
 
 __all__ = [
-    'VOIMCTSSearcher',
-    'MCTSNode', 
-    'SearchConfig',
-    'BlackwellPruner',
-    'DominanceChecker',
-    'ProgressiveWidener',
-    'WideningConfig',
-    'TranspositionTable',
-    'CanonicalStateHash',
-    'BudgetController',
-    'LagrangianController',
-    'VOIMCTSGameIntegrator',
-    'create_game_integrator'
+    "VOIMCTSSearcher",
+    "MCTSNode",
+    "SearchConfig",
+    "BlackwellPruner",
+    "DominanceChecker",
+    "ProgressiveWidener",
+    "WideningConfig",
+    "TranspositionTable",
+    "CanonicalStateHash",
+    "BudgetController",
+    "LagrangianController",
+    "VOIMCTSGameIntegrator",
+    "create_game_integrator",
 ]
 
 __version__ = "1.0.0"

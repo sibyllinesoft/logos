@@ -17,18 +17,14 @@ import json
 import time
 from datetime import datetime, timedelta
 from dataclasses import dataclass, asdict
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Tuple
 from pathlib import Path
 import numpy as np
-import pandas as pd
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, jsonify, request
 from flask_socketio import SocketIO, emit
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
-from io import BytesIO
-import base64
 
 import sys
+
 sys.path.append(str(Path(__file__).parent.parent))
 
 from simulator.telemetry_v2 import TelemetryCollector
@@ -39,142 +35,152 @@ from monitoring.safety_gates_monitor import SafetyGatesMonitor
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 @dataclass
 class DashboardMetrics:
     """Real-time dashboard metrics"""
+
     timestamp: datetime
-    
+
     # Safety metrics (critical)
     dominance_count: int
     dominance_24h: int
     safety_status: str  # "SAFE", "WARNING", "CRITICAL"
-    
+
     # Memory and performance
     memory_p95: float
     forced_expand_rate: float
     memory_pressure_trend: str  # "STABLE", "INCREASING", "DECREASING"
-    
+
     # Variety metrics
     variety_index: float
     phi_coverage: float
     alpha_current: float
     alpha_target: float
-    
+
     # Statistical performance
     cuped_uplift: float
     cuped_ci_lower: float
     cuped_ci_upper: float
     baseline_performance: float
     variety_performance: float
-    
+
     # Calibration
     overall_ece: float
     coverage_rate: float
     calibration_buckets: Dict[str, float]
-    
+
     # System health
     pipeline_health: str  # "HEALTHY", "DEGRADED", "FAILING"
     recent_alerts: int
     uptime_hours: float
 
+
 class ProductionDashboard:
     """Real-time production dashboard for human operators"""
-    
-    def __init__(self,
-                 telemetry: TelemetryCollector,
-                 variety_mixer: VarietyMixer,
-                 safety_monitor: SafetyGatesMonitor):
+
+    def __init__(
+        self,
+        telemetry: TelemetryCollector,
+        variety_mixer: VarietyMixer,
+        safety_monitor: SafetyGatesMonitor,
+    ):
         self.telemetry = telemetry
         self.variety_mixer = variety_mixer
         self.safety_monitor = safety_monitor
         self.cuped_analyzer = CUPEDAnalyzer()
-        
+
         # Flask app for web interface
-        self.app = Flask(__name__, template_folder='templates')
-        self.app.config['SECRET_KEY'] = 'production_dashboard_key'
+        self.app = Flask(__name__, template_folder="templates")
+        self.app.config["SECRET_KEY"] = "production_dashboard_key"
         self.socketio = SocketIO(self.app, cors_allowed_origins="*")
-        
+
         # Metrics cache
         self.current_metrics = None
         self.metrics_history = []
         self.last_update = datetime.utcnow()
-        
+
         # Setup routes
         self._setup_routes()
-        
+
     def _setup_routes(self):
         """Setup Flask routes for dashboard"""
-        
-        @self.app.route('/')
+
+        @self.app.route("/")
         def dashboard():
             """Main dashboard page"""
             return self._render_dashboard()
-        
-        @self.app.route('/api/metrics')
+
+        @self.app.route("/api/metrics")
         def api_metrics():
             """API endpoint for current metrics"""
             metrics = self.get_current_metrics()
             return jsonify(asdict(metrics))
-        
-        @self.app.route('/api/history')
+
+        @self.app.route("/api/history")
         def api_history():
             """API endpoint for metrics history"""
-            hours = request.args.get('hours', 24, type=int)
+            hours = request.args.get("hours", 24, type=int)
             history = self.get_metrics_history(hours)
             return jsonify([asdict(m) for m in history])
-        
-        @self.app.route('/api/alerts')
+
+        @self.app.route("/api/alerts")
         def api_alerts():
             """API endpoint for recent alerts"""
             alerts = self.get_recent_alerts()
             return jsonify(alerts)
-        
-        @self.socketio.on('connect')
+
+        @self.socketio.on("connect")
         def handle_connect():
             """Handle WebSocket connection"""
             logger.info("Dashboard client connected")
             # Send initial metrics
             metrics = self.get_current_metrics()
-            emit('metrics_update', asdict(metrics))
-    
+            emit("metrics_update", asdict(metrics))
+
     def get_current_metrics(self) -> DashboardMetrics:
         """Get current dashboard metrics"""
         now = datetime.utcnow()
-        
+
         # Cache metrics for 30 seconds
-        if (self.current_metrics and 
-            (now - self.last_update).total_seconds() < 30):
+        if self.current_metrics and (now - self.last_update).total_seconds() < 30:
             return self.current_metrics
-        
+
         logger.debug("Refreshing dashboard metrics")
-        
+
         # Get recent telemetry
         recent_episodes = self.telemetry.get_recent_episodes(hours=24)
         last_hour_episodes = self.telemetry.get_recent_episodes(hours=1)
-        
+
         # Safety metrics
-        dominance_count = sum(1 for ep in recent_episodes if getattr(ep, 'dominance_events', 0) > 0)
+        dominance_count = sum(
+            1 for ep in recent_episodes if getattr(ep, "dominance_events", 0) > 0
+        )
         dominance_24h = dominance_count
-        
+
         safety_status = "SAFE"
         if dominance_count > 0:
             safety_status = "CRITICAL"
-        elif any(getattr(ep, 'forced_expand', False) for ep in last_hour_episodes):
+        elif any(getattr(ep, "forced_expand", False) for ep in last_hour_episodes):
             safety_status = "WARNING"
-        
+
         # Memory and performance metrics
-        memory_values = [getattr(ep, 'memory_p95', 0) for ep in recent_episodes]
+        memory_values = [getattr(ep, "memory_p95", 0) for ep in recent_episodes]
         memory_p95 = np.percentile(memory_values, 95) if memory_values else 0
-        
-        forced_expand_count = sum(1 for ep in recent_episodes if getattr(ep, 'forced_expand', False))
-        forced_expand_rate = forced_expand_count / len(recent_episodes) if recent_episodes else 0
-        
+
+        forced_expand_count = sum(
+            1 for ep in recent_episodes if getattr(ep, "forced_expand", False)
+        )
+        forced_expand_rate = (
+            forced_expand_count / len(recent_episodes) if recent_episodes else 0
+        )
+
         # Memory trend analysis
         if len(memory_values) >= 10:
-            recent_memory = memory_values[-len(memory_values)//3:]  # Last third
-            older_memory = memory_values[:len(memory_values)//3]    # First third
+            recent_memory = memory_values[-len(memory_values) // 3 :]  # Last third
+            older_memory = memory_values[: len(memory_values) // 3]  # First third
             memory_trend = np.mean(recent_memory) - np.mean(older_memory)
-            
+
             if abs(memory_trend) < 100:  # < 100 token change
                 memory_pressure_trend = "STABLE"
             elif memory_trend > 0:
@@ -183,29 +189,39 @@ class ProductionDashboard:
                 memory_pressure_trend = "DECREASING"
         else:
             memory_pressure_trend = "STABLE"
-        
+
         # Variety metrics
         variety_index = self.variety_mixer.calculate_variety_index()
         phi_coverage = self.variety_mixer.calculate_phi_coverage()
         alpha_current = self.variety_mixer.get_current_alpha()
         alpha_target = self.variety_mixer.get_target_alpha()
-        
+
         # Statistical performance with CUPED
-        baseline_episodes = [ep for ep in recent_episodes if getattr(ep, 'slice_type', '') == 'baseline']
-        variety_episodes = [ep for ep in recent_episodes if getattr(ep, 'slice_type', '') == 'variety']
-        
-        cuped_uplift, cuped_ci_lower, cuped_ci_upper = self._calculate_cuped_performance(recent_episodes)
+        baseline_episodes = [
+            ep for ep in recent_episodes if getattr(ep, "slice_type", "") == "baseline"
+        ]
+        variety_episodes = [
+            ep for ep in recent_episodes if getattr(ep, "slice_type", "") == "variety"
+        ]
+
+        cuped_uplift, cuped_ci_lower, cuped_ci_upper = (
+            self._calculate_cuped_performance(recent_episodes)
+        )
         baseline_performance = self._calculate_slice_performance(baseline_episodes)
         variety_performance = self._calculate_slice_performance(variety_episodes)
-        
+
         # Calibration metrics
-        overall_ece, coverage_rate, calibration_buckets = self._calculate_calibration_metrics(recent_episodes)
-        
+        overall_ece, coverage_rate, calibration_buckets = (
+            self._calculate_calibration_metrics(recent_episodes)
+        )
+
         # System health assessment
-        pipeline_health = self._assess_pipeline_health(safety_status, memory_pressure_trend, recent_episodes)
+        pipeline_health = self._assess_pipeline_health(
+            safety_status, memory_pressure_trend, recent_episodes
+        )
         recent_alerts = self._count_recent_alerts()
         uptime_hours = self._calculate_uptime()
-        
+
         # Create metrics object
         metrics = DashboardMetrics(
             timestamp=now,
@@ -229,197 +245,211 @@ class ProductionDashboard:
             calibration_buckets=calibration_buckets,
             pipeline_health=pipeline_health,
             recent_alerts=recent_alerts,
-            uptime_hours=uptime_hours
+            uptime_hours=uptime_hours,
         )
-        
+
         # Cache and store
         self.current_metrics = metrics
         self.last_update = now
         self.metrics_history.append(metrics)
-        
+
         # Keep only last 48 hours of history
         cutoff_time = now - timedelta(hours=48)
-        self.metrics_history = [m for m in self.metrics_history if m.timestamp > cutoff_time]
-        
+        self.metrics_history = [
+            m for m in self.metrics_history if m.timestamp > cutoff_time
+        ]
+
         return metrics
-    
+
     def _calculate_cuped_performance(self, episodes) -> Tuple[float, float, float]:
         """Calculate CUPED uplift with confidence intervals"""
         if len(episodes) < 30:
             return 0.0, 0.0, 0.0
-        
+
         # Extract utilities and baselines
-        utilities = [getattr(ep, 'delta_utility', 0.0) for ep in episodes]
-        baselines = [getattr(ep, 'baseline_utility', 0.0) for ep in episodes]
-        
+        utilities = [getattr(ep, "delta_utility", 0.0) for ep in episodes]
+        baselines = [getattr(ep, "baseline_utility", 0.0) for ep in episodes]
+
         # Apply CUPED
         try:
             cuped_utilities = self.cuped_analyzer.apply_cuped(utilities, baselines)
-            
+
             # Calculate confidence interval using permutation CI
             perm_ci = PermutationCI(preserve_blocks=True)
             ci_lower, ci_upper = perm_ci.compute_ci(cuped_utilities, alpha=0.05)
-            
+
             return np.mean(cuped_utilities), ci_lower, ci_upper
-            
+
         except Exception as e:
             logger.debug(f"CUPED calculation failed: {e}")
             return np.mean(utilities), np.mean(utilities), np.mean(utilities)
-    
+
     def _calculate_slice_performance(self, slice_episodes) -> float:
         """Calculate performance for specific slice"""
         if not slice_episodes:
             return 0.0
-        
-        utilities = [getattr(ep, 'delta_utility', 0.0) for ep in slice_episodes]
+
+        utilities = [getattr(ep, "delta_utility", 0.0) for ep in slice_episodes]
         return np.mean(utilities)
-    
-    def _calculate_calibration_metrics(self, episodes) -> Tuple[float, float, Dict[str, float]]:
+
+    def _calculate_calibration_metrics(
+        self, episodes
+    ) -> Tuple[float, float, Dict[str, float]]:
         """Calculate calibration metrics"""
         if len(episodes) < 10:
             return 0.0, 0.0, {}
-        
+
         # Extract confidence scores and outcomes
         predictions = []
         outcomes = []
         bucket_eces = {}
-        
+
         buckets = {}
         for ep in episodes:
-            if hasattr(ep, 'confidence_score') and hasattr(ep, 'delta_utility'):
-                bucket_id = getattr(ep, 'calibration_bucket', 'default')
+            if hasattr(ep, "confidence_score") and hasattr(ep, "delta_utility"):
+                bucket_id = getattr(ep, "calibration_bucket", "default")
                 if bucket_id not in buckets:
-                    buckets[bucket_id] = {'predictions': [], 'outcomes': []}
-                
-                buckets[bucket_id]['predictions'].append(ep.confidence_score)
-                buckets[bucket_id]['outcomes'].append(1 if ep.delta_utility > 0 else 0)
-        
+                    buckets[bucket_id] = {"predictions": [], "outcomes": []}
+
+                buckets[bucket_id]["predictions"].append(ep.confidence_score)
+                buckets[bucket_id]["outcomes"].append(1 if ep.delta_utility > 0 else 0)
+
         # Calculate ECE per bucket
         total_ece = 0.0
         total_weight = 0.0
         coverage_rates = []
-        
+
         for bucket_id, bucket_data in buckets.items():
-            if len(bucket_data['predictions']) < 5:
+            if len(bucket_data["predictions"]) < 5:
                 continue
-                
-            ece = self._calculate_ece(bucket_data['predictions'], bucket_data['outcomes'])
+
+            ece = self._calculate_ece(
+                bucket_data["predictions"], bucket_data["outcomes"]
+            )
             bucket_eces[bucket_id] = ece
-            
-            weight = len(bucket_data['predictions'])
+
+            weight = len(bucket_data["predictions"])
             total_ece += ece * weight
             total_weight += weight
-            
+
             # Coverage rate (for confidence intervals)
-            coverage = np.mean(bucket_data['outcomes'])
+            coverage = np.mean(bucket_data["outcomes"])
             coverage_rates.append(coverage)
-        
+
         overall_ece = total_ece / total_weight if total_weight > 0 else 0.0
         coverage_rate = np.mean(coverage_rates) if coverage_rates else 0.0
-        
+
         return overall_ece, coverage_rate, bucket_eces
-    
-    def _calculate_ece(self, predictions: List[float], outcomes: List[int], n_bins: int = 10) -> float:
+
+    def _calculate_ece(
+        self, predictions: List[float], outcomes: List[int], n_bins: int = 10
+    ) -> float:
         """Calculate Expected Calibration Error"""
         if not predictions or len(predictions) != len(outcomes):
             return 0.0
-        
+
         bin_boundaries = np.linspace(0, 1, n_bins + 1)
         ece = 0.0
         total_samples = len(predictions)
-        
+
         for i in range(n_bins):
             bin_lower = bin_boundaries[i]
             bin_upper = bin_boundaries[i + 1]
-            
+
             in_bin = [(p >= bin_lower and p < bin_upper) for p in predictions]
-            
+
             if sum(in_bin) > 0:
                 bin_predictions = [p for p, mask in zip(predictions, in_bin) if mask]
                 bin_outcomes = [o for o, mask in zip(outcomes, in_bin) if mask]
-                
+
                 bin_weight = len(bin_predictions) / total_samples
                 avg_confidence = np.mean(bin_predictions)
                 avg_accuracy = np.mean(bin_outcomes)
-                
+
                 ece += bin_weight * abs(avg_confidence - avg_accuracy)
-        
+
         return ece
-    
-    def _assess_pipeline_health(self, safety_status: str, memory_trend: str, episodes) -> str:
+
+    def _assess_pipeline_health(
+        self, safety_status: str, memory_trend: str, episodes
+    ) -> str:
         """Assess overall pipeline health"""
         if safety_status == "CRITICAL":
             return "FAILING"
-        
+
         if safety_status == "WARNING":
             return "DEGRADED"
-        
+
         if memory_trend == "INCREASING" and len(episodes) > 100:
             # Check if memory increase is concerning
-            memory_values = [getattr(ep, 'memory_usage', 0) for ep in episodes]
+            memory_values = [getattr(ep, "memory_usage", 0) for ep in episodes]
             if memory_values and max(memory_values) > 7500:  # Near 8000 limit
                 return "DEGRADED"
-        
+
         return "HEALTHY"
-    
+
     def _count_recent_alerts(self) -> int:
         """Count alerts in last 24 hours"""
         try:
             with open("safety_alerts.jsonl", "r") as f:
                 alerts = [json.loads(line) for line in f]
-            
+
             cutoff = datetime.utcnow() - timedelta(hours=24)
-            recent_alerts = [a for a in alerts 
-                           if datetime.fromisoformat(a['timestamp']) > cutoff]
-            
+            recent_alerts = [
+                a for a in alerts if datetime.fromisoformat(a["timestamp"]) > cutoff
+            ]
+
             return len(recent_alerts)
         except:
             return 0
-    
+
     def _calculate_uptime(self) -> float:
         """Calculate system uptime in hours"""
         try:
             with open("deployment_state.json", "r") as f:
                 state = json.load(f)
-            
+
             if state.get("last_ramp_time"):
                 start_time = datetime.fromisoformat(state["last_ramp_time"])
                 uptime = (datetime.utcnow() - start_time).total_seconds() / 3600
                 return uptime
         except:
             pass
-        
+
         return 24.0  # Default to 24 hours
-    
+
     def get_metrics_history(self, hours: int = 24) -> List[DashboardMetrics]:
         """Get historical metrics"""
         cutoff_time = datetime.utcnow() - timedelta(hours=hours)
         return [m for m in self.metrics_history if m.timestamp > cutoff_time]
-    
+
     def get_recent_alerts(self) -> List[Dict]:
         """Get recent alerts for display"""
         try:
             with open("safety_alerts.jsonl", "r") as f:
                 alerts = [json.loads(line) for line in f]
-            
+
             # Get last 10 alerts
             recent_alerts = alerts[-10:]
-            
-            return [{
-                'timestamp': alert['timestamp'],
-                'level': alert['level'],
-                'message': alert['message'],
-                'component': alert.get('component', 'System')
-            } for alert in recent_alerts]
-            
+
+            return [
+                {
+                    "timestamp": alert["timestamp"],
+                    "level": alert["level"],
+                    "message": alert["message"],
+                    "component": alert.get("component", "System"),
+                }
+                for alert in recent_alerts
+            ]
+
         except:
             return []
-    
+
     def _render_dashboard(self) -> str:
         """Render dashboard HTML"""
         metrics = self.get_current_metrics()
         alerts = self.get_recent_alerts()
-        
+
         return f"""
 <!DOCTYPE html>
 <html>
@@ -535,7 +565,7 @@ class ProductionDashboard:
     </div>
 
     <div class="metrics-grid">
-        <div class="metric-card {'critical' if metrics.dominance_count > 0 else 'success'}">
+        <div class="metric-card {"critical" if metrics.dominance_count > 0 else "success"}">
             <div class="metric-label">Dominance Counter (24h)</div>
             <div class="metric-value" id="dominance-count">{metrics.dominance_count}</div>
             <div class="metric-trend">
@@ -604,7 +634,7 @@ class ProductionDashboard:
     </div>
 
     <div class="last-update">
-        Last updated: <span id="last-update">{metrics.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}</span>
+        Last updated: <span id="last-update">{metrics.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")}</span>
         <br>
         Auto-refresh: <strong>30 seconds</strong>
     </div>
@@ -657,33 +687,35 @@ class ProductionDashboard:
 </body>
 </html>
         """
-    
+
     def _render_alerts_html(self, alerts: List[Dict]) -> str:
         """Render alerts as HTML"""
         if not alerts:
             return "<p>No recent alerts</p>"
-        
+
         html = ""
         for alert in alerts[-5:]:  # Last 5 alerts
-            css_class = "alert-critical" if alert['level'] == 'CRITICAL' else "alert-item"
-            timestamp = datetime.fromisoformat(alert['timestamp']).strftime('%H:%M:%S')
+            css_class = (
+                "alert-critical" if alert["level"] == "CRITICAL" else "alert-item"
+            )
+            timestamp = datetime.fromisoformat(alert["timestamp"]).strftime("%H:%M:%S")
             html += f"""
             <div class="{css_class}">
-                <strong>{timestamp}</strong> [{alert['level']}] {alert['component']}: {alert['message']}
+                <strong>{timestamp}</strong> [{alert["level"]}] {alert["component"]}: {alert["message"]}
             </div>
             """
-        
+
         return html
-    
+
     def broadcast_metrics_update(self):
         """Broadcast metrics update to connected clients"""
         metrics = self.get_current_metrics()
-        self.socketio.emit('metrics_update', asdict(metrics))
-    
-    def run_dashboard_server(self, host='0.0.0.0', port=8080, debug=False):
+        self.socketio.emit("metrics_update", asdict(metrics))
+
+    def run_dashboard_server(self, host="0.0.0.0", port=8080, debug=False):
         """Run dashboard web server"""
         logger.info(f"Starting production dashboard on http://{host}:{port}")
-        
+
         # Start metrics update loop in background
         def metrics_updater():
             while True:
@@ -692,13 +724,15 @@ class ProductionDashboard:
                     self.broadcast_metrics_update()
                 except Exception as e:
                     logger.error(f"Failed to broadcast metrics: {e}")
-        
+
         import threading
+
         update_thread = threading.Thread(target=metrics_updater, daemon=True)
         update_thread.start()
-        
+
         # Run Flask-SocketIO server
         self.socketio.run(self.app, host=host, port=port, debug=debug)
+
 
 def main():
     """Run production dashboard"""
@@ -706,13 +740,14 @@ def main():
     telemetry = TelemetryCollector()  # Would be real implementation
     variety_mixer = VarietyMixer()
     safety_monitor = SafetyGatesMonitor(None, telemetry)
-    
+
     dashboard = ProductionDashboard(telemetry, variety_mixer, safety_monitor)
-    
+
     logger.info("V9 CRM Production Dashboard starting...")
-    
+
     # Run dashboard server
-    dashboard.run_dashboard_server(host='0.0.0.0', port=8080, debug=False)
+    dashboard.run_dashboard_server(host="0.0.0.0", port=8080, debug=False)
+
 
 if __name__ == "__main__":
     main()
