@@ -1,0 +1,517 @@
+{
+  "demo_scenarios": {
+    "executive_briefing": {
+      "name": "Executive Briefing",
+      "description": "Ultra-reliable configuration for C-level presentations with zero tolerance for failure",
+      "recommended_duration_minutes": 15,
+      "target_audience": ["executives", "investors", "board_members"],
+      "criticality": "critical",
+      "settings": {
+        "slo_thresholds": {
+          "optimal": {
+            "median_ms": 800,
+            "p95_ms": 1500,
+            "violation_threshold": 1,
+            "recovery_threshold": 5
+          },
+          "good": {
+            "median_ms": 1200,
+            "p95_ms": 2000,
+            "violation_threshold": 1,
+            "recovery_threshold": 4
+          }
+        },
+        "baseline": {
+          "beam_width": 2,
+          "max_iterations": 5,
+          "timeout_ms": 15000,
+          "extractive_only": false
+        },
+        "failover": {
+          "mode": "instant",
+          "quality_threshold": 0.95,
+          "seamless_transition": true
+        }
+      },
+      "monitoring": {
+        "backstage_verbosity": "minimal",
+        "alert_frequency": "critical_only"
+      }
+    },
+    
+    "technical_deep_dive": {
+      "name": "Technical Deep Dive",
+      "description": "Detailed configuration for engineers with full feature demonstration",
+      "recommended_duration_minutes": 60,
+      "target_audience": ["engineers", "researchers", "technical_leads"],
+      "criticality": "low",
+      "settings": {
+        "slo_thresholds": {
+          "optimal": {
+            "median_ms": 3000,
+            "p95_ms": 6000,
+            "violation_threshold": 4,
+            "recovery_threshold": 2
+          },
+          "good": {
+            "median_ms": 5000,
+            "p95_ms": 8000,
+            "violation_threshold": 5,
+            "recovery_threshold": 2
+          }
+        },
+        "baseline": {
+          "beam_width": 7,
+          "max_iterations": 12,
+          "timeout_ms": 45000,
+          "extractive_only": false,
+          "enabled_features": [
+            "search", "beam_search", "hypothesis_generation",
+            "validation", "explanation_generation", "confidence_scoring"
+          ]
+        },
+        "failover": {
+          "mode": "gradual",
+          "quality_threshold": 0.75,
+          "seamless_transition": false,
+          "enabled": true
+        }
+      },
+      "monitoring": {
+        "backstage_verbosity": "verbose",
+        "alert_frequency": "detailed"
+      }
+    },
+    
+    "live_conference": {
+      "name": "Live Conference",
+      "description": "Zero-failure configuration for large live audiences with broadcast",
+      "recommended_duration_minutes": 30,
+      "target_audience": ["conference_attendees", "broadcast_audience"],
+      "criticality": "high",
+      "settings": {
+        "slo_thresholds": {
+          "optimal": {
+            "median_ms": 1000,
+            "p95_ms": 2000,
+            "violation_threshold": 1,
+            "recovery_threshold": 6
+          },
+          "good": {
+            "median_ms": 1500,
+            "p95_ms": 2500,
+            "violation_threshold": 1,
+            "recovery_threshold": 5
+          }
+        },
+        "baseline": {
+          "beam_width": 3,
+          "max_iterations": 6,
+          "timeout_ms": 18000,
+          "extractive_only": false
+        },
+        "failover": {
+          "mode": "instant",
+          "quality_threshold": 0.9,
+          "max_failover_duration": 20.0,
+          "seamless_transition": true
+        }
+      },
+      "monitoring": {
+        "backstage_verbosity": "minimal",
+        "alert_frequency": "critical_only",
+        "monitoring_interval": 5.0
+      }
+    },
+    
+    "customer_demo": {
+      "name": "Customer Demo",
+      "description": "Professional balance for customer presentations",
+      "recommended_duration_minutes": 45,
+      "target_audience": ["customers", "prospects", "technical_managers"],
+      "criticality": "medium",
+      "settings": {
+        "slo_thresholds": {
+          "optimal": {
+            "median_ms": 1500,
+            "p95_ms": 3000,
+            "violation_threshold": 2,
+            "recovery_threshold": 3
+          },
+          "good": {
+            "median_ms": 2500,
+            "p95_ms": 4500,
+            "violation_threshold": 3,
+            "recovery_threshold": 2
+          }
+        },
+        "baseline": {
+          "beam_width": 5,
+          "max_iterations": 10,
+          "timeout_ms": 30000,
+          "extractive_only": false,
+          "enabled_features": [
+            "search", "beam_search", "hypothesis_generation",
+            "validation", "explanation_generation"
+          ]
+        },
+        "failover": {
+          "mode": "gradual",
+          "quality_threshold": 0.85,
+          "seamless_transition": true
+        }
+      },
+      "monitoring": {
+        "backstage_verbosity": "standard",
+        "alert_frequency": "standard"
+      }
+    },
+    
+    "investor_presentation": {
+      "name": "Investor Presentation", 
+      "description": "Business-focused demonstration emphasizing reliability and potential",
+      "recommended_duration_minutes": 20,
+      "target_audience": ["investors", "venture_capitalists", "business_leaders"],
+      "criticality": "critical",
+      "settings": {
+        "slo_thresholds": {
+          "optimal": {
+            "median_ms": 900,
+            "p95_ms": 1800,
+            "violation_threshold": 1,
+            "recovery_threshold": 5
+          }
+        },
+        "baseline": {
+          "beam_width": 3,
+          "max_iterations": 6,
+          "timeout_ms": 18000,
+          "extractive_only": false
+        },
+        "failover": {
+          "mode": "instant",
+          "quality_threshold": 0.95,
+          "seamless_transition": true,
+          "prefer_recent_traces": true
+        }
+      },
+      "monitoring": {
+        "backstage_verbosity": "quiet",
+        "alert_frequency": "minimal"
+      }
+    },
+    
+    "research_showcase": {
+      "name": "Research Showcase",
+      "description": "Innovation-focused demonstration for academic and research contexts",
+      "recommended_duration_minutes": 50,
+      "target_audience": ["researchers", "academics", "scientists"],
+      "criticality": "medium",
+      "settings": {
+        "slo_thresholds": {
+          "optimal": {
+            "median_ms": 2500,
+            "p95_ms": 5000,
+            "violation_threshold": 3,
+            "recovery_threshold": 2
+          },
+          "good": {
+            "median_ms": 4000,
+            "p95_ms": 7000,
+            "violation_threshold": 4,
+            "recovery_threshold": 2
+          }
+        },
+        "baseline": {
+          "beam_width": 6,
+          "max_iterations": 12,
+          "timeout_ms": 40000,
+          "extractive_only": false,
+          "enabled_features": [
+            "search", "beam_search", "hypothesis_generation",
+            "validation", "explanation_generation", "confidence_scoring"
+          ]
+        },
+        "failover": {
+          "mode": "opportunistic",
+          "quality_threshold": 0.8,
+          "seamless_transition": false,
+          "max_failover_duration": 60.0
+        }
+      },
+      "monitoring": {
+        "backstage_verbosity": "detailed",
+        "alert_frequency": "verbose"
+      }
+    },
+    
+    "internal_testing": {
+      "name": "Internal Testing",
+      "description": "Development configuration with aggressive settings for testing",
+      "recommended_duration_minutes": 90,
+      "target_audience": ["developers", "qa_engineers", "internal_team"],
+      "criticality": "low",
+      "settings": {
+        "slo_thresholds": {
+          "optimal": {
+            "median_ms": 8000,
+            "p95_ms": 15000,
+            "violation_threshold": 6,
+            "recovery_threshold": 1
+          },
+          "good": {
+            "median_ms": 12000,
+            "p95_ms": 20000,
+            "violation_threshold": 8,
+            "recovery_threshold": 1
+          }
+        },
+        "baseline": {
+          "beam_width": 8,
+          "max_iterations": 15,
+          "timeout_ms": 60000,
+          "extractive_only": false,
+          "enabled_features": [
+            "search", "beam_search", "hypothesis_generation",
+            "validation", "explanation_generation", "confidence_scoring"
+          ]
+        },
+        "failover": {
+          "enabled": false,
+          "mode": "opportunistic"
+        }
+      },
+      "monitoring": {
+        "backstage_verbosity": "debug",
+        "alert_frequency": "all",
+        "monitoring_interval": 2.0
+      }
+    }
+  },
+  
+  "audience_profiles": {
+    "non_technical": {
+      "name": "Non-Technical",
+      "description": "Focus on results and business value, hide technical complexity",
+      "preferences": {
+        "show_technical_details": false,
+        "emphasize_reliability": true,
+        "prefer_simple_explanations": true,
+        "hide_system_internals": true
+      }
+    },
+    "technical_managers": {
+      "name": "Technical Managers",
+      "description": "Balance of technical detail and business outcomes",
+      "preferences": {
+        "show_technical_details": true,
+        "emphasize_reliability": true,
+        "prefer_simple_explanations": false,
+        "hide_system_internals": false
+      }
+    },
+    "engineers": {
+      "name": "Engineers",
+      "description": "Full technical detail and system internals",
+      "preferences": {
+        "show_technical_details": true,
+        "emphasize_reliability": false,
+        "prefer_simple_explanations": false,
+        "hide_system_internals": false,
+        "show_degradation_details": true,
+        "enable_manual_controls": true
+      }
+    },
+    "researchers": {
+      "name": "Researchers",
+      "description": "Innovation and methodology focus with technical depth",
+      "preferences": {
+        "show_technical_details": true,
+        "emphasize_methodology": true,
+        "prefer_simple_explanations": false,
+        "show_algorithm_details": true,
+        "enable_experimentation": true
+      }
+    },
+    "investors": {
+      "name": "Investors",
+      "description": "Business value and market potential emphasis",
+      "preferences": {
+        "show_technical_details": false,
+        "emphasize_reliability": true,
+        "emphasize_scalability": true,
+        "prefer_simple_explanations": true,
+        "focus_on_outcomes": true
+      }
+    },
+    "customers": {
+      "name": "Customers",
+      "description": "Use case and benefit focused with practical applications",
+      "preferences": {
+        "show_technical_details": false,
+        "emphasize_use_cases": true,
+        "prefer_simple_explanations": true,
+        "focus_on_benefits": true,
+        "show_practical_applications": true
+      }
+    }
+  },
+  
+  "demo_context_templates": {
+    "high_stakes_executive": {
+      "scenario": "executive_briefing",
+      "audience_profile": "non_technical",
+      "duration_minutes": 15,
+      "audience_size": 8,
+      "criticality": "critical",
+      "live_broadcast": false,
+      "recording": true,
+      "interactive": false,
+      "backup_presenter": true,
+      "technical_support": false
+    },
+    
+    "large_conference": {
+      "scenario": "live_conference",
+      "audience_profile": "technical_managers",
+      "duration_minutes": 25,
+      "audience_size": 500,
+      "criticality": "high",
+      "live_broadcast": true,
+      "recording": true,
+      "interactive": true,
+      "backup_presenter": true,
+      "technical_support": true
+    },
+    
+    "customer_meeting": {
+      "scenario": "customer_demo",
+      "audience_profile": "customers",
+      "duration_minutes": 30,
+      "audience_size": 12,
+      "criticality": "medium",
+      "live_broadcast": false,
+      "recording": false,
+      "interactive": true,
+      "backup_presenter": false,
+      "technical_support": true
+    },
+    
+    "technical_workshop": {
+      "scenario": "technical_deep_dive",
+      "audience_profile": "engineers", 
+      "duration_minutes": 90,
+      "audience_size": 25,
+      "criticality": "low",
+      "live_broadcast": false,
+      "recording": false,
+      "interactive": true,
+      "backup_presenter": false,
+      "technical_support": true
+    },
+    
+    "investor_pitch": {
+      "scenario": "investor_presentation",
+      "audience_profile": "investors",
+      "duration_minutes": 20,
+      "audience_size": 15,
+      "criticality": "critical",
+      "live_broadcast": false,
+      "recording": true,
+      "interactive": false,
+      "backup_presenter": true,
+      "technical_support": false
+    },
+    
+    "academic_conference": {
+      "scenario": "research_showcase",
+      "audience_profile": "researchers",
+      "duration_minutes": 40,
+      "audience_size": 80,
+      "criticality": "medium",
+      "live_broadcast": false,
+      "recording": true,
+      "interactive": true,
+      "backup_presenter": false,
+      "technical_support": true
+    }
+  },
+  
+  "emergency_procedures": {
+    "slo_violation_escalation": [
+      {
+        "step": 1,
+        "condition": "P95 latency > threshold",
+        "action": "Auto-degradation: reduce beam width"
+      },
+      {
+        "step": 2,
+        "condition": "Continued violations",
+        "action": "Auto-degradation: extractive only mode"
+      },
+      {
+        "step": 3,
+        "condition": "Critical performance",
+        "action": "Emergency failover to recorded traces"
+      }
+    ],
+    
+    "manual_controls": {
+      "F1": "Emergency failover - instant switch to backup traces",
+      "Ctrl+R": "Force recovery - return to live demonstration",
+      "Ctrl+D": "Manual degradation - reduce system complexity",
+      "Ctrl+M": "Toggle monitoring verbosity",
+      "ESC": "Dismiss current alerts"
+    },
+    
+    "failover_quality_tiers": {
+      "platinum": {
+        "quality_threshold": 0.95,
+        "use_cases": ["executive_briefing", "investor_presentation"]
+      },
+      "gold": {
+        "quality_threshold": 0.85,
+        "use_cases": ["customer_demo", "live_conference"]
+      },
+      "silver": {
+        "quality_threshold": 0.75,
+        "use_cases": ["technical_deep_dive", "research_showcase"]
+      }
+    }
+  },
+  
+  "performance_benchmarks": {
+    "latency_targets": {
+      "executive_tier": {
+        "median_ms": 800,
+        "p95_ms": 1500,
+        "p99_ms": 2000
+      },
+      "professional_tier": {
+        "median_ms": 1500,
+        "p95_ms": 3000,
+        "p99_ms": 4000
+      },
+      "development_tier": {
+        "median_ms": 3000,
+        "p95_ms": 6000,
+        "p99_ms": 8000
+      }
+    },
+    
+    "degradation_impact": {
+      "beam_width_reduction": {
+        "performance_improvement": "20-40%",
+        "capability_impact": "Moderate - fewer solution paths explored"
+      },
+      "extractive_only": {
+        "performance_improvement": "40-60%",
+        "capability_impact": "Significant - no generative explanations"
+      },
+      "emergency_mode": {
+        "performance_improvement": "60-80%",
+        "capability_impact": "Major - minimal processing before failover"
+      }
+    }
+  }
+}
