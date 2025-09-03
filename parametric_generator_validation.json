@@ -1,0 +1,230 @@
+{
+  "timestamp": 1756782276.8005497,
+  "games_tested": [
+    {
+      "game_type": "mastermind",
+      "instances_generated": 10,
+      "solvable_instances": 10,
+      "witness_verified": 10,
+      "oracle_consistent": 10,
+      "parameter_coverage": 0.10416666666666667,
+      "surrogate_bounds_valid": true,
+      "performance": {
+        "total_time": 0.007752418518066406,
+        "instances_per_second": 1289.9200393652357,
+        "average_generation_time": 0.0007752418518066406
+      },
+      "errors": []
+    },
+    {
+      "game_type": "eventlog",
+      "instances_generated": 84,
+      "solvable_instances": 84,
+      "witness_verified": 84,
+      "oracle_consistent": 84,
+      "parameter_coverage": 0.109375,
+      "surrogate_bounds_valid": true,
+      "performance": {
+        "total_time": 1.8021173477172852,
+        "instances_per_second": 46.6118369630044,
+        "average_generation_time": 0.0214537779490153
+      },
+      "errors": []
+    },
+    {
+      "game_type": "crafting",
+      "instances_generated": 11,
+      "solvable_instances": 11,
+      "witness_verified": 11,
+      "oracle_consistent": 11,
+      "parameter_coverage": 0.10185185185185185,
+      "surrogate_bounds_valid": true,
+      "performance": {
+        "total_time": 0.0024263858795166016,
+        "instances_per_second": 4533.491598702958,
+        "average_generation_time": 0.00022058053450150922
+      },
+      "errors": []
+    },
+    {
+      "game_type": "battleship",
+      "instances_generated": 11,
+      "solvable_instances": 11,
+      "witness_verified": 11,
+      "oracle_consistent": 11,
+      "parameter_coverage": 0.10185185185185185,
+      "surrogate_bounds_valid": true,
+      "performance": {
+        "total_time": 0.0019690990447998047,
+        "instances_per_second": 5586.311175687129,
+        "average_generation_time": 0.00017900900407270953
+      },
+      "errors": []
+    },
+    {
+      "game_type": "gridworld",
+      "instances_generated": 15,
+      "solvable_instances": 15,
+      "witness_verified": 15,
+      "oracle_consistent": 14,
+      "parameter_coverage": 0.10416666666666667,
+      "surrogate_bounds_valid": true,
+      "performance": {
+        "total_time": 0.0039021968841552734,
+        "instances_per_second": 3843.988513472231,
+        "average_generation_time": 0.0002601464589436849
+      },
+      "errors": []
+    },
+    {
+      "game_type": "logicgrid",
+      "instances_generated": 11,
+      "solvable_instances": 11,
+      "witness_verified": 11,
+      "oracle_consistent": 11,
+      "parameter_coverage": 0.10185185185185185,
+      "surrogate_bounds_valid": true,
+      "performance": {
+        "total_time": 0.0017952919006347656,
+        "instances_per_second": 6127.137317397079,
+        "average_generation_time": 0.0001632083546031605
+      },
+      "errors": []
+    }
+  ],
+  "total_instances_generated": 142,
+  "solvable_instances": 142,
+  "witness_verified": 142,
+  "oracle_consistent": 141,
+  "parameter_grid_coverage": {
+    "mastermind": 0.10416666666666667,
+    "eventlog": 0.109375,
+    "crafting": 0.10185185185185185,
+    "battleship": 0.10185185185185185,
+    "gridworld": 0.10416666666666667,
+    "logicgrid": 0.10185185185185185
+  },
+  "surrogate_bounds_valid": {
+    "mastermind": true,
+    "eventlog": true,
+    "crafting": true,
+    "battleship": true,
+    "gridworld": true,
+    "logicgrid": true
+  },
+  "holdout_seed_results": {
+    "holdout_seeds": [
+      444,
+      555
+    ],
+    "all_seeds": [
+      111,
+      222,
+      333,
+      444,
+      555
+    ],
+    "games_tested": {
+      "mastermind": {
+        "successful_seeds": [
+          444,
+          555
+        ],
+        "failed_seeds": [],
+        "instances": [
+          {
+            "seed": 444,
+            "witness_sha": "9e9ca17f1437e4d6f0bd2e6ec933a041e7a138ad32d011caeafe7f296d274d60",
+            "difficulty": 7.16703787691222,
+            "memory_load": 158
+          },
+          {
+            "seed": 555,
+            "witness_sha": "0d74daa6116efaade9205d744b54325d55300388f08a88ec618b0465ce453e12",
+            "difficulty": 7.16703787691222,
+            "memory_load": 158
+          }
+        ]
+      },
+      "crafting": {
+        "successful_seeds": [
+          444,
+          555
+        ],
+        "failed_seeds": [],
+        "instances": [
+          {
+            "seed": 444,
+            "witness_sha": "441c49b3a2e64bfcb9bf38b031233e64a621c937f92fc6f50217fa88cdc0c5d2",
+            "difficulty": 24.9270394134143,
+            "memory_load": 1310
+          },
+          {
+            "seed": 555,
+            "witness_sha": "a784755b8107c951f50264ce951a5b5636868d634b8f754c2422cc3fcfc92cef",
+            "difficulty": 24.9270394134143,
+            "memory_load": 1310
+          }
+        ]
+      },
+      "battleship": {
+        "successful_seeds": [
+          444,
+          555
+        ],
+        "failed_seeds": [],
+        "instances": [
+          {
+            "seed": 444,
+            "witness_sha": "8bff6e3d6689c375124711f859c7c04cdf959c46cc0ad4d64dd3f75e68bf5fdd",
+            "difficulty": 28.67284254154455,
+            "memory_load": 1512
+          },
+          {
+            "seed": 555,
+            "witness_sha": "b4472285b2e32f4ddb6bd1fdcfb374778119bd182af0bc69a9ef4ff9b845dd19",
+            "difficulty": 28.67284254154455,
+            "memory_load": 1512
+          }
+        ]
+      }
+    },
+    "seeds_tested": 2,
+    "successful_generations": 6,
+    "total_attempts": 6,
+    "success_rate": 1.0
+  },
+  "performance_metrics": {
+    "mastermind": {
+      "total_time": 0.007752418518066406,
+      "instances_per_second": 1289.9200393652357,
+      "average_generation_time": 0.0007752418518066406
+    },
+    "eventlog": {
+      "total_time": 1.8021173477172852,
+      "instances_per_second": 46.6118369630044,
+      "average_generation_time": 0.0214537779490153
+    },
+    "crafting": {
+      "total_time": 0.0024263858795166016,
+      "instances_per_second": 4533.491598702958,
+      "average_generation_time": 0.00022058053450150922
+    },
+    "battleship": {
+      "total_time": 0.0019690990447998047,
+      "instances_per_second": 5586.311175687129,
+      "average_generation_time": 0.00017900900407270953
+    },
+    "gridworld": {
+      "total_time": 0.0039021968841552734,
+      "instances_per_second": 3843.988513472231,
+      "average_generation_time": 0.0002601464589436849
+    },
+    "logicgrid": {
+      "total_time": 0.0017952919006347656,
+      "instances_per_second": 6127.137317397079,
+      "average_generation_time": 0.0001632083546031605
+    }
+  },
+  "validation_passed": true
+}

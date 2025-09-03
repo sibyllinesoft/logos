@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "utility_improvement": {
+      "target": 0.05,
+      "actual": 0.11817924819679682,
+      "met": true
+    },
+    "expand_bytes_reduction": {
+      "target": 0.25,
+      "actual": 0,
+      "met": false
+    },
+    "effort_optimization": {
+      "target": -0.15,
+      "actual": -0.19098063084208133,
+      "met": true
+    }
+  },
+  "overall_success": false,
+  "summary": {
+    "criteria_met": 2,
+    "total_criteria": 3,
+    "success_rate": 0.6666666666666666
+  }
+}

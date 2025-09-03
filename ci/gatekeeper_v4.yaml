@@ -1,0 +1,81 @@
+# Gatekeeper Configuration for LRM V4 - Robustness Gates
+# All gates must PASS for V4 acceptance
+
+version: "v4"
+
+# Core performance gates
+success_threshold: 0.74                  # Minimum success rate
+success_degradation_max: 0.05            # Maximum degradation vs V3
+monotone_steps_ratio: 0.95               # Minimum monotone steps ratio
+
+# Epistemic effectiveness gates  
+epistemic_efficiency_min: 0.04           # Minimum ΔRisk/ms (reduced due to noise)
+epistemic_budget_median: 2               # Maximum median epistemics per episode
+
+# Calibration and reliability gates
+brier_max: 0.12                          # Maximum Brier score 
+ece_max: 0.03                            # Maximum Expected Calibration Error
+ci_95_coverage_range: [0.92, 0.98]       # 95% confidence interval coverage range
+
+# Invariant gates (zero tolerance)
+budget_violation: 0.0                    # Budget violations must be zero
+dominance_violation: 0.0                 # Dominance violations must be zero
+
+# Per-regime requirements
+regime_gates:
+  none:
+    success_min: 0.78                    # Clean oracle should perform well
+    brier_max: 0.08
+    ece_max: 0.02
+  mild:
+    success_min: 0.72                    # Moderate degradation allowed
+    brier_max: 0.10
+    ece_max: 0.025
+  heavy:
+    success_min: 0.68                    # Significant noise tolerance
+    brier_max: 0.15
+    ece_max: 0.04
+
+# Comparison gates (vs V3 baseline)
+v3_baseline:
+  success_rate: 0.82                     # V3 baseline for comparison
+  epistemic_efficiency: 0.055            # V3 baseline epistemic efficiency
+
+# Data quality gates (applied during validation)
+data_gates:
+  min_records_total: 2000                # Minimum total records
+  min_records_per_domain: 500            # Minimum per domain
+  dominance_pass_rate: 1.0               # All records must pass dominance
+  median_voi_positive: true              # Median VOI must be positive
+  top_decile_voi_min: 0.03               # Top 10% VOI minimum
+  cost_dt_range: [0.5, 20.0]             # 99% of costs in this range
+
+# Noise regime distribution requirements
+noise_distribution:
+  tolerance: 0.05                        # Tolerance for regime distribution
+  expected:
+    none: 0.33
+    mild: 0.34  
+    heavy: 0.33
+
+# Gate evaluation logic
+evaluation:
+  require_all_pass: true                 # All gates must pass
+  generate_detailed_report: true         # Generate detailed failure analysis
+  fail_fast: false                      # Continue evaluation even after first failure
+
+# Reporting
+report:
+  include_per_regime_breakdown: true
+  include_calibration_plots: false       # Set to true for detailed analysis
+  include_failure_analysis: true
+  output_formats: ["json", "markdown"]
+
+# Alert thresholds (for monitoring)
+alerts:
+  critical:
+    success_drop_threshold: 0.10         # Alert if >10% success drop
+    calibration_degradation: 0.05        # Alert if Brier increases >5%
+  warning:
+    efficiency_drop_threshold: 0.02      # Warn if efficiency drops >2%
+    coverage_deviation: 0.03             # Warn if coverage deviates >3%

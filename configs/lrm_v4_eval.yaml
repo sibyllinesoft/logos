@@ -1,0 +1,35 @@
+seed: 2025
+variant: V4
+env:
+  episodes: 300
+  domains: ["hanoi","blocks","arith"]
+  max_steps_per_episode: 220
+  noise_regime_eval_mix: {"none":0.33, "mild":0.34, "heavy":0.33}
+policy:
+  lookahead: { enabled: true, depth: 1, branch_cap: 16, time_cap_ms: 5 }
+  epistemics:
+    enabled: true
+    scheduler: myopic
+    voi_model: artifacts/models/lrm_v4/voi_head.pt
+    budget: { dt_ms: 2000, dollars: 0.01 }
+  robust_bayes:
+    enabled: true
+    real_update: "student_t"        # or "variance_inflation"
+    categorical_temp: 0.5           # Dirichlet temp <1.0 = conservative
+    timeout_policy: "fallback_world" # if timeout, skip update
+gates:
+  success_threshold: 0.74
+  success_degradation_max: 0.05      # vs V3 report
+  monotone_steps_ratio: 0.95
+  epistemic_efficiency_min: 0.04     # ΔRisk/ms (lower due to noise)
+  epistemic_budget_median: 2
+  brier_max: 0.12
+  ece_max: 0.03
+  ci_95_coverage_range: [0.92, 0.98]
+  budget_violation: 0.0
+  dominance_violation: 0.0
+outputs:
+  report_json: artifacts/reports/lrm_v4_eval.json
+  report_md:   artifacts/reports/lrm_v4_eval.md
+  step_metrics: artifacts/metrics/lrm_v4_eval_steps.jsonl
+  episode_metrics: artifacts/metrics/lrm_v4_eval_episodes.jsonl

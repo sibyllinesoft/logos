@@ -1,0 +1,194 @@
+# VOI Ranking Head Training Configuration
+# Training a ranking head for Value of Information using listwise-softmax
+# Input: sharded labels from artifacts/voi_labels_fixed/shards/*.jsonl  
+# Architecture: per_template_mlp with width_mult=2
+# Training: listwise-softmax with aux-bce weight 0.2
+# Validation: heldout templates approach
+
+seed: 2025
+device: auto
+
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+  freeze_backbone: true
+  freeze_encoder: true
+  freeze_decoder: true
+  
+  # VOI ranking head configuration
+  voi_head:
+    architecture: per_template_mlp
+    width_mult: 2              # 2x width multiplier for better capacity
+    hidden_dim: 1024           # Base hidden dimension (will be 2048 with width_mult=2)
+    dropout: 0.1
+    per_template_heads: true   # Separate MLP heads per template
+    inputs:
+      - token_state            # LRM state embedding (detached)
+      - z_entropy             # Epistemic uncertainty features
+      - z_topgap
+      - z_credwidth
+      - posterior_stats       # Additional posterior statistics
+      - belief_age           # Age of belief state
+    
+    # Ranking-specific architecture
+    ranking_head: true
+    output_dim: 1             # Single ranking score per candidate
+
+# Loss configuration for listwise ranking
+losses:
+  # Required legacy weights
+  voi_l1_weight: 1.0          # Required by trainer 
+  voi_bce_weight: 0.2         # aux-bce weight as specified in TODO.md
+  
+  # Primary listwise softmax loss
+  listwise_softmax:
+    enabled: true
+    temperature: 0.7          # Softmax temperature for ranking
+    weight: 1.0
+  
+  # Auxiliary BCE loss for beneficial probe classification
+  aux_bce:
+    enabled: true
+    weight: 0.2               # aux-bce weight as specified in TODO.md
+    target: delta_risk_binary # Binary beneficial classification
+  
+  # Optional pairwise margin loss (disabled in favor of listwise)
+  pairwise_margin:
+    enabled: false
+    margin: 0.1
+    weight: 0.0
+
+# Data configuration - sharded labels approach
+data:
+  # Input data from sharded labels
+  labels_dir: artifacts/voi_labels_fixed/shards/
+  labels_pattern: "*.jsonl"
+  
+  # Expected schema per record
+  schema:
+    required_fields:
+      - template_id         # Template identifier
+      - instance_id        # Instance identifier  
+      - action_id          # Action identifier
+      - delta_risk         # Risk reduction (target for ranking)
+      - cost              # Action cost (scalar or vector)
+    optional_fields:
+      - posterior_stats    # Posterior statistics
+      - entropy           # Belief entropy
+      - belief_age        # Age of belief
+      - cost_vector       # Detailed cost breakdown
+  
+  # Grouping and filtering
+  grouping:
+    group_key: [template_id, instance_id]  # Form ranking lists by template+instance
+    min_group_size: 2                      # Minimum candidates per ranking list
+    max_ambiguity: 0.02                    # Filter groups with high ambiguity
+  
+  # Listwise target derivation
+  targets:
+    ranking_score: "neg_delta_risk"        # y = -delta_risk (lower risk is better)
+    softmax_temperature: 0.7               # Temperature for target softmax
+  
+# Training configuration
+training:
+  batch_size: 64
+  max_steps: 15000
+  lr: 3.0e-4
+  optimizer: adamw
+  weight_decay: 0.01
+  
+  # Learning rate scheduling
+  scheduler:
+    type: cosine
+    warmup_steps: 1000
+    min_lr: 1.0e-5
+  
+  # Gradient clipping
+  grad_clip_norm: 1.0
+  
+  # Accumulation for effective larger batches
+  gradient_accumulation_steps: 4  # Effective batch size = 256
+
+# Validation configuration - heldout templates approach  
+validation:
+  strategy: heldout_templates
+  heldout_fraction: 0.2        # Hold out 1-in-5 templates (20%)
+  heldout_seed: 42             # Deterministic template selection
+  
+  # Validation frequency
+  eval_every_steps: 500
+  eval_batch_size: 128
+  
+  # Early stopping
+  patience: 10                 # Stop after 10 evaluations without improvement
+  min_delta: 0.001            # Minimum improvement threshold
+  monitor_metric: ranking_tau  # Primary metric for early stopping
+
+# Metrics and evaluation
+metrics:
+  # Primary ranking metrics
+  ranking_tau:                # Kendall's tau correlation
+    target: 0.5               # Minimum acceptable tau ≥ 0.5
+  
+  # Calibration metrics  
+  brier_score:
+    target: 0.12              # Target Brier score ≤ 0.12
+    
+  expected_calibration_error:
+    target: 0.03              # Target ECE ≤ 0.03
+    bins: 10
+    
+  # Additional ranking metrics
+  ndcg:                       # Normalized Discounted Cumulative Gain
+    k: [3, 5, 10]            # Compute NDCG@3, NDCG@5, NDCG@10
+    
+  map:                        # Mean Average Precision
+    enabled: true
+
+# Output configuration
+outputs:
+  # Model checkpoints
+  model_dir: artifacts/models/voi_head_rank/
+  save_best: true
+  save_last: true
+  
+  # Logging and metrics
+  log_file: logs/voi_head_rank_train.log
+  metrics_file: artifacts/metrics/voi_head_rank_train.jsonl
+  
+  # Tensorboard logging
+  tensorboard_dir: logs/tensorboard/voi_head_rank/
+  
+  # Model artifacts
+  model_artifacts:
+    config: voi_head_rank_config.yaml      # Save effective config
+    vocab: vocab.json                       # Save vocabulary if applicable
+    training_history: training_history.json # Save training metrics
+
+# Quality assurance and acceptance criteria
+acceptance_criteria:
+  # Primary acceptance thresholds from TODO.md
+  ranking_tau_min: 0.5        # voi/ranking_tau ≥ 0.5
+  brier_max: 0.12            # brier ≤ 0.12  
+  ece_max: 0.03              # ece ≤ 0.03
+  
+  # Data quality requirements
+  missing_values_max: 0.001   # missing values ≤ 0.1%
+  r2_vs_truth_min: 0.6       # R² to delta_risk_truth ≥ 0.6 if available
+  
+  # Training stability
+  convergence_patience: 5     # Require 5 consecutive improvements
+  min_training_steps: 5000    # Minimum training before early stopping
+
+# Audit and debugging
+audit:
+  enabled: true
+  output_file: artifacts/audits/voi_label_audit.json
+  
+  metrics:
+    - group_size_histogram     # Distribution of ranking list sizes
+    - ambiguity_filter_rate   # Fraction filtered due to ambiguity
+    - template_coverage       # Templates covered in training/validation
+    - delta_risk_correlation  # R² to ground truth delta_risk if available
+    - missing_value_rate      # Rate of missing values per field

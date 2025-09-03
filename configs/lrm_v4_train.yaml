@@ -1,0 +1,35 @@
+seed: 2025
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+data:
+  world_traces: [data/teacher_traces/*.jsonl]
+  epistemic_traces: [data/epistemic_traces/*.jsonl, data/epistemic_traces_noisy/*.jsonl]
+  train_files:
+    - data/teacher_traces/hanoi_traces.jsonl
+    - data/teacher_traces/blocks_traces.jsonl
+    - data/teacher_traces/arith_traces.jsonl
+  splits:
+    train_ids: data/splits/train_ids.txt
+    valid_ids: data/splits/valid_ids.txt
+training:
+  batch_size: 64
+  max_steps: 1000
+  lr: 2.0e-4
+  optimizer: adamw
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 50
+  eval_every: 200
+  save_every: 500
+losses:
+  action_ce_weight: 1.0
+  delta_risk_l1_weight: 0.3
+  voi_l1_weight: 0.5
+  # New: calibration head or temperature per regime (choose one, see §5)
+  calibration_weight: 0.2
+outputs:
+  ckpt_dir: artifacts/models/lrm_v4/
+  train_log: logs/lrm_v4_train.log
+  metrics_file: artifacts/metrics/lrm_v4_train.jsonl

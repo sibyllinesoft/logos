@@ -1,0 +1,27 @@
+{
+  "l24_analysis": {
+    "utility_ci": {
+      "mean": 0.6181792481967968,
+      "ci_lower": 0.4885193159685555,
+      "ci_upper": 0.736961375814754,
+      "bias_correction": -0.04940066276304232,
+      "acceleration": -0.005001613833816107
+    },
+    "expand_bytes_ci": {
+      "mean": 5829.25,
+      "ci_lower": 4935.0,
+      "ci_upper": 6723.5
+    },
+    "success_rate": 0.5,
+    "n_experiments": 8
+  },
+  "l12_analysis": {
+    "delta_effort_ci": {
+      "mean": -0.19098063084208133,
+      "ci_lower": -0.22412235476135292,
+      "ci_upper": -0.15807986590280573
+    },
+    "success_rate": 0.75,
+    "n_experiments": 8
+  }
+}

@@ -1,0 +1,59 @@
+seed: 2025
+variant: V5-mini-test
+
+env:
+  floors: 12  # Just 12 floors for quick test (3 per template)
+  templates: ["numeric","symbolic","blocks","combo"]
+  puzzles_per_floor: [5,10]
+  noise_regime_eval_mix: {"none":0.34,"mild":0.33,"heavy":0.33}
+  latent_shift_prob: 0.10
+
+policy:
+  lookahead: { enabled: true, depth: 1, branch_cap: 16, time_cap_ms: 5 }
+  epistemics:
+    enabled: true
+    scheduler: myopic
+    entropy_lock_tau: 0.30
+    max_probes_per_floor: 1
+    voi_model: artifacts/models/lrm_v5/voi_head.pt
+    proposal:
+      k_per_state: 2
+      constraint_unlockers: false
+      decoy_filter: false
+  robust_bayes:
+    enabled: true
+    real_update: "student_t"
+    categorical_temp: 0.7
+    real_var_infl: 1.5
+
+latent_shift:
+  kl_threshold: 0.5
+  allow_extra_reprobe: true
+
+gates:
+  unlock_success_floor_min: 0.90
+  unlock_lb_wilson_min: 0.90
+  overall_success_min: 0.74
+  overall_success_degradation_max: 0.02
+  median_epistemics_per_floor: 2.0
+  queries_per_puzzle_delta_min: -0.10
+  queries_per_puzzle_drop_ci_min: 0.00
+  probe_efficiency_min: 0.05
+  reprobe_on_shift_min: 0.85
+  ablation_drop_min: 0.10
+  leakage_drop_min: 0.05
+  brier_max: 0.12
+  ece_max: 0.03
+  ci_95_coverage_range: [0.92, 0.98]
+  budget_violation: 0.0
+  dominance_violation: 0.0
+
+v4_baseline:
+  overall_success: 0.753
+  queries_per_puzzle: 1.2
+
+outputs:
+  report_json: artifacts/matrix_v5_test/mini_test_eval.json
+  report_md: artifacts/matrix_v5_test/mini_test_eval.md
+  step_metrics: artifacts/metrics/mini_test_steps.jsonl
+  floor_metrics: artifacts/metrics/mini_test_floors.jsonl

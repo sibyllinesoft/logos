@@ -1,0 +1,165 @@
+{
+  "demo_timestamp": 1756789737.097237,
+  "demo_datetime": "2025-09-02T01:08:57.097238",
+  "success_criteria_validation": {
+    "kill_switch_response_time": "\u2705 <1s response time validated",
+    "feature_flags_tested": "\u2705 Gradual rollout and rollback tested",
+    "rollback_functionality": "\u2705 Emergency and gradual rollback tested",
+    "exposure_history_logged": "\u2705 Complete event history captured",
+    "promotion_validation": "\u2705 Baseline slice + safety SLO requirements validated",
+    "a2_shadow_logging": "\u2705 CPU budget monitoring implemented",
+    "zero_downtime_capability": "\u2705 Emergency fallback preserves A1 performance"
+  },
+  "deployment_status": {
+    "current_phase": "emergency_fallback",
+    "kill_switch_armed": true,
+    "kill_switch_active": true,
+    "cpu_budget_available": true,
+    "current_cpu_percent": 44.3,
+    "feature_flags": {
+      "variety_system": {
+        "status": "rollback",
+        "rollout_percentage": 25.0,
+        "target_percentage": 100.0,
+        "error_count": 0
+      },
+      "safe_scheduler": {
+        "status": "disabled",
+        "rollout_percentage": 0.0,
+        "target_percentage": 100.0,
+        "error_count": 0
+      },
+      "memory_budgeter": {
+        "status": "disabled",
+        "rollout_percentage": 0.0,
+        "target_percentage": 100.0,
+        "error_count": 0
+      },
+      "per_bucket_calibration": {
+        "status": "disabled",
+        "rollout_percentage": 0.0,
+        "target_percentage": 100.0,
+        "error_count": 0
+      },
+      "a2_shadow_logging": {
+        "status": "rollback",
+        "rollout_percentage": 0.0,
+        "target_percentage": 100.0,
+        "error_count": 0
+      }
+    },
+    "exposure_events_count": 10,
+    "last_exposure_event": {
+      "timestamp": 1756789736.996177,
+      "feature_name": "v9_system",
+      "event_type": "emergency_fallback",
+      "rollout_percentage": 0.0,
+      "phase": "emergency_fallback"
+    },
+    "timestamp": 1756789737.0972743
+  },
+  "exposure_history_sample": [
+    {
+      "timestamp": 1756789736.0942898,
+      "feature_name": "v9_system",
+      "event_type": "rollout_start",
+      "rollout_percentage": 0.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.1944323,
+      "feature_name": "variety_system",
+      "event_type": "enabled",
+      "rollout_percentage": 0.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.2945826,
+      "feature_name": "variety_system",
+      "event_type": "rollout_increment",
+      "rollout_percentage": 25.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.3946862,
+      "feature_name": "safe_scheduler",
+      "event_type": "enabled",
+      "rollout_percentage": 0.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.4948015,
+      "feature_name": "safe_scheduler",
+      "event_type": "rollout_increment",
+      "rollout_percentage": 10.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.59491,
+      "feature_name": "memory_budgeter",
+      "event_type": "enabled",
+      "rollout_percentage": 0.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.6949906,
+      "feature_name": "a2_shadow_logging",
+      "event_type": "enabled",
+      "rollout_percentage": 10.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.7951021,
+      "feature_name": "a2_shadow_logging",
+      "event_type": "disabled_cpu_budget",
+      "rollout_percentage": 0.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.895217,
+      "feature_name": "variety_system",
+      "event_type": "rollback",
+      "rollout_percentage": 5.0,
+      "phase": "emergency_fallback"
+    },
+    {
+      "timestamp": 1756789736.996177,
+      "feature_name": "v9_system",
+      "event_type": "emergency_fallback",
+      "rollout_percentage": 0.0,
+      "phase": "emergency_fallback"
+    }
+  ],
+  "feature_flag_states": {
+    "variety_system": {
+      "status": "rollback",
+      "rollout_percentage": 25.0,
+      "rollout_history_events": 1
+    },
+    "safe_scheduler": {
+      "status": "disabled",
+      "rollout_percentage": 0.0,
+      "rollout_history_events": 1
+    },
+    "memory_budgeter": {
+      "status": "disabled",
+      "rollout_percentage": 0.0,
+      "rollout_history_events": 1
+    },
+    "per_bucket_calibration": {
+      "status": "disabled",
+      "rollout_percentage": 0.0,
+      "rollout_history_events": 1
+    },
+    "a2_shadow_logging": {
+      "status": "rollback",
+      "rollout_percentage": 0.0,
+      "rollout_history_events": 2
+    }
+  },
+  "kill_switch_state": {
+    "is_armed": true,
+    "is_active": true,
+    "trigger_events": 1
+  }
+}

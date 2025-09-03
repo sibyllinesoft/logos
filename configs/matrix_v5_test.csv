@@ -1,0 +1,6 @@
+# Test subset of L16 Orthogonal Array for quick validation
+# Just 3 variants to test different factor combinations
+id,A,B,C_tau,D,E
+v01,A1,B1,0.30,D1,E1
+v07,A2,B1,0.30,D2,E2
+v10,A2,B2,0.30,D1,E1

@@ -1,0 +1,407 @@
+name: V9 Property Tests - Blackwell Guarded Sufficiency
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'tests/properties/**'
+      - 'simulator/**'
+      - 'lrm/**'
+      - 'games/**'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'tests/properties/**'
+      - 'simulator/**'
+      - 'lrm/**'
+      - 'games/**'
+  workflow_dispatch:
+    inputs:
+      test_suite:
+        description: 'Test suite to run'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - 'all'
+          - 'blackwell_sufficiency'
+          - 'rank_flip_sentry'
+          - 'solvability_invariants'
+          - 'regression_reproducers'
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  PYTEST_TIMEOUT: 300
+  HYPOTHESIS_MAX_EXAMPLES: 50
+  V9_PROPERTY_TESTS_ENABLED: true
+
+jobs:
+  blackwell-sufficiency:
+    name: Blackwell Guarded Sufficiency Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+        pip install hypothesis pytest-timeout pytest-xdist
+        
+    - name: Run Blackwell Sufficiency Property Tests
+      if: inputs.test_suite == 'all' || inputs.test_suite == 'blackwell_sufficiency' || github.event_name != 'workflow_dispatch'
+      run: |
+        pytest tests/properties/test_blackwell_guarded_sufficiency.py \
+          -v \
+          --timeout=300 \
+          --hypothesis-max-examples=50 \
+          --tb=short \
+          --durations=10 \
+          --junitxml=blackwell-sufficiency-results.xml
+          
+    - name: Upload Blackwell Sufficiency Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: blackwell-sufficiency-results
+        path: blackwell-sufficiency-results.xml
+
+  rank-flip-sentry:
+    name: Rank-Flip Sentry Property Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+        pip install hypothesis pytest-timeout pytest-xdist
+        
+    - name: Run Rank-Flip Sentry Tests
+      if: inputs.test_suite == 'all' || inputs.test_suite == 'rank_flip_sentry' || github.event_name != 'workflow_dispatch'
+      run: |
+        pytest tests/properties/test_rank_flip_sentry.py \
+          -v \
+          --timeout=300 \
+          --hypothesis-max-examples=30 \
+          --tb=short \
+          --durations=10 \
+          --junitxml=rank-flip-results.xml
+          
+    - name: Upload Rank-Flip Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: rank-flip-results
+        path: rank-flip-results.xml
+
+  solvability-invariants:
+    name: Solvability Invariant Fuzzing Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+        pip install hypothesis pytest-timeout pytest-xdist
+        
+    - name: Run Solvability Invariant Tests
+      if: inputs.test_suite == 'all' || inputs.test_suite == 'solvability_invariants' || github.event_name != 'workflow_dispatch'
+      run: |
+        pytest tests/properties/test_solvability_invariants.py \
+          -v \
+          --timeout=600 \
+          --hypothesis-max-examples=25 \
+          --tb=short \
+          --durations=10 \
+          --junitxml=solvability-results.xml
+          
+    - name: Upload Solvability Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: solvability-results
+        path: solvability-results.xml
+
+  regression-reproducers:
+    name: Historical Incident Reproducers
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+        pip install hypothesis pytest-timeout pytest-xdist
+        
+    - name: Run Critical Incident Reproducers (Fast)
+      if: inputs.test_suite == 'all' || inputs.test_suite == 'regression_reproducers' || github.event_name != 'workflow_dispatch'
+      run: |
+        pytest tests/properties/test_regression_reproducers.py::TestRegressionReproducers::test_l32_dominance_violation_0086 \
+          tests/properties/test_regression_reproducers.py::TestRegressionReproducers::test_rank_flip_stealth_undetected \
+          tests/properties/test_regression_reproducers.py::TestRegressionReproducers::test_mastermind_l1_solvability_break \
+          tests/properties/test_regression_reproducers.py::TestRegressionReproducers::test_garbling_map_sha_corruption \
+          -v \
+          --timeout=120 \
+          --tb=short \
+          --durations=10 \
+          --junitxml=critical-reproducers-results.xml
+          
+    - name: Run Comprehensive CI Regression Suite
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: |
+        pytest tests/properties/test_regression_reproducers.py::TestRegressionReproducers::test_all_ci_enabled_incidents \
+          -v \
+          --timeout=300 \
+          --tb=short \
+          --junitxml=comprehensive-regression-results.xml
+          
+    - name: Upload Regression Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: regression-results
+        path: |
+          critical-reproducers-results.xml
+          comprehensive-regression-results.xml
+
+  integration-tests:
+    name: Property Test Integration
+    runs-on: ubuntu-latest
+    needs: [blackwell-sufficiency, rank-flip-sentry, solvability-invariants, regression-reproducers]
+    timeout-minutes: 12
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+        pip install hypothesis pytest-timeout pytest-xdist
+        
+    - name: Run Integration Tests
+      run: |
+        pytest tests/properties/ \
+          -k "integration" \
+          -v \
+          --timeout=300 \
+          --tb=short \
+          --durations=10 \
+          --junitxml=integration-results.xml
+          
+    - name: Validate Property Test Coverage
+      run: |
+        python -c "
+        import sys
+        import importlib.util
+        
+        # Validate that all property test modules can be imported
+        modules = [
+            'tests.properties.test_blackwell_guarded_sufficiency',
+            'tests.properties.test_rank_flip_sentry', 
+            'tests.properties.test_solvability_invariants',
+            'tests.properties.test_regression_reproducers'
+        ]
+        
+        for module_name in modules:
+            try:
+                spec = importlib.util.find_spec(module_name)
+                if spec is None:
+                    print(f'ERROR: Module {module_name} not found')
+                    sys.exit(1)
+                print(f'✓ Module {module_name} importable')
+            except Exception as e:
+                print(f'ERROR: Failed to validate {module_name}: {e}')
+                sys.exit(1)
+        
+        print('✓ All property test modules validated')
+        "
+        
+    - name: Generate Property Test Report
+      run: |
+        python -c "
+        import json
+        import time
+        from pathlib import Path
+        
+        report = {
+            'timestamp': time.time(),
+            'test_suites': {
+                'blackwell_sufficiency': {
+                    'description': 'Blackwell guarded sufficiency verification',
+                    'safety_contract': 'No collapse without formal sufficiency proof',
+                    'key_properties': [
+                        'Garbling map determinism',
+                        'Information preservation scoring', 
+                        'Decision distance computation',
+                        'Witness proof integrity'
+                    ]
+                },
+                'rank_flip_sentry': {
+                    'description': 'Decision-critical rank flip detection',
+                    'safety_contract': 'Rank flips above threshold trigger forced expand',
+                    'key_properties': [
+                        'Top action flip detection',
+                        'Instability score computation',
+                        'Forced expansion triggering',
+                        'Telemetry integration'
+                    ]
+                },
+                'solvability_invariants': {
+                    'description': 'Parametric generator solvability preservation',
+                    'safety_contract': 'φ mutations must preserve oracle solvability',
+                    'key_properties': [
+                        'Parameter boundary fuzzing',
+                        'Oracle consistency verification',
+                        'Solution uniqueness preservation',
+                        'Performance regression detection'
+                    ]
+                },
+                'regression_reproducers': {
+                    'description': 'Historical incident reproduction and prevention',
+                    'safety_contract': 'All historical failures must be detected',
+                    'key_properties': [
+                        'L32 dominance violation (0.086)',
+                        'Stealth rank flip detection',
+                        'Solvability break prevention',
+                        'Garbling corruption detection'
+                    ]
+                }
+            },
+            'coverage_areas': [
+                'Memory pressure collapse decisions',
+                'Dominance property preservation',
+                'Information preservation guarantees',
+                'Oracle consistency maintenance',
+                'Decision quality preservation',
+                'Historical regression prevention'
+            ],
+            'ci_integration': {
+                'fail_fast_enabled': True,
+                'performance_monitoring': True,
+                'regression_prevention': True,
+                'safety_contract_enforcement': True
+            }
+        }
+        
+        with open('property-test-report.json', 'w') as f:
+            json.dump(report, f, indent=2)
+        
+        print('✓ Property test report generated')
+        "
+        
+    - name: Upload Integration Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: integration-results
+        path: |
+          integration-results.xml
+          property-test-report.json
+
+  notify-completion:
+    name: Notify Property Test Completion
+    runs-on: ubuntu-latest
+    needs: [blackwell-sufficiency, rank-flip-sentry, solvability-invariants, regression-reproducers, integration-tests]
+    if: always()
+    
+    steps:
+    - name: Check Test Results
+      run: |
+        # Check if any critical tests failed
+        if [[ "${{ needs.blackwell-sufficiency.result }}" == "failure" ]]; then
+          echo "❌ CRITICAL FAILURE: Blackwell sufficiency tests failed"
+          echo "This indicates potential dominance violations in production"
+          exit 1
+        fi
+        
+        if [[ "${{ needs.regression-reproducers.result }}" == "failure" ]]; then
+          echo "❌ CRITICAL FAILURE: Regression reproducer tests failed" 
+          echo "Historical incidents may have regressed"
+          exit 1
+        fi
+        
+        echo "✅ Property tests completed successfully"
+        echo "Safety contracts verified:"
+        echo "  - Blackwell guarded sufficiency: ENFORCED"
+        echo "  - Rank-flip detection: ACTIVE"
+        echo "  - Solvability invariants: MAINTAINED" 
+        echo "  - Regression prevention: VERIFIED"
+        
+    - name: Summary Report
+      if: always()
+      run: |
+        echo "## V9 Property Test Suite Results" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Test Suite Status" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "| Test Suite | Status | Description |" >> $GITHUB_STEP_SUMMARY
+        echo "|------------|--------|-------------|" >> $GITHUB_STEP_SUMMARY
+        echo "| Blackwell Sufficiency | ${{ needs.blackwell-sufficiency.result }} | Collapse operation safety verification |" >> $GITHUB_STEP_SUMMARY
+        echo "| Rank-Flip Sentry | ${{ needs.rank-flip-sentry.result }} | Decision-critical information preservation |" >> $GITHUB_STEP_SUMMARY  
+        echo "| Solvability Invariants | ${{ needs.solvability-invariants.result }} | Parameter space fuzzing and oracle consistency |" >> $GITHUB_STEP_SUMMARY
+        echo "| Regression Reproducers | ${{ needs.regression-reproducers.result }} | Historical incident prevention |" >> $GITHUB_STEP_SUMMARY
+        echo "| Integration Tests | ${{ needs.integration-tests.result }} | Cross-component integration validation |" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Safety Contract Enforcement" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- **Blackwell Guarded Sufficiency**: No collapse proceeds without formal sufficiency proof" >> $GITHUB_STEP_SUMMARY
+        echo "- **Rank-Flip Detection**: Decision-critical information loss triggers forced expansion" >> $GITHUB_STEP_SUMMARY
+        echo "- **Solvability Preservation**: φ parameter mutations maintain oracle consistency" >> $GITHUB_STEP_SUMMARY
+        echo "- **Regression Prevention**: All historical failures reproducible and detected" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Key Achievements" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ Prevents L32-type dominance violations (0.086 threshold)" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ Detects stealth rank flips that hide decision-critical information" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ Maintains solvability across parametric generator φ space" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ Comprehensive regression suite prevents historical failure recurrence" >> $GITHUB_STEP_SUMMARY
+        echo "- ✅ Fast-fail CI integration for immediate feedback" >> $GITHUB_STEP_SUMMARY

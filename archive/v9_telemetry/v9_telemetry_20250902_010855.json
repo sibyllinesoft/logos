@@ -1,0 +1,170 @@
+{
+  "timestamp": 1756789735.0622385,
+  "feature_flags": {
+    "variety_system": {
+      "name": "variety_system",
+      "status": "FeatureFlagStatus.DISABLED",
+      "rollout_percentage": 0.0,
+      "target_percentage": 100.0,
+      "increment_per_step": 10.0,
+      "rollout_interval_sec": 300,
+      "requires_baseline_uplift": true,
+      "requires_safety_slos": true,
+      "min_uplift_threshold": 5.75,
+      "last_rollout_time": 0.0,
+      "rollout_history": [
+        {
+          "timestamp": 1756789735.0619109,
+          "old_percentage": 0.0,
+          "new_percentage": 0.0,
+          "reason": "kill_switch_dominance_violation",
+          "trigger": "rollback"
+        }
+      ],
+      "error_count": 0,
+      "max_errors": 3
+    },
+    "safe_scheduler": {
+      "name": "safe_scheduler",
+      "status": "FeatureFlagStatus.DISABLED",
+      "rollout_percentage": 0.0,
+      "target_percentage": 100.0,
+      "increment_per_step": 5.0,
+      "rollout_interval_sec": 600,
+      "requires_baseline_uplift": true,
+      "requires_safety_slos": true,
+      "min_uplift_threshold": 5.75,
+      "last_rollout_time": 0.0,
+      "rollout_history": [
+        {
+          "timestamp": 1756789735.061981,
+          "old_percentage": 0.0,
+          "new_percentage": 0.0,
+          "reason": "kill_switch_dominance_violation",
+          "trigger": "rollback"
+        }
+      ],
+      "error_count": 0,
+      "max_errors": 3
+    },
+    "memory_budgeter": {
+      "name": "memory_budgeter",
+      "status": "FeatureFlagStatus.DISABLED",
+      "rollout_percentage": 0.0,
+      "target_percentage": 100.0,
+      "increment_per_step": 15.0,
+      "rollout_interval_sec": 180,
+      "requires_baseline_uplift": true,
+      "requires_safety_slos": false,
+      "min_uplift_threshold": 5.75,
+      "last_rollout_time": 0.0,
+      "rollout_history": [
+        {
+          "timestamp": 1756789735.0620089,
+          "old_percentage": 0.0,
+          "new_percentage": 0.0,
+          "reason": "kill_switch_dominance_violation",
+          "trigger": "rollback"
+        }
+      ],
+      "error_count": 0,
+      "max_errors": 3
+    },
+    "per_bucket_calibration": {
+      "name": "per_bucket_calibration",
+      "status": "FeatureFlagStatus.DISABLED",
+      "rollout_percentage": 0.0,
+      "target_percentage": 100.0,
+      "increment_per_step": 20.0,
+      "rollout_interval_sec": 120,
+      "requires_baseline_uplift": false,
+      "requires_safety_slos": true,
+      "min_uplift_threshold": 5.75,
+      "last_rollout_time": 0.0,
+      "rollout_history": [
+        {
+          "timestamp": 1756789735.0620227,
+          "old_percentage": 0.0,
+          "new_percentage": 0.0,
+          "reason": "kill_switch_dominance_violation",
+          "trigger": "rollback"
+        }
+      ],
+      "error_count": 0,
+      "max_errors": 3
+    },
+    "a2_shadow_logging": {
+      "name": "a2_shadow_logging",
+      "status": "FeatureFlagStatus.DISABLED",
+      "rollout_percentage": 0.0,
+      "target_percentage": 100.0,
+      "increment_per_step": 25.0,
+      "rollout_interval_sec": 60,
+      "requires_baseline_uplift": false,
+      "requires_safety_slos": false,
+      "min_uplift_threshold": 5.75,
+      "last_rollout_time": 0.0,
+      "rollout_history": [
+        {
+          "timestamp": 1756789735.062038,
+          "old_percentage": 10.0,
+          "new_percentage": 0.0,
+          "reason": "kill_switch_dominance_violation",
+          "trigger": "rollback"
+        }
+      ],
+      "error_count": 0,
+      "max_errors": 3
+    }
+  },
+  "exposure_history": [
+    {
+      "timestamp": 1756789735.0616765,
+      "feature_name": "a2_shadow_logging",
+      "event_type": "enabled",
+      "rollout_percentage": 10.0,
+      "phase": "shadow_logging"
+    },
+    {
+      "timestamp": 1756789735.0616891,
+      "feature_name": "variety_system",
+      "event_type": "enabled",
+      "rollout_percentage": 0.0,
+      "phase": "gradual_rollout"
+    },
+    {
+      "timestamp": 1756789735.061692,
+      "feature_name": "safe_scheduler",
+      "event_type": "enabled",
+      "rollout_percentage": 0.0,
+      "phase": "gradual_rollout"
+    },
+    {
+      "timestamp": 1756789735.061694,
+      "feature_name": "memory_budgeter",
+      "event_type": "enabled",
+      "rollout_percentage": 0.0,
+      "phase": "gradual_rollout"
+    },
+    {
+      "timestamp": 1756789735.0616958,
+      "feature_name": "per_bucket_calibration",
+      "event_type": "enabled",
+      "rollout_percentage": 0.0,
+      "phase": "gradual_rollout"
+    },
+    {
+      "timestamp": 1756789735.0617018,
+      "feature_name": "v9_system",
+      "event_type": "rollout_start",
+      "rollout_percentage": 0.0,
+      "phase": "gradual_rollout"
+    }
+  ],
+  "kill_switch_history": [],
+  "cpu_monitor_state": {
+    "max_cpu_percent": 75.0,
+    "current_cpu": 50.0,
+    "is_budget_available": true
+  }
+}

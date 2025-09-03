@@ -1,0 +1,194 @@
+{
+  "l24_config_0_mastermind": {
+    "config": {
+      "id": "L24_01",
+      "index": "off",
+      "working_memory": 2048,
+      "voi_depth": 1,
+      "options": "off",
+      "entropy_weight": 0.1,
+      "variance_penalty": 0.0,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 1.0
+    },
+    "results": {
+      "success": true,
+      "utility": 0.7802857225639666,
+      "expand_bytes": 6191,
+      "queries_reduced": 0.2697316968394073,
+      "probes_reduced": 0.12340279606636548,
+      "delta_risk": -0.06880109593275947,
+      "execution_time": 6.452090304204987
+    },
+    "game": "mastermind",
+    "seed": 42
+  },
+  "l24_config_0_hanoi": {
+    "config": {
+      "id": "L24_01",
+      "index": "off",
+      "working_memory": 2048,
+      "voi_depth": 1,
+      "options": "off",
+      "entropy_weight": 0.1,
+      "variance_penalty": 0.0,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 1.0
+    },
+    "results": {
+      "success": true,
+      "utility": 0.7802857225639666,
+      "expand_bytes": 6191,
+      "queries_reduced": 0.2697316968394073,
+      "probes_reduced": 0.12340279606636548,
+      "delta_risk": -0.06880109593275947,
+      "execution_time": 6.452090304204987
+    },
+    "game": "hanoi",
+    "seed": 42
+  },
+  "l24_config_5_mastermind": {
+    "config": {
+      "id": "L24_06",
+      "index": "timestamp",
+      "working_memory": 8192,
+      "voi_depth": 1,
+      "options": "on",
+      "entropy_weight": 0.3,
+      "variance_penalty": 0.2,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 1.0
+    },
+    "results": {
+      "success": false,
+      "utility": 0.7897932377745827,
+      "expand_bytes": 7728,
+      "queries_reduced": 0.314686234819096,
+      "probes_reduced": 0.15580951054499126,
+      "delta_risk": 0.09565194666326732,
+      "execution_time": 28.328936592780398
+    },
+    "game": "mastermind",
+    "seed": 47
+  },
+  "l24_config_5_hanoi": {
+    "config": {
+      "id": "L24_06",
+      "index": "timestamp",
+      "working_memory": 8192,
+      "voi_depth": 1,
+      "options": "on",
+      "entropy_weight": 0.3,
+      "variance_penalty": 0.2,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 1.0
+    },
+    "results": {
+      "success": false,
+      "utility": 0.7897932377745827,
+      "expand_bytes": 7728,
+      "queries_reduced": 0.314686234819096,
+      "probes_reduced": 0.15580951054499126,
+      "delta_risk": 0.09565194666326732,
+      "execution_time": 28.328936592780398
+    },
+    "game": "hanoi",
+    "seed": 47
+  },
+  "l24_config_10_mastermind": {
+    "config": {
+      "id": "L24_11",
+      "index": "off",
+      "working_memory": 4096,
+      "voi_depth": 3,
+      "options": "on",
+      "entropy_weight": 0.6,
+      "variance_penalty": 0.0,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 1.0
+    },
+    "results": {
+      "success": true,
+      "utility": 0.41044719262794693,
+      "expand_bytes": 5247,
+      "queries_reduced": 0.23413687142494582,
+      "probes_reduced": 0.22417670983629426,
+      "delta_risk": 0.027042672962145964,
+      "execution_time": 16.833398799205238
+    },
+    "game": "mastermind",
+    "seed": 52
+  },
+  "l24_config_10_hanoi": {
+    "config": {
+      "id": "L24_11",
+      "index": "off",
+      "working_memory": 4096,
+      "voi_depth": 3,
+      "options": "on",
+      "entropy_weight": 0.6,
+      "variance_penalty": 0.0,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 1.0
+    },
+    "results": {
+      "success": true,
+      "utility": 0.41044719262794693,
+      "expand_bytes": 5247,
+      "queries_reduced": 0.23413687142494582,
+      "probes_reduced": 0.22417670983629426,
+      "delta_risk": 0.027042672962145964,
+      "execution_time": 16.833398799205238
+    },
+    "game": "hanoi",
+    "seed": 52
+  },
+  "l24_config_15_mastermind": {
+    "config": {
+      "id": "L24_16",
+      "index": "content-trigram",
+      "working_memory": 2048,
+      "voi_depth": 1,
+      "options": "on",
+      "entropy_weight": 0.1,
+      "variance_penalty": 0.2,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 2.0
+    },
+    "results": {
+      "success": false,
+      "utility": 0.49219083982069123,
+      "expand_bytes": 4151,
+      "queries_reduced": 0.3440804769259433,
+      "probes_reduced": 0.205366564056973,
+      "delta_risk": 0.061245093561803826,
+      "execution_time": 28.428335749935254
+    },
+    "game": "mastermind",
+    "seed": 57
+  },
+  "l24_config_15_hanoi": {
+    "config": {
+      "id": "L24_16",
+      "index": "content-trigram",
+      "working_memory": 2048,
+      "voi_depth": 1,
+      "options": "on",
+      "entropy_weight": 0.1,
+      "variance_penalty": 0.2,
+      "oracle_noise": "none",
+      "expand_cost_multiplier": 2.0
+    },
+    "results": {
+      "success": false,
+      "utility": 0.49219083982069123,
+      "expand_bytes": 4151,
+      "queries_reduced": 0.3440804769259433,
+      "probes_reduced": 0.205366564056973,
+      "delta_risk": 0.061245093561803826,
+      "execution_time": 28.428335749935254
+    },
+    "game": "hanoi",
+    "seed": 57
+  }
+}

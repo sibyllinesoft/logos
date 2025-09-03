@@ -1,0 +1,104 @@
+# LRM V5 Stage 1 Training Configuration with Training Discipline Framework
+# 
+# Stage 1: Train VOI head while keeping encoder, decoder, and backbone frozen
+# Features comprehensive parameter isolation and gradient monitoring
+
+seed: 1337
+device: auto
+
+# Model initialization
+init:
+  backbone_ckpt: artifacts/models/lrm_v4/ckpt_best.pt   # V4-equivalent backbone
+  voi_head_init: null  # Initialize VOI head from scratch
+
+# Model architecture
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+  
+  # V4 backbone configuration
+  backbone:
+    hidden_dim: 512
+    num_layers: 6
+    num_heads: 8
+    vocab_size: 24
+    dropout: 0.1
+
+# Training discipline configuration
+discipline:
+  # Freeze map configuration for stage 1
+  freeze_map:
+    stage: 1
+    frozen_patterns: ["encoder", "decoder", "backbone"]
+    trainable_patterns: ["voi_head"]
+    gradient_check_interval: 10  # Check every 10 steps
+    fail_on_forbidden_gradients: true
+    tolerance: 1e-8
+  
+  # Gradient monitoring configuration  
+  gradient_monitor:
+    log_interval: 10
+    save_interval: 50
+    grad_norm_explosion_threshold: 100.0
+    grad_norm_vanishing_threshold: 1e-6
+    monitor_layer_norms: true
+    monitor_parameter_groups: true
+    monitor_individual_params: false
+  
+  # Learning rate discipline configuration
+  learning_rate:
+    warmup_steps: 50
+    cosine_schedule_tolerance: 1e-4
+    check_interval: 10
+    require_nonzero_updates: true
+    min_update_magnitude: 1e-10
+    log_per_group_rates: true
+
+# Data configuration
+data:
+  world_traces: [data/teacher_traces/*.jsonl]
+  epistemic_traces: [artifacts/voi_labels_fixed/*.jsonl]
+  train_files:
+    - data/teacher_traces/hanoi_traces.jsonl
+    - data/teacher_traces/blocks_traces.jsonl
+    - data/teacher_traces/arith_traces.jsonl
+  splits:
+    train_ids: data/splits/train_ids.txt
+    valid_ids: data/splits/valid_ids.txt
+
+# Training configuration
+training:
+  max_steps: 500
+  batch_size: 8
+  lr: 5.0e-4  # Higher LR for focused VOI head training
+  optimizer: adamw
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 10
+  eval_every: 50
+  save_every: 100
+
+# Loss configuration (Stage 1 focuses on VOI prediction)
+losses:
+  action_ce_weight: 0.5  # Reduced since backbone is frozen
+  delta_risk_l1_weight: 0.3
+  voi_l1_weight: 1.0  # Primary focus on VOI learning
+  invalid_ir_penalty: 5.0
+
+# Validation configuration
+validation:
+  metric: voi_accuracy
+  early_stop_patience: 10
+  discipline_checks: true  # Include discipline metrics in validation
+
+# Output configuration
+outputs:
+  ckpt_dir: artifacts/models/lrm_v5_stage1_disciplined/
+  train_log: logs/lrm_v5_stage1_disciplined.log
+  metrics_file: artifacts/metrics/lrm_v5_stage1_disciplined.jsonl
+  
+  # Discipline-specific outputs
+  discipline_state_file: artifacts/metrics/discipline_state_stage1.json
+  gradient_norms_file: artifacts/metrics/gradnorms_stage1.json
+  freeze_violations_file: artifacts/metrics/freeze_violations_stage1.jsonl

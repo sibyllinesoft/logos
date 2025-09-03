@@ -1,0 +1,26 @@
+seed: 2025
+variant: V5-golden
+env:
+  episodes: 60
+  domains: ["hanoi","blocks","arith"]
+  max_steps_per_episode: 100
+policy:
+  lookahead: { enabled: true, depth: 1, branch_cap: 16, time_cap_ms: 5 }
+  epistemics:
+    enabled: true
+    scheduler: myopic
+    voi_model: artifacts/models/lrm_v5/voi_head.pt
+  robust_bayes:
+    enabled: true
+    real_update: "student_t"
+    categorical_temp: 0.5
+gates:
+  probe_selection_kendall_min: 0.60
+  probe_selection_top1_min: 0.70
+  probe_efficiency_min: 0.06
+  budget_violation: 0.0
+  dominance_violation: 0.0
+outputs:
+  report_json: artifacts/reports/lrm_v5_eval_golden.json
+  step_metrics: artifacts/metrics/lrm_v5_eval_golden_steps.jsonl
+  floor_metrics: artifacts/metrics/lrm_v5_eval_golden_floors.jsonl

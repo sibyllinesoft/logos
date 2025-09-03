@@ -1,0 +1,75 @@
+// LRM IR Grammar with V9 CRM Extensions
+// SEED=1337 for all parsing randomness
+
+start: expr*
+
+expr: atom
+    | list
+    | ref
+
+atom: SYMBOL
+    | STRING
+    | NUMBER
+    | BOOLEAN
+
+list: "(" expr* ")"
+
+// V9 CRM: ref node form
+ref: "(" "ref" 
+       ":id" STRING
+       ":type" SYMBOL
+       ":summary" expr
+       ":cred" "[" NUMBER NUMBER "]"
+       ":wit" STRING
+     ")"
+
+// V9 CRM: action forms
+action: collapse_action
+      | expand_action
+      | create_index_action
+      | query_action
+      | gc_mark_action
+      | gc_sweep_action
+
+collapse_action: "(" "act" "(" "collapse" 
+                   ":target" path
+                   ":summary-policy" SYMBOL
+                 ")" ")"
+
+expand_action: "(" "act" "(" "expand"
+                 ":ref" STRING
+                 ":policy" SYMBOL
+               ")" ")"
+
+create_index_action: "(" "act" "(" "create-index"
+                       ":name" STRING
+                       ":type" SYMBOL
+                       ":key" SYMBOL
+                     ")" ")"
+
+query_action: "(" "act" "(" "query"
+                ":index" STRING
+                ":predicate" expr
+                ":limit" NUMBER
+              ")" ")"
+
+gc_mark_action: "(" "act" "(" "gc-mark"
+                  ":target" path
+                  ":reason" STRING
+                ")" ")"
+
+gc_sweep_action: "(" "act" "(" "gc-sweep"
+                   ":policy" SYMBOL
+                 ")" ")"
+
+path: SYMBOL ("." SYMBOL)*
+
+SYMBOL: /[a-zA-Z_][a-zA-Z0-9_-]*/
+STRING: /"([^"\\]|\\.)*"/
+NUMBER: /[+-]?([0-9]*[.])?[0-9]+/
+BOOLEAN: "true" | "false"
+
+%import common.WS
+%ignore WS
+%import common.NEWLINE
+%ignore NEWLINE

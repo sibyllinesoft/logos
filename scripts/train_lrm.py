@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import random
+import sys
 import time
 from pathlib import Path
 from typing import Dict, Any, List, Tuple, Optional
@@ -29,6 +30,18 @@ import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
 import yaml
 from tqdm import tqdm
+
+# Add project root to path for imports
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# Import shape invariant system
+from lrm.shape_invariants import (
+    validate_lrm_forward, 
+    log_training_step_shapes,
+    get_validator,
+    ShapeViolationError,
+    create_shape_summary
+)
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -149,25 +162,42 @@ class LRMModel(nn.Module):
         # In a real implementation, this would freeze the actual components
         logger.info("Freezing E/D interfaces and oracle adapters")
     
-    def forward(self, state_ir: torch.Tensor, return_risk: bool = True) -> Dict[str, torch.Tensor]:
+    @validate_lrm_forward
+    def forward(self, state_ir: torch.Tensor, mask: torch.Tensor = None, lengths: torch.Tensor = None, return_risk: bool = True) -> Dict[str, torch.Tensor]:
         """
-        Forward pass of the LRM model.
+        Forward pass of the LRM model with comprehensive shape validation.
         
         Args:
             state_ir: Encoded state representation [batch_size, seq_len, embed_dim]
+            mask: Attention mask [batch_size, seq_len] 
+            lengths: Sequence lengths [batch_size]
             return_risk: Whether to compute risk prediction
             
         Returns:
             Dictionary with action_logits and optionally risk_pred
         """
+        # Shape invariants are now validated by @validate_lrm_forward decorator
+        # This includes:
+        # - state_ir: [B,T,D] (no flattened [B·T,D] shapes allowed)
+        # - mask: [B,T] 
+        # - lengths: [B]
+        # - NaN/Inf detection in inputs and outputs
+        
+        batch_size, seq_len, embed_dim = state_ir.shape
+        
         # Process state through encoder
-        encoded_state = self.state_encoder(state_ir)
+        encoded_state = self.state_encoder(state_ir)  # [B, T, hidden_dim]
         
         # Apply transformer reasoning
-        reasoning_output = self.transformer(encoded_state)
+        reasoning_output = self.transformer(encoded_state)  # [B, T, hidden_dim]
         
-        # Pool sequence for prediction (simple mean pooling)
-        pooled = reasoning_output.mean(dim=1)  # [batch_size, hidden_dim]
+        # Pool sequence with mask (masked mean pooling)
+        x_masked = reasoning_output * mask.unsqueeze(-1)  # [B, T, hidden_dim]
+        pooled = x_masked.sum(dim=1) / torch.clamp(lengths, min=1).unsqueeze(-1).float()  # [B, hidden_dim]
+        
+        # Validate intermediate pooled shape using shape validator
+        validator = get_validator()
+        validator.validate_pooled_output(pooled, batch_size, self.hidden_dim, "LRMModel.forward")
         
         # Predict actions (grammar-constrained)
         action_logits = self.action_head(pooled)  # [batch_size, vocab_size]
@@ -284,16 +314,33 @@ class TeacherTraceDataset(Dataset):
 
 
 def collate_fn(batch: List[Dict[str, torch.Tensor]]) -> Dict[str, torch.Tensor]:
-    """Custom collate function for batching."""
+    """Custom collate function for batching with proper padding."""
     
-    # Stack tensors
-    state_irs = torch.cat([item['state_ir'] for item in batch], dim=0)
+    # Get sequences - each item['state_ir'] is [Ti, D] where Ti is sequence length
+    seqs = [item['state_ir'] for item in batch]  # List of [Ti, D] tensors
+    lengths = torch.tensor([seq.shape[0] for seq in seqs], dtype=torch.long)  # [B]
+    max_len = int(lengths.max().item())
+    batch_size = len(seqs)
+    embed_dim = seqs[0].shape[1]
+    
+    # Pad sequences to max length
+    x = torch.zeros(batch_size, max_len, embed_dim, dtype=seqs[0].dtype)  # [B, T, D]
+    for i, seq in enumerate(seqs):
+        seq_len = seq.shape[0]
+        x[i, :seq_len] = seq
+    
+    # Create mask: [B, T] bool tensor
+    mask = torch.arange(max_len)[None, :] < lengths[:, None]  # [B, T]
+    
+    # Stack other tensors
     action_ids = torch.stack([item['action_id'] for item in batch])
     delta_risks = torch.stack([item['delta_risk'] for item in batch])
     weights = torch.stack([item['weight'] for item in batch])
     
     return {
-        'state_ir': state_irs,
+        'state_ir': x,  # [B, T, D]
+        'mask': mask,   # [B, T]
+        'lengths': lengths,  # [B]
         'action_id': action_ids,
         'delta_risk': delta_risks,
         'weight': weights
@@ -351,37 +398,57 @@ def compute_loss(outputs: Dict[str, torch.Tensor], batch: Dict[str, torch.Tensor
 
 
 def train_step(model: LRMModel, batch: Dict[str, torch.Tensor], 
-              optimizer: torch.optim.Optimizer, config: Dict[str, Any]) -> Dict[str, float]:
-    """Single training step."""
+              optimizer: torch.optim.Optimizer, config: Dict[str, Any], 
+              step: int = 0) -> Dict[str, float]:
+    """Single training step with shape validation logging."""
     model.train()
     optimizer.zero_grad()
     
-    # Forward pass
-    outputs = model(batch['state_ir'], return_risk=True)
-    
-    # Compute loss
-    loss, metrics = compute_loss(outputs, batch, config)
-    
-    # Backward pass
-    loss.backward()
-    
-    # Gradient clipping
-    if config['training'].get('grad_clip', 0) > 0:
-        torch.nn.utils.clip_grad_norm_(model.parameters(), config['training']['grad_clip'])
-    
-    optimizer.step()
-    
-    return metrics
+    try:
+        # Forward pass with mask and lengths - shape validation handled by @validate_lrm_forward
+        outputs = model(batch['state_ir'], mask=batch['mask'], lengths=batch['lengths'], return_risk=True)
+        
+        # Compute loss
+        loss, metrics = compute_loss(outputs, batch, config)
+        
+        # Log shape and numerical health for first 10 training steps
+        if step < 10:
+            log_training_step_shapes(step, batch, outputs, loss, target_steps=10)
+        
+        # Backward pass
+        loss.backward()
+        
+        # Gradient clipping
+        if config['training'].get('grad_clip', 0) > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), config['training']['grad_clip'])
+        
+        optimizer.step()
+        
+        return metrics
+        
+    except ShapeViolationError as e:
+        logger.error(f"SHAPE VIOLATION in training step {step}: {e}")
+        logger.error(f"Batch shapes: {create_shape_summary(batch)}")
+        
+        # In strict mode, this should abort training
+        raise e
+        
+    except Exception as e:
+        logger.error(f"Training step {step} failed: {e}")
+        logger.error(f"Batch shapes: {create_shape_summary(batch)}")
+        raise e
 
 
-def validate(model: LRMModel, val_loader: DataLoader, config: Dict[str, Any]) -> Dict[str, float]:
+def validate(model: LRMModel, val_loader: DataLoader, config: Dict[str, Any], device: torch.device) -> Dict[str, float]:
     """Validation loop."""
     model.eval()
     all_metrics = []
     
     with torch.no_grad():
         for batch in val_loader:
-            outputs = model(batch['state_ir'], return_risk=True)
+            # Move batch to device
+            batch = {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in batch.items()}
+            outputs = model(batch['state_ir'], mask=batch['mask'], lengths=batch['lengths'], return_risk=True)
             _, metrics = compute_loss(outputs, batch, config)
             all_metrics.append(metrics)
     
@@ -520,8 +587,8 @@ def main():
             # Move batch to device
             batch = {k: v.to(device) for k, v in batch.items()}
             
-            # Training step
-            train_metrics = train_step(model, batch, optimizer, config)
+            # Training step with shape validation
+            train_metrics = train_step(model, batch, optimizer, config, step)
             step += 1
             
             # Logging
@@ -530,7 +597,7 @@ def main():
             
             # Validation
             if step % config['training']['eval_every'] == 0:
-                val_metrics = validate(model, valid_loader, config)
+                val_metrics = validate(model, valid_loader, config, device)
                 logger.info(f"Validation at step {step}: {val_metrics}")
                 
                 # Log metrics

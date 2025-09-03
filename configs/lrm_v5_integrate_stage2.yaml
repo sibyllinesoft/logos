@@ -1,0 +1,52 @@
+seed: 2025
+device: auto
+init:
+  backbone_ckpt: artifacts/models/lrm_v5_stage1/ckpt_step_200.pt
+  voi_head_init: artifacts/models/voi_head_rank/voi_head.pt
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+  backbone_adapters:
+    type: lora
+    rank: 8
+    alpha: 16
+    target_modules: ["attn_qkv","mlp_up"]   # narrow adapters
+data:
+  world_traces: [data/teacher_traces/*.jsonl]
+  epistemic_traces: [artifacts/voi_labels_fixed/*.jsonl]
+  floors: [data/floors/*.jsonl]             # stochastic unlock floors
+  train_files:
+    - data/teacher_traces/hanoi_traces.jsonl
+    - data/teacher_traces/blocks_traces.jsonl
+    - data/teacher_traces/arith_traces.jsonl
+  splits:
+    train_ids: data/splits/train_ids.txt
+    valid_ids: data/splits/valid_ids.txt
+training:
+  max_steps: 500
+  batch_size: 4
+  lr: 2.0e-4
+  optimizer: adamw
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 10
+  eval_every: 100
+  save_every: 200
+losses:
+  action_ce_weight: 1.0
+  delta_risk_l1_weight: 0.3
+  voi_ranking_weight: 0.7
+  voi_bce_weight: 0.3
+rl:
+  enabled: true
+  objective: "lagrangian"                  # −Risk − λ·Cost
+  budget: { dt_ms: 4000, dollars: 0.02 }
+  lambda_lr: 1.0e-3
+validation:
+  metric: action_accuracy
+  early_stop_patience: 10
+outputs:
+  ckpt_dir: artifacts/models/lrm_v5/
+  train_log: logs/lrm_v5_train.log
+  metrics_file: artifacts/metrics/lrm_v5_train.jsonl

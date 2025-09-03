@@ -1,0 +1,34 @@
+seed: 2025
+episodes: 900
+domains: ["arith","hanoi","blocks"]
+budgets: { dt_ms: 2000, dollars: 0.01 }
+noise_regimes:
+  - name: none
+    prob: 0.2
+    fail_p: 0.0
+    timeout_p: 0.0
+    bias: 0.0
+    var_inflation: 1.0
+  - name: mild
+    prob: 0.5
+    fail_p: 0.05
+    timeout_p: 0.03
+    bias: 0.1
+    var_inflation: 2.0
+  - name: heavy
+    prob: 0.3
+    fail_p: 0.15
+    timeout_p: 0.10
+    bias: 0.25
+    var_inflation: 4.0
+proposal:
+  k_per_state: 3
+oracle:
+  time_cap_ms: 10
+  base_latencies_ms: { ask-oracle: 2, clarify: 1, repair: 4 }
+simulation:
+  branch_cap: 16
+  lookahead_depth: 1
+outputs:
+  dir: data/epistemic_traces_noisy
+  log_file: logs/epigen_v4/generation.log

@@ -1,0 +1,197 @@
+# Conservative Ramp Mode Configuration
+# Implements immediate containment steps from TODO.md to fix dominance violation
+# Based on working theory: guard coverage gap/race condition
+
+conservative_mode:
+  # Enable conservative mode during ramp periods (first 10 minutes)
+  enabled: true
+  ramp_duration_minutes: 10
+  description: "Ultra-conservative mode to prevent dominance violations during traffic ramps"
+
+  # Core conservative settings per TODO.md
+  ramp_constraints:
+    variety_alpha: 0.0  # α=0: No variety during ramp
+    lambda_updates_frozen: true  # Freeze λ updates during ramp
+    summary_mode: "extractive_only"  # Only extractive summaries, no adaptive
+    per_decision_expand_cap: 1  # Max 1 expansion per decision
+    forced_expand_on_instability: true  # Auto-expand if instability > 0
+
+  # Block-aligned routing only (no mid-block ramps)  
+  routing:
+    block_aligned_only: true
+    continue_abba_at_episode_level: true
+    no_mid_block_ramps: true
+    description: "Continue ABBA at episode level; no ramp mid-block"
+
+  # No adaptive retunes during ramp window
+  adaptive_controls:
+    delta_updates_disabled: true
+    lambda_updates_disabled: true  
+    calibrator_updates_disabled: true
+    re_enable_after_stability_check: true
+    stability_check_duration_minutes: 5
+
+  # Enhanced safety monitoring during ramp
+  safety_monitoring:
+    dominance_check_interval_seconds: 1  # Check every second during ramp
+    dominance_tolerance: 0.0  # Zero tolerance - any violation triggers abort
+    emergency_abort_latency_ms: 250  # Abort within 250ms of violation
+    
+    # Additional safety checks
+    numeric_precision_threshold: 1e-6  # Treat |margin|<1e-6 as near-miss
+    near_miss_auto_expand: true  # Auto-expand on numeric near-miss
+    witness_verification_required: true  # Must use witness-based dominance
+    
+  # Decision transaction safety (P0 patch implementation)
+  decision_transactions:
+    enabled: true
+    snapshot_on_begin: true  # Capture belief_sha, λ, α, refs at decision start
+    reject_crm_writes_during_decision: true  # Block CRM writes until commit
+    compute_q_on_snapshot_only: true  # All Q calculations on frozen snapshot
+    
+    # Transaction logging
+    log_decision_transactions: true
+    log_snapshot_immutability_checks: true
+    
+  # Calibrator binding safety (P0 patch implementation)
+  calibrator_binding:
+    enabled: true
+    bind_calib_map_id_on_expand: true  # Store exact calibrator used
+    assert_match_on_use: true  # Verify calibrator hasn't changed
+    force_expand_on_mismatch: true  # Auto-expand if calibrator changed
+    
+    # Binding logging
+    log_calibrator_binding: true
+    log_forced_expands: true
+
+  # Witness-first dominance verification (P0 patch implementation)
+  witness_dominance:
+    enabled: true
+    use_explicit_garbling_map: true  # No empirical dominance checks
+    epsilon_band_auto_expand: true  # Auto-expand on -1e-6 ≤ margin < 0
+    epsilon_threshold: 1e-6
+    
+    # Witness logging  
+    log_dominance_checks: true
+    log_witness_verification: true
+    log_near_miss_events: true
+
+  # Emergency fallback configuration
+  emergency_fallback:
+    enabled: true
+    triggers:
+      - dominance_violation
+      - decision_transaction_race
+      - calibrator_binding_mismatch
+      - witness_verification_failure
+    
+    fallback_actions:
+      - instant_traffic_cut_to_zero: true
+      - emergency_log_dump: true
+      - freeze_all_adaptive_systems: true
+      - alert_on_call_engineer: true
+    
+    # Fallback response times
+    detection_latency_ms: 250  # Detect within 250ms
+    action_latency_ms: 500     # Act within 500ms total
+    log_dump_timeout_seconds: 30
+
+  # Forensics integration
+  forensics:
+    enabled: true
+    auto_capture_failing_episodes: true
+    capture_pre_context_decisions: 200
+    capture_post_context_decisions: 200
+    
+    # Required forensics fields per TODO.md
+    required_fields:
+      - belief_sha_tscore
+      - belief_sha_tcommit  
+      - ref_calib_map_id_used
+      - ref_calib_map_id_bound
+      - witness_map_sha
+      - dominance_margin
+      - decision_transaction_status
+    
+    # Forensics storage
+    forensics_retention_hours: 48
+    compress_forensics_after_hours: 6
+
+# Integration with existing systems
+integration:
+  # Canary integration
+  canary_v2_support:
+    enabled: true
+    conservative_mode_during_ramp: true
+    freeze_lambda_first_10_minutes: true
+    three_hour_duration: true  # Extended from compressed 15min
+    
+  # V9 scheduler integration  
+  safe_scheduler_v9:
+    respect_conservative_constraints: true
+    alpha_zero_during_ramp: true
+    no_thompson_updates_during_ramp: true
+    
+  # Existing safety systems
+  blackwell_dominance:
+    enhanced_precision: true
+    witness_required: true
+    no_empirical_fallback: true
+
+# Monitoring and alerting for conservative mode
+monitoring:
+  conservative_mode_metrics:
+    - ramp_status
+    - variety_alpha_value
+    - lambda_freeze_status
+    - decision_transaction_stats
+    - calibrator_binding_stats  
+    - witness_dominance_stats
+    - emergency_fallback_events
+
+  alerts:
+    critical:
+      - conservative_mode_violation  # Any constraint violated
+      - decision_race_detected
+      - calibrator_binding_failure
+      - witness_verification_failure
+      
+    warning:
+      - near_miss_dominance_margin
+      - forced_expand_due_to_mismatch
+      - conservative_mode_activated
+      
+# Validation and testing
+validation:
+  # P0 patches validation
+  p0_patch_tests:
+    decision_snapshotting: true
+    calibrator_binding: true  
+    witness_dominance: true
+    
+  # Conservative mode tests
+  conservative_mode_tests:
+    variety_alpha_zero: true
+    lambda_freeze_during_ramp: true
+    block_aligned_routing_only: true
+    no_adaptive_retunes: true
+    
+  # Forensics tests
+  forensics_tests:
+    failing_episode_capture: true
+    required_fields_present: true
+    context_window_adequate: true
+
+# Performance impact assessment
+performance:
+  # Conservative mode should have minimal performance impact
+  expected_overhead:
+    decision_transaction_overhead_ms: 1  # ~1ms per decision
+    witness_verification_overhead_ms: 0.5  # ~0.5ms per check
+    forensics_logging_overhead_ms: 0.2   # ~0.2ms per decision
+    
+  # Resource limits during conservative mode
+  resource_limits:
+    max_memory_overhead_mb: 10  # 10MB max overhead
+    max_cpu_overhead_percent: 2  # 2% max CPU overhead
+    max_forensics_storage_mb: 100  # 100MB max forensics storage

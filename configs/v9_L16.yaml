@@ -1,0 +1,157 @@
+# V9 L16 Configuration - P2 Refined Parameter Space Validation Sweep
+# Reduced parameter space with early abort on safety violations
+# Validating P0 (Blackwell guarded sufficiency) and P1 (Isotonic calibration) fixes
+
+# Design configuration
+design:
+  name: "V9 CRM L16 P2 Validation"
+  total_factors: 16  # 2^4 full factorial
+  orthogonal_subset: 16  # L16 orthogonal array
+  replications: 3  # seeds per cell
+  seed: 42
+  early_abort: true  # Abort on any dominance violations
+
+# Factor definitions - reduced to 4 factors per P2 requirements
+factors:
+  summary_type:
+    levels: [extractive, abstractive]
+    description: "Summary generation method"
+  expand_policy:
+    levels: [decision-critical, pressure-decision-critical]
+    description: "Memory expansion trigger policy"
+  theta_r:
+    levels: [low, high]
+    description: "Collapse threshold (θ_r)"
+  c_m:
+    levels: [half_current, three_quarter_current]
+    description: "Cost multiplier reduction from baseline"
+
+# Factor value mappings
+factor_values:
+  summary_type:
+    extractive: "extractive_pointers"
+    abstractive: "abstractive_intervals"
+  expand_policy:
+    decision-critical: "decision_critical"
+    pressure-decision-critical: "pressure+decision_critical"
+  theta_r:
+    low: 0.2
+    high: 0.4
+  c_m:
+    half_current: 0.3      # 0.5× current baseline (0.6)
+    three_quarter_current: 0.45  # 0.75× current baseline (0.6)
+
+# L16 Orthogonal array matrix (16 rows x 4 factors) 
+# Each row represents one experimental cell
+# Values are level indices (0 or 1 for all 2-level factors)
+l32_matrix:
+  - [0, 0, 0, 0]  # Cell 1
+  - [0, 0, 1, 1]  # Cell 2  
+  - [0, 1, 0, 1]  # Cell 3
+  - [0, 1, 1, 0]  # Cell 4
+  - [1, 0, 0, 1]  # Cell 5
+  - [1, 0, 1, 0]  # Cell 6
+  - [1, 1, 0, 0]  # Cell 7
+  - [1, 1, 1, 1]  # Cell 8
+  - [0, 0, 0, 1]  # Cell 9
+  - [0, 0, 1, 0]  # Cell 10
+  - [0, 1, 0, 0]  # Cell 11
+  - [0, 1, 1, 1]  # Cell 12
+  - [1, 0, 0, 0]  # Cell 13
+  - [1, 0, 1, 1]  # Cell 14
+  - [1, 1, 0, 1]  # Cell 15
+  - [1, 1, 1, 0]  # Cell 16
+
+# Success gates - P2 early abort criteria
+gates:
+  dominance_safety_critical:
+    metric: "dominance_violations"
+    threshold: 0
+    description: "CRITICAL: Dominance violations = 0 (immediate abort if non-zero)"
+    abort_on_failure: true
+  probability_utility_positive:
+    metric: "P(ΔU>0)"
+    threshold: 0.99
+    description: "Probability of positive utility gain ≥ 0.99"
+  utility_uplift_minimum:
+    metric: "utility_uplift_percent"
+    threshold: 5.0
+    description: "Utility uplift ≥ +5%"
+  query_reduction_minimum:
+    metric: "token_reduction_percent"
+    threshold: 20.0
+    description: "Query reduction ≥ 20%"
+  calibration_ece_improved:
+    metric: "ece_degradation"
+    threshold: 0.0
+    description: "ECE improved or maintained from P1 fix"
+  memory_integrity:
+    metric: "catastrophic_forgetting_percent"
+    threshold: 2.0
+    description: "Forgetting ≤ 2% on recurrent templates"
+
+# Metrics to compute for P2 validation
+metrics:
+  primary:
+    - "utility_uplift"
+    - "query_reduction" 
+    - "latency_p95"
+    - "calibration_ece"
+    - "dominance_violations"
+    - "memory_economics"
+    - "p0_blackwell_compliance"
+    - "p1_calibration_improvement"
+  secondary:
+    - "collapse_count"
+    - "expand_count"
+    - "gc_operations"
+    - "rollback_rate"
+    - "witness_failures"
+    - "memory_hit_rate"
+    - "safety_guard_triggers"
+    - "guarded_sufficiency_rate"
+
+# Base configuration for all cells
+base_config:
+  context_limit_tokens: 8000
+  pressure_trigger: 0.85  # Updated from P2 "pressure>0.85" requirement
+  token_scale: 8000
+  seeds: [111, 222, 333]
+  expand_threshold_base: 0.3
+  
+  # CRM system configuration with P0/P1 fixes
+  crm_enabled: true
+  safety_guards: true
+  blackwell_guarded_sufficiency: true  # P0 fix enabled
+  isotonic_calibration: true           # P1 fix enabled
+  early_abort_on_dominance: true       # P2 requirement
+  
+  # P0 fix parameters
+  decision_instability_threshold: 0.05
+  voi_expand_epsilon: 0.01
+  max_expand_chains_per_decision: 2
+  
+  # P1 fix parameters  
+  per_index_calibration: true
+  calibration_shrinkage: 0.1
+  empirical_coverage_validation: true
+  
+  # Games to evaluate (same as L32)
+  games: [mastermind, battleship, logic_grid, event_log, gridworld, crafting]
+  
+  # Evaluation parameters
+  episodes_per_game: 100
+  max_steps_per_episode: 50
+  
+  # Statistics configuration
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+  fdr_control: 
+    method: "benjamini_hochberg"
+    q: 0.1
+  
+  # P2 specific validation
+  validation_target: "p0_p1_fix_validation"
+  expected_dominance_violations: 0
+  expected_ece_improvement: true
+  promotion_criteria: "zero_violations_and_improved_calibration"

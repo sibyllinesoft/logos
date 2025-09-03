@@ -1,0 +1,127 @@
+# LRM V5 Stage 2 Training Configuration with Training Discipline Framework
+#
+# Stage 2: Fine-tune VOI head + LoRA adapters while keeping encoder/decoder frozen
+# Features advanced parameter isolation with LoRA adapter training
+
+seed: 2025
+device: auto
+
+# Model initialization
+init:
+  backbone_ckpt: artifacts/models/lrm_v5_stage1_disciplined/ckpt_step_500.pt  # From stage 1
+  voi_head_init: artifacts/models/lrm_v5_stage1_disciplined/voi_head.pt
+
+# Model architecture
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+  
+  # LoRA adapter configuration for stage 2
+  backbone_adapters:
+    type: lora
+    rank: 8
+    alpha: 16
+    target_modules: ["attn_qkv", "mlp_up", "transformer"]  # Apply LoRA to key components
+    dropout: 0.1
+
+# Training discipline configuration
+discipline:
+  # Freeze map configuration for stage 2
+  freeze_map:
+    stage: 2
+    frozen_patterns: ["encoder", "decoder"]  # Keep interfaces frozen
+    trainable_patterns: ["voi_head", "lora_"]  # Train VOI head + LoRA adapters
+    gradient_check_interval: 10
+    fail_on_forbidden_gradients: true
+    tolerance: 1e-8
+  
+  # Enhanced gradient monitoring for stage 2
+  gradient_monitor:
+    log_interval: 5  # More frequent monitoring
+    save_interval: 25
+    grad_norm_explosion_threshold: 50.0  # Tighter threshold for LoRA
+    grad_norm_vanishing_threshold: 1e-5
+    monitor_layer_norms: true
+    monitor_parameter_groups: true
+    monitor_individual_params: true  # Monitor LoRA params individually
+  
+  # Learning rate discipline for multi-component training
+  learning_rate:
+    warmup_steps: 100
+    cosine_schedule_tolerance: 1e-4
+    check_interval: 5
+    require_nonzero_updates: true
+    min_update_magnitude: 1e-10
+    log_per_group_rates: true
+
+# Data configuration
+data:
+  world_traces: [data/teacher_traces/*.jsonl]
+  epistemic_traces: [artifacts/voi_labels_fixed/*.jsonl]
+  floors: [data/floors/*.jsonl]  # Stochastic unlock floors for RL
+  train_files:
+    - data/teacher_traces/hanoi_traces.jsonl
+    - data/teacher_traces/blocks_traces.jsonl  
+    - data/teacher_traces/arith_traces.jsonl
+  splits:
+    train_ids: data/splits/train_ids.txt
+    valid_ids: data/splits/valid_ids.txt
+
+# Training configuration
+training:
+  max_steps: 1000
+  batch_size: 4  # Smaller batch for careful LoRA tuning
+  lr: 2.0e-4  # Lower LR for fine-tuning
+  optimizer: adamw
+  weight_decay: 0.01
+  grad_clip: 0.5  # Tighter gradient clipping for LoRA
+  log_every: 5
+  eval_every: 50
+  save_every: 100
+  
+  # Multi-parameter-group configuration
+  parameter_groups:
+    - name: voi_head
+      patterns: ["voi_head"]
+      lr_multiplier: 1.0
+      weight_decay: 0.01
+    - name: lora_adapters  
+      patterns: ["lora_"]
+      lr_multiplier: 0.5  # Lower LR for LoRA adapters
+      weight_decay: 0.001
+
+# Loss configuration (Stage 2 includes RL components)
+losses:
+  action_ce_weight: 1.0
+  delta_risk_l1_weight: 0.3
+  voi_ranking_weight: 0.7  # Enhanced VOI ranking
+  voi_bce_weight: 0.3
+  lora_regularization_weight: 0.01  # Prevent LoRA overfitting
+
+# RL configuration for stage 2
+rl:
+  enabled: true
+  objective: "lagrangian"  # −Risk − λ·Cost
+  budget: { dt_ms: 4000, dollars: 0.02 }
+  lambda_lr: 1.0e-3
+  discipline_integration: true  # Monitor RL gradients with discipline framework
+
+# Validation configuration
+validation:
+  metric: combined_accuracy  # VOI + action accuracy
+  early_stop_patience: 15
+  discipline_checks: true
+  lora_adaptation_checks: true  # Validate LoRA is adapting properly
+
+# Output configuration
+outputs:
+  ckpt_dir: artifacts/models/lrm_v5_stage2_disciplined/
+  train_log: logs/lrm_v5_stage2_disciplined.log
+  metrics_file: artifacts/metrics/lrm_v5_stage2_disciplined.jsonl
+  
+  # Discipline-specific outputs
+  discipline_state_file: artifacts/metrics/discipline_state_stage2.json
+  gradient_norms_file: artifacts/metrics/gradnorms_stage2.json
+  freeze_violations_file: artifacts/metrics/freeze_violations_stage2.jsonl
+  lora_adaptation_metrics: artifacts/metrics/lora_adaptation_stage2.json

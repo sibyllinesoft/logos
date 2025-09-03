@@ -1,0 +1,40 @@
+seed: 2025
+device: auto
+init:
+  backbone_ckpt: artifacts/models/lrm_v2/ckpt_best.pt   # Available backbone
+  voi_head_init: artifacts/models/voi_head_rank/voi_head.pt   # Trained VOI head
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+data:
+  world_traces: [data/teacher_traces/*.jsonl]                # V2
+  epistemic_traces: [artifacts/voi_labels_fixed/*.jsonl]     # fixed labels
+  train_files:
+    - data/teacher_traces/hanoi_traces.jsonl
+    - data/teacher_traces/blocks_traces.jsonl
+    - data/teacher_traces/arith_traces.jsonl
+  splits:
+    train_ids: data/splits/train_ids.txt
+    valid_ids: data/splits/valid_ids.txt
+training:
+  max_steps: 200
+  batch_size: 4
+  lr: 3.0e-4
+  optimizer: adamw
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 5
+  eval_every: 50
+  save_every: 100
+losses:
+  action_ce_weight: 1.0
+  delta_risk_l1_weight: 0.3
+  invalid_ir_penalty: 5.0
+validation:
+  metric: action_accuracy
+  early_stop_patience: 5
+outputs:
+  ckpt_dir: artifacts/models/lrm_v5_stage1/
+  train_log: logs/lrm_v5_stage1.log
+  metrics_file: artifacts/metrics/lrm_v5_stage1.jsonl

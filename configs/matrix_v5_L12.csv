@@ -1,0 +1,17 @@
+# L12 Remediation Matrix for LRM V5 Factor Optimization
+# Mapping: A=L(VOI supervision), B=P(Proposal coverage), C_tau=T(Entropy lock), D=G(Generator gap), E=H(Head architecture)
+# Original factors: A(VOI supervision), B(Proposal coverage), C(Entropy lock tau), D(Robust Bayes), E(Probe cap)
+# New factors: G(Generator gap), P(Proposal coverage), L(VOI supervision), H(Head architecture), T(Entropy lock tau)
+id,A,B,C_tau,D,E
+m01,L1,P1,0.30,G1,H1
+m02,L1,P1,0.10,G1,H1
+m03,L1,P2,0.30,G1,H2
+m04,L2,P2,0.10,G1,H1
+m05,L2,P1,0.30,G2,H2
+m06,L1,P1,0.10,G2,H2
+m07,L2,P2,0.30,G2,H1
+m08,L1,P2,0.10,G2,H1
+m09,L2,P2,0.10,G1,H2
+m10,L2,P1,0.10,G2,H1
+m11,L2,P1,0.30,G1,H2
+m12,L1,P2,0.30,G2,H2

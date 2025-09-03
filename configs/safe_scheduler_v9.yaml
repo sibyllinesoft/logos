@@ -1,0 +1,222 @@
+# V9 Safe Scheduler Configuration
+# Implements TODO.md Step 4 requirements with safety-first parameters
+
+# Core scheduler settings
+safe_scheduler:
+  # α-schedule parameters per TODO.md formula:
+  # α_{t+1} = clip(α_t + κ·1[safety_ok ∧ ΔÛ_base ≥ 0] - κ_d·1[¬safety_ok], 0, α_max)
+  alpha_schedule:
+    initial_alpha: 0.0              # Start with pure baseline (A1 compatibility)
+    kappa: 0.01                     # κ: increase rate when safe (1% per epoch)
+    kappa_d: 0.05                   # κ_d: decrease rate when unsafe (5% per epoch) 
+    alpha_max: 0.5                  # α_max: maximum variety exposure (50%)
+    
+  # Safety conditions per TODO.md:
+  # safety_ok := (dominance=0 ∧ ECE≤δ_ece ∧ forgetting≤0.02)
+  safety_conditions:
+    dominance_max: 0                # Dominance must be exactly 0
+    ece_threshold: 0.05             # δ_ece: ECE threshold (5%)
+    forgetting_threshold: 0.02      # Forgetting threshold (2%)
+    circuit_breaker_threshold: 3    # Violations before emergency fallback
+    
+  # Thompson sampling configuration
+  thompson_sampling:
+    # Arms configuration (baseline + variety buckets)
+    arms:
+      - name: "baseline"
+        type: "baseline"
+        weight_init: 0.6            # Higher baseline weighting for safety
+      - name: "shift_categorical"
+        type: "variety"
+        weight_init: 0.15
+      - name: "bimodal_beta"  
+        type: "variety"
+        weight_init: 0.15
+      - name: "heavy_tail"
+        type: "variety"
+        weight_init: 0.1
+    
+    # Reward computation (baseline slice isolation)
+    baseline_slice_filter:
+      enabled: true
+      criteria:
+        - bucket_is_baseline: true
+        - alpha_zero: true          # α=0 episodes count as baseline
+    
+    # Safety constraints (hard SLO limits)
+    safety_constraints:
+      dominance:
+        enabled: true
+        max_violations: 0
+      ece:
+        enabled: true
+        max_score: 0.05
+      forgetting:
+        enabled: true
+        max_rate: 0.02
+      circuit_breaker:
+        enabled: true
+        
+  # Block randomization per TODO.md:
+  # "for each (game, seed, block_id), run ABBA across buckets"
+  block_randomization:
+    pattern: ["baseline", "variety", "variety", "baseline"]  # ABBA design
+    neutralize_warm_cache: true
+    min_block_size: 4             # Complete ABBA cycle
+    max_active_blocks: 100        # Memory management
+    
+  # Telemetry requirements per TODO.md:
+  # "scheduler logs {α_t, w_t, VI_t}"
+  telemetry:
+    required_fields:
+      - alpha_t                   # Current α value
+      - weights_t                 # Current bucket weights w_t
+      - variety_index_t           # VI_t = E[JSD(episodes, p0)]
+    
+    logging_frequency: "per_episode"
+    export_frequency: 300         # Export every 5 minutes
+    retention_days: 30
+    
+    # Success criteria enforcement
+    enforce_success_criteria: true
+    criteria:
+      logs_required_metrics: true
+      never_increases_alpha_when_slo_red: true
+      
+# Integration with existing systems
+integration:
+  # Freeze & provenance (Step 1) integration
+  freeze_provenance:
+    enabled: true
+    require_a1_freeze: true       # Must have A1 frozen state
+    include_episode_headers: true  # SHA witnesses per TODO.md
+    
+  # Variety distributions (Step 3) integration  
+  variety_system:
+    enabled: true
+    enforce_jsd_budget: true      # Respect JSD budget constraints
+    baseline_slice_rewards: true  # Isolate baseline slice for rewards
+    
+  # A1 compatibility layer
+  a1_compatibility:
+    zero_disruption: true         # No impact on live A1
+    preserve_dominance_zero: true # Maintain dominance=0
+    maintain_context_limits: true # 8k context, 7200 GC trigger
+    preserve_golden_seeds: true   # Keep [111,222,333]
+    add_holdout_seeds: [444, 555] # Add hold-out seeds per TODO.md
+
+# Deployment configuration
+deployment:
+  # Gradual rollout controls
+  rollout:
+    initial_mode: "shadow_only"   # Start in shadow mode
+    shadow_duration_hours: 24     # 24 hours shadow validation
+    gradual_increment: 0.05       # 5% traffic increments
+    max_rollout: 1.0             # 100% when fully validated
+    
+  # Safety monitoring
+  monitoring:
+    enable_circuit_breaker: true
+    enable_emergency_fallback: true
+    fallback_on_dominance: true   # Immediate fallback on dominance>0
+    alert_on_violations: true
+    
+  # Kill switch (TODO.md: "<1s" response time)
+  kill_switch:
+    enabled: true
+    response_time_target_ms: 1000 # <1s per TODO.md
+    auto_fallback_conditions:
+      - dominance_violation
+      - circuit_breaker_active
+      - multiple_safety_violations
+      
+# Performance and resource limits
+performance:
+  # Memory and compute limits
+  max_memory_mb: 512              # Memory limit for scheduler
+  max_cpu_percent: 10             # CPU limit (shared with A1)
+  max_episode_time_ms: 100        # Per-episode scheduling time
+  
+  # Batch processing
+  batch_telemetry_updates: true
+  batch_size: 10
+  async_thompson_updates: true
+  
+# Monitoring and alerting
+monitoring:
+  # Dashboard metrics (TODO.md telemetry requirements)
+  dashboards:
+    alpha_schedule:
+      - current_alpha
+      - alpha_history
+      - safety_streak
+      - violation_streak
+    
+    safety_conditions:
+      - dominance_count
+      - ece_score
+      - forgetting_rate
+      - circuit_breaker_status
+      
+    thompson_sampling:
+      - arm_statistics
+      - constraint_violations
+      - reward_distribution
+      
+    block_randomization:
+      - randomization_balance
+      - completed_blocks
+      - abba_pattern_adherence
+      
+    variety_metrics:
+      - current_vi
+      - budget_status
+      - jsd_values
+      
+  # Alerts (fire on SLO violations per TODO.md)
+  alerts:
+    critical:
+      - dominance_greater_than_zero  # Instant alert
+      - circuit_breaker_activated
+      - emergency_fallback_triggered
+      
+    warning:
+      - ece_drift_beyond_threshold
+      - forgetting_rate_elevated
+      - alpha_increase_blocked
+      
+    info:
+      - rollout_percentage_increased
+      - variety_index_updated
+      - thompson_arm_rebalanced
+
+# Validation and testing
+validation:
+  # TODO.md Step 4 requirements checklist
+  requirements_checklist:
+    alpha_schedule_formula: true
+    safety_conditions_enforced: true
+    thompson_sampling_constrained: true
+    block_randomization_abba: true
+    baseline_slice_rewards: true
+    telemetry_logging_complete: true
+    never_increase_alpha_when_slo_red: true
+    
+  # Automated testing
+  automated_tests:
+    run_on_startup: true
+    continuous_validation: true
+    validation_frequency_minutes: 60
+    
+  # Success criteria per TODO.md
+  success_criteria:
+    description: "scheduler logs {α_t, w_t, VI_t}; never increases α when any SLO is red"
+    validation_tests:
+      - logs_alpha_t
+      - logs_weights_t  
+      - logs_variety_index_t
+      - respects_safety_constraints
+      - circuit_breaker_functional
+      - abba_randomization_working
+      - baseline_slice_isolation
+      - a1_compatibility_maintained

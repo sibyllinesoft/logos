@@ -1,0 +1,168 @@
+# LRM V5 Enhanced Evaluation Configuration with Comprehensive Fidelity Gates
+# Implements exact ΔRisk computation, Wilson bound validation, calibration analysis,
+# and safety checks for rigorous evaluation accuracy.
+
+# Base Evaluation Settings
+base_evaluation:
+  floors: 200
+  templates:
+    - numeric
+    - symbolic  
+    - blocks
+    - combo
+  
+  noise_mix:
+    none: 0.34
+    mild: 0.33
+    heavy: 0.33
+  
+  latent_shift_prob: 0.10
+  puzzles_per_floor_range: [5, 10]
+  confidence_level: 0.95
+  bootstrap_samples: 10000
+
+# Fidelity System Configuration
+fidelity:
+  # Master control
+  enabled: true
+  
+  # Golden Truth-Mode Settings
+  golden_mode:
+    enabled: true
+    kendall_tau_threshold: 0.5  # Minimum correlation for validation
+    exact_delta_risk_tolerance: 1.0e-6  # Numerical precision
+    correlation_analysis: true
+    fail_fast_on_poor_correlation: true
+  
+  # Wilson Math Correctness
+  wilson_validation:
+    enabled: true
+    numerical_tolerance: 1.0e-6  # Cross-validation tolerance
+    confidence_levels: [0.90, 0.95, 0.99]
+    cross_validation: true
+  
+  # Calibration Suite Configuration
+  calibration:
+    enabled: true
+    bins: 15  # ECE bin count
+    brier_score: true
+    ece_analysis: true
+    coverage_confidence_levels: [0.95]
+    per_template_analysis: true
+    
+    # Calibration thresholds
+    thresholds:
+      max_brier_score: 0.15
+      max_ece_score: 0.05
+      min_coverage_95: 0.90
+      max_coverage_95: 0.98
+  
+  # Safety and Validation Framework
+  safety:
+    enabled: true
+    hard_fail_on_violations: true
+    budget_violation_tolerance: 0.0  # Zero tolerance
+    dominance_violation_tolerance: 0.0  # Zero tolerance
+    
+    # Safety gates
+    gates:
+      budget_violations_max: 0
+      dominance_violations_max: 0
+      safety_gate_mandatory: true
+  
+  # Audit and Reporting
+  reporting:
+    seed_tracking: true
+    manifest_hashing: true
+    detailed_logging: true
+    csv_output: true
+    markdown_summary: true
+    
+    # Output paths
+    output_dir: "artifacts/fidelity_reports"
+    json_report: "evaluation_fidelity_report.json"
+    csv_calibration: "calibration_metrics.csv"
+    markdown_summary: "fidelity_summary.md"
+
+# Evaluation Gates (Traditional + Fidelity)
+gates:
+  # Traditional LRM V5 gates
+  traditional:
+    success_threshold: 0.74
+    brier_max: 0.12
+    ece_max: 0.03
+    ci_95_coverage_range: [0.92, 0.98]
+    epistemic_efficiency_min: 0.04
+    reprobe_success_min: 0.70
+    voi_drop_min: 0.02
+    query_reduction_min: 0.15
+  
+  # Fidelity gates (mandatory for validation)
+  fidelity:
+    # Golden truth validation
+    kendall_tau_min: 0.5
+    correlation_significance_max: 0.05  # p-value threshold
+    
+    # Wilson validation
+    wilson_numerical_accuracy: 1.0e-6
+    wilson_validation_pass_rate: 1.0  # All must pass
+    
+    # Calibration validation  
+    brier_score_max: 0.15
+    ece_score_max: 0.05
+    calibration_coverage_range: [0.90, 0.98]
+    
+    # Safety validation (hard requirements)
+    budget_violations_allowed: 0
+    dominance_violations_allowed: 0
+    safety_gate_pass_rate: 1.0  # Must be perfect
+    
+    # Overall fidelity requirements
+    min_fidelity_score: 0.8  # Overall fidelity must be high
+    all_gates_must_pass: true  # No partial success
+
+# Advanced Configuration
+advanced:
+  # Performance optimization
+  parallel_validation: false  # Keep false for deterministic results
+  memory_efficient_mode: false
+  
+  # Debugging and development
+  debug_mode: false
+  verbose_logging: false
+  save_raw_data: true
+  
+  # Experimental features
+  experimental_delta_risk_validation: true
+  enhanced_correlation_analysis: true
+  multi_domain_calibration: true
+
+# Environment-specific overrides
+environments:
+  development:
+    fidelity.golden_mode.kendall_tau_threshold: 0.3  # Lower for dev
+    gates.fidelity.min_fidelity_score: 0.6
+    advanced.debug_mode: true
+    
+  testing:
+    base_evaluation.floors: 50  # Smaller test run
+    fidelity.calibration.bins: 10  # Fewer bins for speed
+    
+  production:
+    fidelity.safety.hard_fail_on_violations: true  # Strict in prod
+    gates.fidelity.all_gates_must_pass: true
+    advanced.save_raw_data: false  # Don't save raw data in prod
+
+# Integration settings
+integration:
+  # Backward compatibility
+  maintain_v4_metrics: true
+  include_traditional_gates: true
+  
+  # Pipeline integration
+  auto_generate_reports: true
+  fail_pipeline_on_fidelity_failure: true
+  
+  # CI/CD integration
+  export_gate_results: true
+  generate_junit_xml: false

@@ -1,0 +1,18 @@
+seed: 2025
+campaigns: 400                     # offline eval target (100 per template)
+templates: ["numeric","symbolic","blocks","combo"]
+puzzles_per_floor: [5,10]
+floors_per_campaign: [10,30]
+latent_reuse_prob: 0.6             # recurrence across floors
+latent_shift_prob: 0.2             # mid-campaign regime shifts
+noise_mix: {"none":0.34,"mild":0.33,"heavy":0.33}
+
+memory_cost:
+  cm_dt_ms: 3.0                    # retrieval latency charge
+  cm_dollar: 0.0002
+teacher:
+  optionize: true                  # emits option traces (probe→probe→act)
+  max_option_horizon: 8
+outputs:
+  dir: data/campaigns
+  log: logs/v8/campaigns_gen.log

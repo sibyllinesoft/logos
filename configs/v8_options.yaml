@@ -1,0 +1,10 @@
+seed: 2025
+inputs: [data/campaigns/*.jsonl]
+min_support: 12                    # min occurrences to keep an option
+max_library: 256                   # cap library size
+distill:
+  loss: "behavior_cloning+adv_margin"
+  horizon_cap: 12
+outputs:
+  options_file: data/options/library.jsonl
+  log: logs/v8/options_distill.log

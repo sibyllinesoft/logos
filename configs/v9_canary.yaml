@@ -1,0 +1,10 @@
+# V9 Canary Configuration - TODO.md Section C Specification
+# 3-arm canary testing configuration with exact key names
+
+arms:
+  A0: {crm_enabled: false}
+  A1: {crm_enabled: true, summary_type: extractive_pointers, indexing: time_key,
+       expand_trigger: voi_threshold, gc_cadence: periodic}
+  A2: {crm_enabled: true, summary_type: abstractive_intervals, indexing: entity_key,
+       expand_trigger: pressure_and_voi, gc_cadence: on_pressure}
+bandit: {algo: thompson, metric: utility}

@@ -1,0 +1,33 @@
+seed: 2025
+device: auto
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true
+  freeze_backbone: true
+  voi_head:
+    per_template_heads: true
+    hidden_dim: 2x    # double the prior size
+    dropout: 0.1
+    inputs:
+      - token_state         # LRM state embedding (detached)
+      - z_entropy
+      - z_topgap
+      - z_credwidth
+losses:
+  pairwise_margin: 0.1         # hinge or listwise softmax; choose in training args
+  pairwise_weight: 1.0
+  beneficial_bce_weight: 0.3
+data:
+  pairs_file: artifacts/voi_pairs/pairs.jsonl
+  lists_file: artifacts/voi_pairs/lists.jsonl
+training:
+  batch_size: 256
+  steps: 20000
+  lr: 3.0e-4
+  optimizer: adamw
+  weight_decay: 0.01
+outputs:
+  ckpt_dir: artifacts/models/voi_head_rank/
+  log: logs/voi_rank_train.log
+  metrics: artifacts/metrics/voi_rank_train.jsonl

@@ -1,0 +1,19 @@
+# L16 Orthogonal Array for LRM V5 Factor Optimization
+# Factors: A(VOI supervision), B(Proposal generator), C(Entropy lock tau), D(Robust Bayes), E(Probe cap)
+id,A,B,C_tau,D,E
+v01,A1,B1,0.30,D1,E1
+v02,A1,B1,0.15,D1,E2
+v03,A1,B1,0.08,D2,E1
+v04,A1,B2,0.30,D2,E2
+v05,A1,B2,0.15,D1,E1
+v06,A1,B2,0.08,D1,E2
+v07,A2,B1,0.30,D2,E2
+v08,A2,B1,0.15,D2,E1
+v09,A2,B1,0.08,D1,E2
+v10,A2,B2,0.30,D1,E1
+v11,A2,B2,0.15,D2,E2
+v12,A2,B2,0.08,D2,E1
+v13,A2,B1,0.30,D1,E2
+v14,A1,B2,0.15,D2,E2
+v15,A2,B2,0.30,D2,E1
+v16,A2,B2,0.08,D1,E1

@@ -1,0 +1,60 @@
+seed: 2025
+variant: V5  # Will be set by matrix runner
+
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: false  # Factor A: set to true for A2 variants
+  freeze_backbone: false    # Factor A: set to true for A2 variants
+
+data:
+  world_traces: [data/teacher_traces/*.jsonl]                # V2
+  epistemic_traces: [data/epistemic_traces/*.jsonl, data/epistemic_traces_noisy/*.jsonl]  # V3/V4
+  floors: [data/floors/*.jsonl]                               # NEW
+
+training:
+  batch_size: 64
+  max_steps: 220000
+  lr: 2.0e-4
+  freeze_interfaces: false  # Factor A: VOI head only training
+  freeze_backbone: false    # Factor A: VOI head only training
+
+losses:
+  action_ce_weight: 1.0
+  delta_risk_l1_weight: 0.3
+  voi_l1_weight: 0.5        # Factor A: 0.7 for A2 variants
+  # voi_bce_weight: 0.3     # Factor A: added for A2 variants (beneficial probe classification)
+  unlock_probe_l1_weight: 0.5         # supervise "probe vs not" on floor start
+  floor_entropy_aux_weight: 0.2       # predict entropy(z) after chosen probes
+
+policy:
+  epistemics:
+    enabled: true
+    scheduler: myopic
+    entropy_lock_tau: 0.30  # Factor C: varies by variant (0.30, 0.15, 0.08)
+    max_probes_per_floor: 1  # Factor E: 1 for E1, 2 for E2
+    proposal:
+      k_per_state: 2        # Factor B: 2 for B1, 4 for B2
+      constraint_unlockers: false  # Factor B: true for B2
+      decoy_filter: false   # Factor B: true for B2 (drop probes with VOI_hat near 0)
+  robust_bayes:
+    enabled: true
+    real_update: "student_t"
+    categorical_temp: 0.7   # Factor D: 0.7 for D1, 0.4 for D2  
+    real_var_infl: 1.5      # Factor D: 1.5 for D1, 2.5 for D2
+
+rl:
+  enabled: true
+  objective: "lagrangian"             # -Risk - λ·Cost
+  budget: { dt_ms: 4000, dollars: 0.02 }
+  lambda_lr: 1.0e-3
+
+# Latent shift detection parameters
+latent_shift:
+  kl_threshold: 0.5       # KL divergence threshold for detecting shifts
+  allow_extra_reprobe: true   # Allow one extra re-probe beyond cap when shift detected
+
+outputs:
+  model_dir: artifacts/models/lrm_v5/  # Will be set by matrix runner per variant
+  train_log: logs/lrm_v5_train.log
+  metrics_file: artifacts/metrics/lrm_v5_train.jsonl

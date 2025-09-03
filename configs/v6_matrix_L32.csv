@@ -1,0 +1,41 @@
+# V6 L32 Orthogonal Matrix - Cost Utility Optimization
+# Factors: A (cost priors), B (entropy shaping beta), C (risk aversion eta), D (planner depth), E (probe scheduling)
+# A: time-heavy, dollar-heavy, balanced, edge-energy
+# B: 0.0, 0.25, 0.5, 1.0 (entropy shaping coefficient beta)
+# C: 0.0, 0.25 (risk aversion coefficient eta)  
+# D: myopic, depth-2 (planner depth with branch cap 8)
+# E: strict, lenient (probe scheduling guard)
+
+id,A,B,C,D,E
+v01,time-heavy,0.0,0.0,myopic,strict
+v02,time-heavy,0.25,0.0,myopic,lenient
+v03,time-heavy,0.5,0.25,depth-2,strict
+v04,time-heavy,1.0,0.25,depth-2,lenient
+v05,dollar-heavy,0.0,0.25,myopic,strict
+v06,dollar-heavy,0.25,0.0,depth-2,strict
+v07,dollar-heavy,0.5,0.25,myopic,lenient
+v08,dollar-heavy,1.0,0.0,depth-2,lenient
+v09,balanced,0.0,0.0,depth-2,strict
+v10,balanced,0.25,0.25,myopic,strict
+v11,balanced,0.5,0.0,depth-2,lenient
+v12,balanced,1.0,0.25,myopic,lenient
+v13,edge-energy,0.0,0.25,myopic,strict
+v14,edge-energy,0.25,0.0,myopic,lenient
+v15,edge-energy,0.5,0.25,depth-2,strict
+v16,edge-energy,1.0,0.0,depth-2,lenient
+v17,time-heavy,0.0,0.25,depth-2,lenient
+v18,time-heavy,0.25,0.25,depth-2,strict
+v19,time-heavy,0.5,0.0,myopic,lenient
+v20,time-heavy,1.0,0.0,myopic,strict
+v21,dollar-heavy,0.0,0.0,myopic,lenient
+v22,dollar-heavy,0.25,0.25,myopic,strict
+v23,dollar-heavy,0.5,0.0,depth-2,strict
+v24,dollar-heavy,1.0,0.25,depth-2,lenient
+v25,balanced,0.0,0.25,myopic,lenient
+v26,balanced,0.25,0.0,myopic,strict
+v27,balanced,0.5,0.25,depth-2,strict
+v28,balanced,1.0,0.0,depth-2,lenient
+v29,edge-energy,0.0,0.0,depth-2,lenient
+v30,edge-energy,0.25,0.25,depth-2,strict
+v31,edge-energy,0.5,0.0,myopic,strict
+v32,edge-energy,1.0,0.25,myopic,lenient

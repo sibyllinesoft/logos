@@ -1,0 +1,24 @@
+seed: 2025
+floors_per_template: 200
+templates:
+  numeric:
+    latent: { family: "Normal-IG", mean: 1.0, var: 0.25 }  # e.g., arith multiplier
+    domains: ["arith"]
+  symbolic:
+    latent: { family: "Categorical", values: ["A","B"], prior: [1,1] }  # Hanoi law
+    domains: ["hanoi"]
+  blocks:
+    latent: { family: "Categorical", values: ["ban-heavy-on-light","ban-nonclear"], prior: [1,1] }
+    domains: ["blocks"]
+  combo:
+    latent: { family: "Pair", elems: ["numeric","symbolic"] }
+    domains: ["arith","hanoi","blocks"]
+puzzles_per_floor: [5,10]
+noise_regimes: {"none":0.4,"mild":0.4,"heavy":0.2}
+budgets: { dt_ms: 4000, dollars: 0.02 }
+teacher:
+  probe_selector: "optimal"       # myopic VOI oracle on z
+  max_probes: 2
+outputs:
+  dir: data/floors
+  log_file: logs/floors/gen.log

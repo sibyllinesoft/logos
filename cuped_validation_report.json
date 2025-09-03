@@ -1,0 +1,96 @@
+{
+  "validation_timestamp": "2025-09-02T20:50:03.801535",
+  "baseline_file": "out/baseline_cov_fixed.pkl",
+  "sample_size": 1000,
+  "main_validation": {
+    "validation_status": {
+      "operates_on_raw_outcomes": true,
+      "theta_dimension_matches": true,
+      "no_feature_misalignment": true,
+      "no_extreme_adjustments": true
+    },
+    "diagnostics": {
+      "theta_magnitude": 0.08892060636071394,
+      "covariate_deviation_quantiles": {
+        "min": 0.5136849223322711,
+        "q25": 5.514415725355342,
+        "q50": 11.005800952367384,
+        "q75": 16.52094577256014,
+        "max": 22.514618171587074,
+        "mean": 10.960624645353935
+      },
+      "cuped_adjustment_quantiles": {
+        "min": -1.323530407038684,
+        "q25": -0.6096196733975379,
+        "q50": -0.015335418976296897,
+        "q75": 0.6151594516499754,
+        "max": 1.2737959852683618,
+        "mean": -0.009154923965215304
+      },
+      "outcome_covariate_correlation": 0.07651496962712184,
+      "variance_reduction_ratio": 11.474222998455295,
+      "extreme_adjustment_count": 0,
+      "extreme_adjustments": []
+    },
+    "safety_checks": {
+      "has_nans": false,
+      "feature_count_mismatch": 0
+    },
+    "final_decision": {
+      "cuped_safe_to_apply": true,
+      "fallback_to_raw": false,
+      "launch_blocker_detected": false
+    },
+    "data_summary": {
+      "n_episodes_analyzed": 2000,
+      "baseline_episodes_count": 5000
+    }
+  },
+  "unit_test_validation": {
+    "validation_status": {
+      "operates_on_raw_outcomes": true,
+      "theta_dimension_matches": true,
+      "no_feature_misalignment": true,
+      "no_extreme_adjustments": false
+    },
+    "diagnostics": {
+      "theta_magnitude": 0.4031128874149275,
+      "covariate_deviation_quantiles": {
+        "min": 0.2349777876883106,
+        "q25": 5.535108085589773,
+        "q50": 11.02958422478375,
+        "q75": 17.003256546500737,
+        "max": 24.023278587818883,
+        "mean": 11.323156846398891
+      },
+      "cuped_adjustment_quantiles": {
+        "min": -2.2432187695733656,
+        "q25": -0.8923314859331153,
+        "q50": 0.24822432573308462,
+        "q75": 1.3588963622065873,
+        "max": 2.6690261815548677,
+        "mean": 0.2517474765759198
+      },
+      "outcome_covariate_correlation": 0.11893853456894812,
+      "variance_reduction_ratio": 36.53834186316543,
+      "extreme_adjustment_count": 2,
+      "extreme_adjustments": [
+        "A0: 149 extreme adjustments",
+        "A1: 178 extreme adjustments"
+      ]
+    },
+    "safety_checks": {
+      "has_nans": false,
+      "feature_count_mismatch": 0
+    },
+    "final_decision": {
+      "cuped_safe_to_apply": false,
+      "fallback_to_raw": true,
+      "launch_blocker_detected": true
+    },
+    "data_summary": {
+      "n_episodes_analyzed": 1000,
+      "baseline_episodes_count": 1000
+    }
+  }
+}

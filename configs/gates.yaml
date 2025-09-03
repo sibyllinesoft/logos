@@ -1,0 +1,246 @@
+# Acceptance Gates Configuration
+# Quality gates and success criteria for L24/L12 experimental validation
+# Based on TODO.md objectives and requirements
+
+name: "cognitive_games_acceptance_gates"
+description: "Quality gates for experimental matrix validation and promotion decisions"
+
+# Core success criteria from TODO.md
+success_criteria:
+  # Utility targets (Objective 1)
+  utility_targets:
+    eventlog_delta_utility:
+      threshold: 0.05         # ≥+5%
+      confidence_interval: 0.95  # BCa 95% CI
+      requirement: "lower_bound_positive"  # Lower bound > 0
+      critical: true
+      
+    battleship_delta_utility:
+      threshold: 0.05         # ≥+5%  
+      confidence_interval: 0.95
+      requirement: "lower_bound_positive"
+      critical: true
+  
+  # Query/Probe reduction targets (Objective 2)
+  efficiency_targets:
+    eventlog_expand_bytes:
+      threshold: -0.25        # ≥25% reduction (negative = reduction)
+      requirement: "reduction_achieved"
+      critical: true
+      
+    eventlog_queries:
+      threshold: -0.20        # ≥20% reduction
+      requirement: "reduction_achieved" 
+      critical: true
+      fallback_threshold: -0.30  # Up to 30% acceptable
+      
+    battleship_probes:
+      threshold: -0.15        # ≥15% reduction
+      requirement: "reduction_achieved"
+      critical: true
+      
+    success_parity:
+      threshold: 0.0          # Success parity or better
+      requirement: "maintain_or_improve"
+      critical: true
+      tolerance: 0.01         # ≤1% drop allowed
+
+  # Budget parity enforcement
+  budget_parity:
+    tolerance: 0.05           # ±5% parity
+    requirement: "strict_parity"
+    critical: true
+    
+    # Per-resource parity checks
+    resource_parity:
+      compute_flops: 0.05
+      memory_usage: 0.05
+      expand_bytes: 0.05
+      wall_time: 0.10         # 10% tolerance for timing
+
+# Reliability targets (Objective 3)
+reliability_gates:
+  mutation_testing:
+    threshold: 0.80           # ≥80% (T_mut placeholder)
+    requirement: "minimum_coverage"
+    critical: true
+    
+  property_testing:
+    threshold: 0.70           # ≥70% (T_prop placeholder)
+    requirement: "minimum_coverage"
+    critical: true
+    
+  metamorphic_testing:
+    threshold: 0.70
+    requirement: "minimum_coverage"
+    critical: true
+    
+  sast_security:
+    high_critical_findings: 0  # 0 high/critical SAST findings
+    requirement: "zero_tolerance"
+    critical: true
+    
+  invariant_violations:
+    threshold: 0              # 0 invariant breaks over N=10k episodes
+    requirement: "zero_violations"
+    critical: true
+    episode_count: 10000
+
+# Statistical validation requirements
+statistical_validation:
+  confidence_intervals:
+    method: "bca"             # Bias-corrected and accelerated
+    level: 0.95               # 95% confidence
+    bootstrap_iterations: 10000
+    
+  multiple_testing:
+    fdr_control: true         # False Discovery Rate control
+    method: "benjamini_hochberg"
+    alpha: 0.05
+    family_wise: "metric_families"  # Control FDR within metric families
+    
+  effect_size:
+    compute: true
+    minimum_meaningful: 0.2   # Cohen's d ≥ 0.2 for small effect
+    
+  sample_size:
+    minimum_per_config: 3     # Minimum 3 seeds per configuration
+    power_analysis: true
+    target_power: 0.8
+
+# Observability requirements (Objective 4)
+observability_gates:
+  cognitive_ops_ledger:
+    required_fields:
+      - "operation_counts"
+      - "bytes_moved"
+      - "delta_risk_per_byte"
+      - "misfire_rate"
+      - "dominance_prunes"
+    completeness: 1.0         # 100% complete ledgers
+    
+  telemetry_coverage:
+    operation_coverage: 0.95  # 95% of operations logged
+    cost_tracking: 1.0        # 100% cost vector tracking
+    voi_tracking: 1.0         # 100% VOI computation tracking
+    
+  trace_quality:
+    valid_s_expressions: 1.0  # 100% valid S-expressions
+    monotonicity_preserved: 1.0
+    provenance_complete: 1.0
+
+# Hermetic spin-up requirements (Objective 5)
+spinup_gates:
+  reproducibility:
+    seed_consistency: true    # Same seeds produce same results
+    environment_locked: true  # Pinned dependencies
+    container_digest: true    # Recorded container digest
+    
+  golden_smokes:
+    pass_rate: 1.0           # 100% golden smoke tests pass
+    runtime_limit: 300       # 5 minutes max for smoke tests
+    
+  boot_transcript:
+    signed: true             # Signed boot transcript required
+    contains_shas: true      # Contains all dependency SHAs
+    contains_seeds: true     # Contains experiment seeds
+    env_digest: true         # Environment digest recorded
+
+# Performance gates
+performance_gates:
+  runtime_limits:
+    max_episode_time: 300    # 5 minutes per episode
+    max_matrix_time: 14400   # 4 hours for full matrix
+    
+  resource_utilization:
+    cpu_efficiency: 0.7      # 70% CPU utilization minimum
+    memory_efficiency: 0.8   # 80% memory utilization minimum
+    gpu_utilization: 0.6     # 60% GPU utilization minimum (if applicable)
+    
+  flakiness_tolerance:
+    max_flake_rate: 0.01     # <1% flakiness
+    rerun_attempts: 100      # Rerun flaky tests 100x
+    stability_requirement: true
+
+# Matrix completion requirements
+matrix_completion:
+  l24_configurations: 24    # All 24 L24 configurations must complete
+  l12_configurations: 12    # All 12 L12 configurations must complete
+  
+  completion_rate: 1.0      # 100% completion required
+  
+  per_config_requirements:
+    seeds_completed: 3      # All 3 seeds per configuration
+    games_completed: 6      # All 6 games per configuration (where applicable)
+    metrics_collected: true # Complete metrics collection
+    artifacts_saved: true  # Trees, ledgers, logs saved
+    
+# Decision routing logic
+decision_gates:
+  promote_conditions:
+    all_critical_gates: "pass"
+    utility_improvement: "significant"  # CI lower bound > 0
+    efficiency_gains: "achieved"       # Query/probe reductions met
+    reliability_maintained: "pass"
+    
+  manual_qa_conditions:
+    partial_success: true    # Some but not all gates pass
+    novel_insights: true     # Unexpected patterns discovered
+    borderline_results: true # Results near thresholds
+    
+  agent_refine_conditions:
+    clear_failures: true    # Systematic failures identified  
+    actionable_feedback: true # Clear improvement path
+    retry_feasible: true     # Within time/resource constraints
+    
+  reject_conditions:
+    critical_safety_failure: true
+    irreparable_reliability_issues: true
+    fundamental_approach_flaws: true
+
+# Gate evaluation order (fail-fast)
+evaluation_order:
+  1: "spinup_gates"          # Must pass first
+  2: "budget_parity"         # Resource fairness
+  3: "matrix_completion"     # All configs completed
+  4: "statistical_validation" # Valid statistical analysis
+  5: "reliability_gates"     # Safety and correctness
+  6: "success_criteria"      # Primary objectives
+  7: "performance_gates"     # Efficiency requirements
+  8: "observability_gates"   # Logging and traceability
+
+# Reporting and documentation
+reporting:
+  generate_report: true
+  include_visualizations: true
+  report_format: ["html", "json", "pdf"]
+  
+  report_sections:
+    - "executive_summary"
+    - "gate_results"
+    - "statistical_analysis" 
+    - "performance_metrics"
+    - "failure_analysis"
+    - "recommendations"
+    
+# Emergency stops and safety
+emergency_stops:
+  memory_leak_detection: true
+  infinite_loop_detection: true
+  resource_exhaustion_protection: true
+  
+  safety_thresholds:
+    max_memory_usage: "90%"   # Kill if >90% memory used
+    max_cpu_time: 3600       # Kill if >1 hour CPU time
+    max_disk_usage: "80%"    # Kill if >80% disk used
+    
+# Integration with gatekeeper
+gatekeeper_integration:
+  decision_file: "artifacts/decision.txt"
+  risk_score_file: "artifacts/risk.json" 
+  metrics_file: "artifacts/metrics/summary.json"
+  
+  routing_logic:
+    promote_threshold: 0.8   # Risk score < 0.8 for promotion
+    manual_qa_range: [0.5, 0.8]  # Risk score 0.5-0.8 for manual QA
+    agent_refine_threshold: 0.5   # Risk score > 0.5 for agent refine

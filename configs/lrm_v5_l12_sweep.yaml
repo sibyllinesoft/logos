@@ -1,0 +1,106 @@
+# L12 Parameter Sweep Configuration for LRM V5 Failure Analysis
+# Tests 12 variants across scheduler configurations and learning parameters
+seed: 2025
+variant: V5-L12-sweep
+
+# Reduced evaluation set for sweep efficiency
+env:
+  floors: 120  # 30 per template for faster iteration
+  templates: ["numeric","symbolic","blocks","combo"]  
+  source: data/floors/*.jsonl
+  noise_regime_eval_mix: {"none":0.34,"mild":0.33,"heavy":0.33}
+  latent_shift_prob: 0.10
+
+# Base policy configuration (will be swept)
+policy:
+  lookahead: { enabled: true, depth: 1, branch_cap: 16, time_cap_ms: 5 }
+  epistemics:
+    enabled: true
+    voi_model: artifacts/models/lrm_v5/voi_head.pt
+    entropy_lock_tau: 0.10
+    max_probes_per_floor: 2
+  robust_bayes:
+    enabled: true
+    real_update: "student_t"
+
+# Parameter sweep variants (12 total)
+sweep_variants:
+  # Temperature sweep (scheduler = myopic)
+  - name: "myopic_temp_0.2"
+    scheduler: myopic
+    categorical_temp: 0.2
+  - name: "myopic_temp_0.4" 
+    scheduler: myopic
+    categorical_temp: 0.4
+  - name: "myopic_temp_0.6"
+    scheduler: myopic
+    categorical_temp: 0.6
+  - name: "myopic_temp_0.8"
+    scheduler: myopic
+    categorical_temp: 0.8
+    
+  # Entropy lock threshold sweep (scheduler = myopic)
+  - name: "myopic_entropy_0.05"
+    scheduler: myopic
+    categorical_temp: 0.4
+    entropy_lock_tau: 0.05
+  - name: "myopic_entropy_0.15"
+    scheduler: myopic
+    categorical_temp: 0.4
+    entropy_lock_tau: 0.15
+    
+  # Alternative scheduler configurations
+  - name: "greedy_temp_0.3"
+    scheduler: greedy
+    categorical_temp: 0.3
+  - name: "greedy_temp_0.5"
+    scheduler: greedy  
+    categorical_temp: 0.5
+    
+  # Probe budget variations
+  - name: "myopic_probes_1"
+    scheduler: myopic
+    categorical_temp: 0.4
+    max_probes_per_floor: 1
+  - name: "myopic_probes_3"
+    scheduler: myopic
+    categorical_temp: 0.4
+    max_probes_per_floor: 3
+    
+  # Conservative vs aggressive configurations
+  - name: "conservative"
+    scheduler: myopic
+    categorical_temp: 0.2
+    entropy_lock_tau: 0.15
+    max_probes_per_floor: 1
+  - name: "aggressive" 
+    scheduler: greedy
+    categorical_temp: 0.8
+    entropy_lock_tau: 0.05
+    max_probes_per_floor: 3
+
+# Failure threshold for systematic investigation
+failure_threshold: 0.60  # Trigger investigation if ALL variants fail ≥60% unlock rate
+
+# Gates for each variant (relaxed for sweep)
+gates:
+  unlock_wilson_lb_min: 0.60       # Reduced threshold for sweep analysis
+  overall_success_min: 0.40        # Reduced threshold
+  probe_efficiency_min: 0.03       # Reduced threshold 
+  brier_max: 0.15                  # Relaxed threshold
+  ece_max: 0.05                    # Relaxed threshold
+  budget_violation: 0.0            # Still zero tolerance
+  dominance_violation: 0.0         # Still zero tolerance
+
+# Diagnostic data collection
+diagnostics:
+  collect_voi_fidelity: true       # VOI label quality analysis per template
+  collect_entropy_dynamics: true   # Track entropy during probe sequences  
+  collect_scheduler_correlation: true # Scheduler proposal vs ΔRisk outcomes
+  collect_failure_patterns: true   # Cross-template failure mode analysis
+
+outputs:
+  sweep_report: artifacts/reports/lrm_v5_l12_sweep_results.json
+  variant_reports: artifacts/reports/lrm_v5_l12_variants/
+  diagnostic_data: artifacts/diag/lrm_v5_l12_diagnostics.json
+  failure_analysis: artifacts/reports/lrm_v5_systematic_failure_analysis.json

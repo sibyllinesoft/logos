@@ -1,0 +1,43 @@
+{
+  "deployment_name": "post-v9-production-canary",
+  "test_duration_hours": 0.2512229597222222,
+  "final_state": "aborted",
+  "success": false,
+  "final_traffic_percentage": 0.0,
+  "ramp_steps_completed": 1,
+  "total_metrics_collected": 1,
+  "safety_violations": 1,
+  "violation_details": [
+    {
+      "gate": "dominance",
+      "timestamp": "2025-09-02T10:47:00.520752",
+      "message": "Dominance -0.0007 > 0.0"
+    }
+  ],
+  "final_metrics": {
+    "timestamp": "2025-09-02T10:47:00.520752",
+    "traffic_percentage": 1.0,
+    "dominance_score": -0.0006945241367379452,
+    "ece_score": 0.025791680799949698,
+    "forgetting_pct": 1.1915163950490122,
+    "latency_p95_ms": 4956.87506448129,
+    "utility_improvement_pct": 6.545204214355639,
+    "sample_count": 100
+  },
+  "averaged_metrics": {
+    "avg_dominance": -0.0006945241367379452,
+    "avg_ece": 0.025791680799949698,
+    "avg_forgetting": 1.1915163950490122,
+    "avg_latency_p95": 4956.87506448129,
+    "avg_utility_improvement": 6.545204214355639
+  },
+  "safety_gate_summary": {
+    "dominance_passed": false,
+    "ece_bounds_passed": true,
+    "forgetting_passed": true,
+    "latency_p95_passed": true,
+    "utility_lcb_passed": true
+  },
+  "v10_progression_recommendation": "NO_GO",
+  "confidence_level": "LOW"
+}

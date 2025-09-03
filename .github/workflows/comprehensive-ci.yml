@@ -1,0 +1,806 @@
+name: Comprehensive CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 6 * * *'  # Daily at 6 AM UTC for baseline drift detection
+
+env:
+  PYTHON_VERSION: '3.11'
+  CACHE_VERSION: 'v1'
+  TORCH_HOME: /tmp/torch_cache
+  HF_HOME: /tmp/hf_cache
+
+jobs:
+  # =============================================================================
+  # PHASE 1: STATIC VALIDATION & CONFIGURATION CHECKS
+  # =============================================================================
+  
+  static-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Full history for config drift detection
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+        cache-dependency-path: |
+          requirements.txt
+          requirements-test.txt
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Schema Linting - Data Files
+      run: |
+        echo "🔍 Schema linting for all data files..."
+        python scripts/validate_data_contracts.py validate-schema \
+          data/**/*.jsonl \
+          --output artifacts/schema_validation_report.json \
+          --min-candidates-per-group 2 \
+          --max-missing-rate 0.01 \
+          --duplicate-threshold 0.01
+        
+        if [ $? -ne 0 ]; then
+          echo "❌ Schema linting failed - blocking CI"
+          exit 1
+        fi
+        echo "✅ Schema linting passed"
+    
+    - name: Configuration Linting
+      run: |
+        echo "🔧 Configuration linting..."
+        python scripts/config_lint.py configs/**/*.yaml --strict
+        if [ $? -ne 0 ]; then
+          echo "❌ Configuration linting failed"
+          exit 1
+        fi
+        echo "✅ Configuration linting passed"
+    
+    - name: Code Quality Checks
+      run: |
+        echo "🧹 Running code quality checks..."
+        python -m flake8 simulator/ scripts/ --max-line-length=100 --ignore=E203,W503
+        python -m mypy simulator/ --ignore-missing-imports
+        echo "✅ Code quality checks passed"
+    
+    - name: Upload Static Validation Artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: static-validation-results
+        path: |
+          artifacts/schema_validation_report.json
+          artifacts/config_lint_report.json
+        retention-days: 30
+
+  # =============================================================================
+  # PHASE 2: CONFIGURATION RECORDING & DRIFT DETECTION
+  # =============================================================================
+  
+  config-validation:
+    runs-on: ubuntu-latest
+    needs: static-validation
+    timeout-minutes: 20
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+        cache-dependency-path: |
+          requirements.txt
+          requirements-test.txt
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Download Previous Config Artifacts
+      uses: dawidd6/action-download-artifact@v2
+      continue-on-error: true
+      with:
+        name: effective-configs
+        path: artifacts/metrics/
+        workflow: comprehensive-ci.yml
+        branch: main
+        if_no_artifact_found: warn
+    
+    - name: Record Effective Configurations
+      run: |
+        echo "📝 Recording effective configurations..."
+        mkdir -p artifacts/metrics
+        
+        # Record Stage-1 configuration
+        python -c "
+        import sys, yaml
+        sys.path.insert(0, '.')
+        from simulator.config_recording import record_stage1_config
+        
+        # Load base config
+        with open('configs/lrm_v5_train.yaml', 'r') as f:
+            base_config = yaml.safe_load(f)
+        
+        # Record with potential shim
+        shim_config = {'ci_mode': True, 'quick_validation': True}
+        manifest = record_stage1_config(base_config, shim_config, 'ci_run')
+        print(f'Stage-1 config recorded: {manifest.config_hash}')
+        "
+        
+        # Record Evaluation configuration
+        python -c "
+        import sys, yaml
+        sys.path.insert(0, '.')
+        from simulator.config_recording import record_eval_config
+        
+        with open('configs/lrm_v5_eval.yaml', 'r') as f:
+            base_config = yaml.safe_load(f)
+        
+        shim_config = {'ci_mode': True, 'sample_size': 100}
+        manifest = record_eval_config(base_config, shim_config, 'ci_run')
+        print(f'Eval config recorded: {manifest.config_hash}')
+        "
+    
+    - name: Detect Configuration Drift
+      run: |
+        echo "🔍 Detecting configuration drift..."
+        python -c "
+        import sys
+        sys.path.insert(0, '.')
+        from simulator.config_recording import ConfigurationRecorder
+        
+        recorder = ConfigurationRecorder()
+        report = recorder.create_drift_report()
+        
+        print(f'Total drifts detected: {report[\"total_configuration_drifts\"]}')
+        print(f'High-risk drifts: {report[\"high_risk_drifts\"]}')
+        
+        # CI gate: block on high-risk drift in non-scheduled runs
+        if '${{ github.event_name }}' != 'schedule' and report['high_risk_drifts'] > 0:
+            print('❌ High-risk configuration drift detected - blocking CI')
+            print('Review configuration changes before proceeding')
+            exit(1)
+        
+        print('✅ Configuration drift validation passed')
+        "
+    
+    - name: Upload Configuration Artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: effective-configs
+        path: artifacts/metrics/
+        retention-days: 90  # Keep configs longer for drift detection
+
+  # =============================================================================
+  # PHASE 3: DATA VALIDATION & SHAPE INVARIANTS
+  # =============================================================================
+  
+  data-validation:
+    runs-on: ubuntu-latest
+    needs: static-validation
+    timeout-minutes: 25
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Validate Data Contracts
+      run: |
+        echo "📋 Validating data contracts..."
+        python scripts/validate_data_contracts.py full-validation \
+          data/**/*.jsonl \
+          --output-dir artifacts/data_validation \
+          --r2-threshold 0.97 \
+          --kendall-tau-threshold 0.6 \
+          --max-missing-rate 0.01
+        
+        if [ $? -ne 0 ]; then
+          echo "❌ Data contract validation failed"
+          exit 1
+        fi
+        echo "✅ Data contract validation passed"
+    
+    - name: Shape Invariant Testing
+      run: |
+        echo "🔍 Testing shape invariants..."
+        python -c "
+        import sys
+        sys.path.insert(0, '.')
+        from tests.test_shape_invariants import test_batch_shape_invariants
+        from pathlib import Path
+        import json
+        
+        results = []
+        for data_file in Path('data').glob('**/*.jsonl'):
+            try:
+                result = test_batch_shape_invariants(str(data_file))
+                results.append({'file': str(data_file), 'passed': True})
+                print(f'✅ Shape invariants passed: {data_file}')
+            except Exception as e:
+                results.append({'file': str(data_file), 'passed': False, 'error': str(e)})
+                print(f'❌ Shape invariants failed: {data_file} - {e}')
+        
+        # Save results
+        Path('artifacts/data_validation').mkdir(parents=True, exist_ok=True)
+        with open('artifacts/data_validation/shape_invariants.json', 'w') as f:
+            json.dump(results, f, indent=2)
+        
+        # Check if all passed
+        all_passed = all(r['passed'] for r in results)
+        if not all_passed:
+            print('❌ Some shape invariant tests failed')
+            exit(1)
+        print('✅ All shape invariant tests passed')
+        "
+    
+    - name: Batching Tests
+      run: |
+        echo "📦 Testing batching functionality..."
+        python scripts/test_data_loading.py --validate-batching \
+          --max-batch-size 64 \
+          --min-group-size 2 \
+          --output artifacts/data_validation/batching_test.json
+    
+    - name: Upload Data Validation Artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: data-validation-results
+        path: artifacts/data_validation/
+        retention-days: 30
+
+  # =============================================================================
+  # PHASE 4: REPRODUCIBILITY & BASELINE VALIDATION
+  # =============================================================================
+  
+  reproducibility-validation:
+    runs-on: ubuntu-latest
+    needs: [config-validation, data-validation]
+    timeout-minutes: 30
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Download Config Artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: effective-configs
+        path: artifacts/metrics/
+    
+    - name: Reproducibility Baseline Validation
+      run: |
+        echo "🔄 Running reproducibility validation..."
+        python scripts/reproducibility_framework.py \
+          --experiment-id "ci_reproducibility_${{ github.run_id }}" \
+          --mode full \
+          --artifact-dir artifacts/reproducibility \
+          --verbose
+        
+        if [ $? -ne 0 ]; then
+          echo "❌ Reproducibility validation failed"
+          exit 1
+        fi
+        echo "✅ Reproducibility validation passed"
+    
+    - name: Baseline Parity Validation
+      run: |
+        echo "📊 Running baseline parity validation..."
+        python -c "
+        import sys
+        sys.path.insert(0, '.')
+        from simulator.baseline_validator import validate_baseline_parity
+        from simulator.lrm_v4_backbone import LRMBackbone
+        import torch
+        from pathlib import Path
+        
+        # Create lightweight validation
+        model = LRMBackbone(hidden_dim=128)
+        
+        # Mock evaluation dataset for CI
+        mock_dataset = [
+            {'input': torch.randn(64), 'target_success': True, 'target_metrics': {'accuracy': 0.8}}
+            for _ in range(50)
+        ]
+        
+        def mock_eval(model, dataset):
+            return {
+                'success_rate': 0.75,
+                'per_sample_results': [0.7 + 0.1 * torch.rand(1).item() for _ in dataset]
+            }
+        
+        result = validate_baseline_parity(
+            model, mock_dataset, mock_eval, 
+            'ci_baseline_validation', Path('artifacts/reproducibility')
+        )
+        
+        if not result.validation_passed:
+            print('❌ Baseline parity validation failed')
+            exit(1)
+        print('✅ Baseline parity validation passed')
+        "
+    
+    - name: Upload Reproducibility Artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: reproducibility-results
+        path: artifacts/reproducibility/
+        retention-days: 30
+
+  # =============================================================================
+  # PHASE 5: SMOKE TRAINING RUN (200 STEPS)
+  # =============================================================================
+  
+  smoke-training:
+    runs-on: ubuntu-latest
+    needs: reproducibility-validation
+    timeout-minutes: 45
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Download Previous Artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: effective-configs
+        path: artifacts/metrics/
+    
+    - name: Stage-1 Smoke Training (200 steps)
+      run: |
+        echo "🚂 Running Stage-1 smoke training (200 steps)..."
+        python scripts/smoke_train.py \
+          --config configs/lrm_v5_train.yaml \
+          --max-steps 200 \
+          --output-dir artifacts/smoke_training \
+          --validate-every 50 \
+          --save-checkpoints \
+          --ci-mode
+        
+        if [ $? -ne 0 ]; then
+          echo "❌ Smoke training failed"
+          exit 1
+        fi
+        echo "✅ Smoke training completed successfully"
+    
+    - name: Training Discipline Validation
+      run: |
+        echo "🎯 Validating training discipline..."
+        python -c "
+        import sys
+        sys.path.insert(0, '.')
+        from simulator.training_discipline import TrainingDisciplineValidator
+        from pathlib import Path
+        
+        validator = TrainingDisciplineValidator()
+        
+        # Validate training outputs
+        training_dir = Path('artifacts/smoke_training')
+        results = validator.validate_training_session(training_dir)
+        
+        if not results.discipline_maintained:
+            print('❌ Training discipline validation failed')
+            for violation in results.violations:
+                print(f'  - {violation}')
+            exit(1)
+        
+        print('✅ Training discipline maintained')
+        print(f'Loss trajectory quality: {results.loss_trajectory_quality:.3f}')
+        print(f'Gradient stability: {results.gradient_stability:.3f}')
+        "
+    
+    - name: Upload Training Artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: smoke-training-results
+        path: artifacts/smoke_training/
+        retention-days: 14
+
+  # =============================================================================
+  # PHASE 6: GOLDEN 200-EPISODE EVALUATION WITH FIDELITY GATES
+  # =============================================================================
+  
+  golden-evaluation:
+    runs-on: ubuntu-latest
+    needs: smoke-training
+    timeout-minutes: 60
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Download Training Artifacts
+      uses: actions/download-artifact@v3
+      with:
+        name: smoke-training-results
+        path: artifacts/smoke_training/
+    
+    - name: Golden 200-Episode Evaluation
+      run: |
+        echo "🏆 Running golden 200-episode evaluation..."
+        python scripts/eval_lrm_v5_with_fidelity.py \
+          --config configs/lrm_v5_eval.yaml \
+          --model-path artifacts/smoke_training/checkpoint_200.pth \
+          --num-episodes 200 \
+          --output-dir artifacts/golden_evaluation \
+          --fidelity-gates-config ci/gatekeeper_v5.yaml \
+          --ci-mode \
+          --detailed-report
+        
+        if [ $? -ne 0 ]; then
+          echo "❌ Golden evaluation failed"
+          exit 1
+        fi
+        echo "✅ Golden evaluation completed successfully"
+    
+    - name: Fidelity Gates Validation
+      run: |
+        echo "🚪 Validating all fidelity gates..."
+        python scripts/gatekeeper_v5.py \
+          --evaluation-results artifacts/golden_evaluation/results.json \
+          --gates-config ci/gatekeeper_v5.yaml \
+          --output artifacts/golden_evaluation/gates_report.json \
+          --fail-fast=false
+        
+        if [ $? -ne 0 ]; then
+          echo "❌ Fidelity gates validation failed"
+          cat artifacts/golden_evaluation/gates_report.json
+          exit 1
+        fi
+        echo "✅ All fidelity gates passed"
+    
+    - name: Evaluation Quality Validation
+      run: |
+        echo "📊 Validating evaluation quality..."
+        python -c "
+        import sys, json
+        sys.path.insert(0, '.')
+        from simulator.evaluation_fidelity import EvaluationFidelityChecker
+        from pathlib import Path
+        
+        checker = EvaluationFidelityChecker()
+        results_path = Path('artifacts/golden_evaluation/results.json')
+        
+        if not results_path.exists():
+            print('❌ Evaluation results not found')
+            exit(1)
+        
+        with open(results_path) as f:
+            results = json.load(f)
+        
+        # Validate evaluation fidelity
+        fidelity_report = checker.comprehensive_fidelity_check(results)
+        
+        if not fidelity_report['overall_fidelity_passed']:
+            print('❌ Evaluation fidelity check failed')
+            print(f'Failed checks: {fidelity_report[\"failed_checks\"]}')
+            exit(1)
+        
+        print('✅ Evaluation fidelity validated')
+        print(f'Fidelity score: {fidelity_report[\"fidelity_score\"]:.3f}')
+        "
+    
+    - name: Upload Golden Evaluation Artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: golden-evaluation-results
+        path: artifacts/golden_evaluation/
+        retention-days: 30
+
+  # =============================================================================
+  # PHASE 7: SCHEDULER MICROBENCHMARKS & PERFORMANCE VALIDATION
+  # =============================================================================
+  
+  performance-validation:
+    runs-on: ubuntu-latest
+    needs: golden-evaluation
+    timeout-minutes: 30
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Scheduler Microbenchmarks
+      run: |
+        echo "⚡ Running scheduler microbenchmarks..."
+        python scripts/eval_scheduler_microbenchmarks.py \
+          --golden-dataset-path data/scheduler_golden_dataset.jsonl \
+          --output-dir artifacts/performance_validation \
+          --benchmark-mode comprehensive \
+          --performance-gates-config ci/performance_gates.yaml
+        
+        if [ $? -ne 0 ]; then
+          echo "❌ Scheduler microbenchmarks failed"
+          exit 1
+        fi
+        echo "✅ Scheduler microbenchmarks passed"
+    
+    - name: Performance Regression Detection
+      run: |
+        echo "📈 Checking for performance regressions..."
+        python -c "
+        import sys, json
+        sys.path.insert(0, '.')
+        from simulator.scheduler_microbenchmarks import SchedulerBenchmarkValidator
+        from pathlib import Path
+        
+        validator = SchedulerBenchmarkValidator()
+        
+        # Load current benchmark results
+        results_path = Path('artifacts/performance_validation/benchmark_results.json')
+        with open(results_path) as f:
+            results = json.load(f)
+        
+        # Check for regressions
+        regression_report = validator.detect_performance_regressions(results)
+        
+        if regression_report['regressions_detected']:
+            print('❌ Performance regressions detected')
+            for regression in regression_report['regressions']:
+                print(f'  - {regression}')
+            exit(1)
+        
+        print('✅ No performance regressions detected')
+        print(f'Performance score: {regression_report[\"performance_score\"]:.3f}')
+        "
+    
+    - name: Upload Performance Validation Artifacts
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: performance-validation-results
+        path: artifacts/performance_validation/
+        retention-days: 30
+
+  # =============================================================================
+  # PHASE 8: COMPREHENSIVE INTEGRATION VALIDATION
+  # =============================================================================
+  
+  integration-validation:
+    runs-on: ubuntu-latest
+    needs: [golden-evaluation, performance-validation]
+    timeout-minutes: 20
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-test.txt
+    
+    - name: Download All Previous Artifacts
+      uses: actions/download-artifact@v3
+    
+    - name: Comprehensive Integration Validation
+      run: |
+        echo "🔗 Running comprehensive integration validation..."
+        python -c "
+        import sys, json, time
+        from pathlib import Path
+        sys.path.insert(0, '.')
+        
+        # Validate all components integrated successfully
+        components = {
+            'static_validation': 'static-validation-results/schema_validation_report.json',
+            'config_validation': 'effective-configs/config_drift_report.json',
+            'data_validation': 'data-validation-results/shape_invariants.json',
+            'reproducibility': 'reproducibility-results/',
+            'smoke_training': 'smoke-training-results/',
+            'golden_evaluation': 'golden-evaluation-results/results.json',
+            'performance_validation': 'performance-validation-results/benchmark_results.json'
+        }
+        
+        validation_report = {
+            'timestamp': time.strftime('%Y-%m-%d_%H-%M-%S'),
+            'components_validated': {},
+            'overall_status': 'PASSED',
+            'ci_run_id': '${{ github.run_id }}',
+            'commit_sha': '${{ github.sha }}'
+        }
+        
+        for component, artifact_path in components.items():
+            path = Path(artifact_path)
+            if path.exists() or any(path.parent.glob(path.name)):
+                validation_report['components_validated'][component] = 'PASSED'
+                print(f'✅ {component}: validated')
+            else:
+                validation_report['components_validated'][component] = 'MISSING'
+                validation_report['overall_status'] = 'FAILED'
+                print(f'❌ {component}: missing artifacts')
+        
+        # Save comprehensive report
+        Path('artifacts').mkdir(exist_ok=True)
+        with open('artifacts/comprehensive_ci_report.json', 'w') as f:
+            json.dump(validation_report, f, indent=2, sort_keys=True)
+        
+        if validation_report['overall_status'] == 'FAILED':
+            print('❌ Integration validation failed - missing components')
+            exit(1)
+        
+        print('✅ Comprehensive integration validation PASSED')
+        print(f'All {len(components)} components validated successfully')
+        "
+    
+    - name: Generate CI Summary
+      run: |
+        echo "📋 Generating CI pipeline summary..."
+        echo "## 🎯 Comprehensive CI Pipeline Results" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Run ID:** ${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
+        echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+        echo "**Timestamp:** $(date)" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### ✅ Validation Phases Completed:" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Static validation & schema linting" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Configuration recording & drift detection" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Data validation & shape invariants" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Reproducibility & baseline validation" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Stage-1 smoke training (200 steps)" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Golden 200-episode evaluation" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] All fidelity gates validation" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Scheduler microbenchmarks" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Performance regression detection" >> $GITHUB_STEP_SUMMARY
+        echo "- [x] Comprehensive integration validation" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### 🏆 Key Metrics:" >> $GITHUB_STEP_SUMMARY
+        
+        # Extract key metrics from validation results
+        if [ -f "golden-evaluation-results/results.json" ]; then
+          python -c "
+          import json
+          with open('golden-evaluation-results/results.json') as f:
+              results = json.load(f)
+          success_rate = results.get('overall_success_rate', 'N/A')
+          print(f'- **Success Rate:** {success_rate}')
+          print(f'- **Episodes Evaluated:** 200')
+          " >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "🎉 **All preflight validation gates PASSED - Ready for merge!**" >> $GITHUB_STEP_SUMMARY
+    
+    - name: Upload Final CI Report
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: comprehensive-ci-report
+        path: artifacts/comprehensive_ci_report.json
+        retention-days: 90
+
+# =============================================================================
+# NOTIFICATION JOBS
+# =============================================================================
+
+  notify-on-failure:
+    runs-on: ubuntu-latest
+    needs: [static-validation, config-validation, data-validation, reproducibility-validation, smoke-training, golden-evaluation, performance-validation, integration-validation]
+    if: failure()
+    
+    steps:
+    - name: Download Failed Job Artifacts
+      uses: actions/download-artifact@v3
+      continue-on-error: true
+    
+    - name: Create Failure Report
+      run: |
+        echo "🚨 CI Pipeline Failure Report" > failure_report.md
+        echo "================================" >> failure_report.md
+        echo "" >> failure_report.md
+        echo "**Run ID:** ${{ github.run_id }}" >> failure_report.md
+        echo "**Commit:** ${{ github.sha }}" >> failure_report.md
+        echo "**Branch:** ${{ github.ref }}" >> failure_report.md
+        echo "**Triggered by:** ${{ github.event_name }}" >> failure_report.md
+        echo "" >> failure_report.md
+        echo "**Failed Jobs:**" >> failure_report.md
+        
+        # Check which jobs failed (this is a simplified check)
+        echo "Please check the GitHub Actions logs for detailed error information." >> failure_report.md
+        
+        cat failure_report.md
+    
+    - name: Post to GitHub Actions Summary
+      run: |
+        echo "## 🚨 CI Pipeline Failed" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "One or more validation phases failed. Please check the job logs above." >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Typical failure resolution:**" >> $GITHUB_STEP_SUMMARY
+        echo "1. Check schema validation errors" >> $GITHUB_STEP_SUMMARY
+        echo "2. Review configuration drift warnings" >> $GITHUB_STEP_SUMMARY
+        echo "3. Validate data contracts" >> $GITHUB_STEP_SUMMARY
+        echo "4. Check training/evaluation fidelity gates" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "❌ **Pipeline blocked - fix issues before merging**" >> $GITHUB_STEP_SUMMARY

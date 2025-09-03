@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genesis xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+         xsi:noNamespaceSchemaLocation="rules/genesis.xsd">
+  
+  <metadata>
+    <projectName>V9 CRM Enhancement - Variety Mixer & Memory Budgeter</projectName>
+    <epicId>v9-crm-enhancement</epicId>
+    <version>1.0</version>
+    <createdBy>plan-generator</createdBy>
+    <createdAt>2025-01-09T10:00:00Z</createdAt>
+    <estimatedDuration>8-10 weeks</estimatedDuration>
+    <priority>Critical</priority>
+    <complexity>High</complexity>
+    <riskLevel>Medium</riskLevel>
+    <tags>
+      <tag>performance</tag>
+      <tag>safety-critical</tag>
+      <tag>machine-learning</tag>
+      <tag>experimentation</tag>
+      <tag>crm</tag>
+    </tags>
+  </metadata>
+
+  <vision>
+    <problemStatement>
+      The current A1 CRM system requires enhanced variety management through parametric generators, 
+      JSD-budgeted distribution mixing, adaptive memory management, and comprehensive safety controls 
+      while maintaining live production performance with strict SLOs.
+    </problemStatement>
+    
+    <objectives>
+      <objective id="safety-preservation">Maintain A1 live with dominance=0, ECE≤bound, forgetting≤2%</objective>
+      <objective id="performance-improvement">Achieve LCB(ΔU)≥+5% on baseline & variety, query↓≥20%</objective>
+      <objective id="variety-enhancement">Implement parametric generators with JSD-budgeted mixing</objective>
+      <objective id="memory-optimization">Deploy adaptive memory Lagrange budgeter for c_m</objective>
+      <objective id="observability">Comprehensive telemetry, calibration, and statistical hygiene</objective>
+    </objectives>
+    
+    <successCriteria>
+      <criterion>All safety gates pass: dominance=0, ECE within bounds, forgetting≤2%</criterion>
+      <criterion>Performance targets met: LCB(ΔU)≥+5%, query reduction≥20%</criterion>
+      <criterion>Memory management: pressure CDF centers near 7200, oscillation rate below τ</criterion>
+      <criterion>L24 experiment sweep completed with all gates passing</criterion>
+      <criterion>Block-randomized replay with hold-out seeds [444,555] validates results</criterion>
+    </successCriteria>
+    
+    <constraints>
+      <constraint>Keep A1 live behind SLOs - no production disruption</constraint>
+      <constraint>Context limit 8k, GC trigger 7200</constraint>
+      <constraint>Preserve golden seeds [111,222,333], add [444,555] for hold-out</constraint>
+      <constraint>Safety-first approach: never increase α when any SLO is red</constraint>
+      <constraint>A2 runs shadow/offline only due to single-box ops constraint</constraint>
+    </constraints>
+  </vision>
+
+  <architecture>
+    <systemOverview>
+      <description>
+        V9 CRM enhancement introduces a Variety Mixer with parametric generators, 
+        JSD-budgeted distribution mixing, safe Thompson sampling scheduler, 
+        adaptive memory management, and comprehensive observability stack.
+      </description>
+    </systemOverview>
+    
+    <components>
+      <component id="freeze-provenance" name="Freeze & Provenance System">
+        <description>Configuration stamping and build traceability</description>
+        <responsibilities>Store config/model SHAs, build_id logging, provenance tracking</responsibilities>
+      </component>
+      
+      <component id="parametric-generators" name="Parametric Generators">
+        <description>Per-game parameter vectors with solvability proofs</description>
+        <responsibilities>Generate instances with φ parameters, difficulty/memory surrogates</responsibilities>
+      </component>
+      
+      <component id="variety-mixer" name="Variety Distribution Mixer">
+        <description>JSD-budgeted distribution mixing system</description>
+        <responsibilities>Mixture sampling with budget enforcement, JSD approximation</responsibilities>
+      </component>
+      
+      <component id="safe-scheduler" name="Safe Thompson Scheduler">
+        <description>Constrained bandit with safety gates</description>
+        <responsibilities>α-schedule management, bucket selection, block randomization</responsibilities>
+      </component>
+      
+      <component id="memory-budgeter" name="Memory Lagrange Budgeter">
+        <description>Adaptive memory management for c_m</description>
+        <responsibilities>Dynamic λ adjustment, pressure monitoring, oscillation control</responsibilities>
+      </component>
+      
+      <component id="telemetry-system" name="Enhanced Telemetry">
+        <description>Comprehensive logging and dashboard system</description>
+        <responsibilities>Per-episode metrics, dashboards, alerting</responsibilities>
+      </component>
+      
+      <component id="calibration-system" name="Per-Bucket Calibration">
+        <description>Isotonic calibration with blocked CV</description>
+        <responsibilities>Calibration mapping, coverage reporting, ECE monitoring</responsibilities>
+      </component>
+      
+      <component id="stats-hygiene" name="Statistical Hygiene">
+        <description>CUPED + permutation CI with A/A testing</description>
+        <responsibilities>Design-based inference, Type-I error estimation</responsibilities>
+      </component>
+      
+      <component id="property-tests" name="Property Test Suite">
+        <description>Formal property verification and CI</description>
+        <responsibilities>Blackwell sufficiency, rank-flip detection, solvability invariants</responsibilities>
+      </component>
+      
+      <component id="deployment-controls" name="Deployment Controls">
+        <description>Safe deployment with kill-switch and gradual rollout</description>
+        <responsibilities>Feature flags, rollback mechanisms, exposure history</responsibilities>
+      </component>
+      
+      <component id="v10-scaffolding" name="V10 Meta-Policy Scaffolding">
+        <description>Foundation for next-generation policy learning</description>
+        <responsibilities>Dataset preparation, conservative policy iteration, OPE validation</responsibilities>
+      </component>
+    </components>
+    
+    <dependencies>
+      <dependency from="variety-mixer" to="parametric-generators" type="requires"/>
+      <dependency from="safe-scheduler" to="variety-mixer" type="requires"/>
+      <dependency from="memory-budgeter" to="telemetry-system" type="requires"/>
+      <dependency from="calibration-system" to="telemetry-system" type="requires"/>
+      <dependency from="stats-hygiene" to="telemetry-system" type="requires"/>
+      <dependency from="property-tests" to="parametric-generators" type="validates"/>
+      <dependency from="deployment-controls" to="safe-scheduler" type="orchestrates"/>
+      <dependency from="v10-scaffolding" to="telemetry-system" type="consumes"/>
+    </dependencies>
+  </architecture>
+
+  <executionPlan>
+    <phases>
+      <phase id="foundation" name="Foundation & Infrastructure" level="0">
+        <description>Establish foundational systems for traceability and parametric generation</description>
+        <tasks>
+          <taskRef id="freeze-provenance-system"/>
+          <taskRef id="parametric-generators-core"/>
+        </tasks>
+      </phase>
+      
+      <phase id="variety-management" name="Variety Management System" level="1">
+        <description>Build variety distribution mixing and safe scheduling</description>
+        <tasks>
+          <taskRef id="variety-distributions"/>
+          <taskRef id="safe-scheduler-impl"/>
+        </tasks>
+      </phase>
+      
+      <phase id="adaptive-systems" name="Adaptive Memory & Telemetry" level="2">
+        <description>Implement adaptive memory management and enhanced observability</description>
+        <tasks>
+          <taskRef id="memory-lagrange-budgeter"/>
+          <taskRef id="telemetry-extensions"/>
+          <taskRef id="calibration-per-bucket"/>
+        </tasks>
+      </phase>
+      
+      <phase id="quality-assurance" name="Statistical Quality & Testing" level="3">
+        <description>Enhance statistical methods and property testing</description>
+        <tasks>
+          <taskRef id="statistical-hygiene"/>
+          <taskRef id="property-tests-ci"/>
+        </tasks>
+      </phase>
+      
+      <phase id="experimentation" name="Experimentation & Validation" level="4">
+        <description>Execute comprehensive experiment plan and validation</description>
+        <tasks>
+          <taskRef id="l24-experiment-plan"/>
+        </tasks>
+      </phase>
+      
+      <phase id="deployment" name="Deployment & Future Scaffolding" level="5">
+        <description>Deploy with safety controls and prepare V10 foundation</description>
+        <tasks>
+          <taskRef id="deployment-controls-impl"/>
+          <taskRef id="v10-meta-policy-scaffolding"/>
+        </tasks>
+      </phase>
+    </phases>
+
+    <tasks>
+      <!-- Phase 0: Foundation & Infrastructure -->
+      <task id="freeze-provenance-system">
+        <name>Implement Freeze & Provenance System</name>
+        <description>
+          Create configuration stamping system to track build provenance and ensure reproducibility.
+          Store config/model SHAs, pin stability parameters, and add build_id to all logs.
+        </description>
+        <assignedAgent>backend-architect</assignedAgent>
+        <estimatedDuration>1w</estimatedDuration>
+        <priority>Critical</priority>
+        <dependencies></dependencies>
+        <acceptanceCriteria>
+          <criterion>Current A1 stamped with config/model SHAs and seeds stored</criterion>
+          <criterion>δ (instability threshold) and λ (initial memory penalty) pinned</criterion>
+          <criterion>build_id added to all logs with (sha_kernel, sha_configs, sha_scripts)</criterion>
+          <criterion>Episode headers include complete provenance information</criterion>
+          <criterion>Unit tests verify SHA consistency and build traceability</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Provenance tracking module</deliverable>
+          <deliverable>Build stamping configuration</deliverable>
+          <deliverable>Log format updates with build_id</deliverable>
+          <deliverable>SHA verification utilities</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <task id="parametric-generators-core">
+        <name>Build Parametric Generators per Game</name>
+        <description>
+          Implement parametric instance generators with parameter vectors φ per game.
+          Include solvability proofs, difficulty and memory load surrogates.
+        </description>
+        <assignedAgent>ai-engineer</assignedAgent>
+        <estimatedDuration>2w</estimatedDuration>
+        <priority>Critical</priority>
+        <dependencies>freeze-provenance-system</dependencies>
+        <acceptanceCriteria>
+          <criterion>Parameter vector φ defined per game (Mastermind: L,|Σ|,repeats,ε; EventLog: density,jitter,missingness,decoy_rate; Crafting: width,depth,aliasing)</criterion>
+          <criterion>Generator(game, φ, seed) → instance, wit_sha with solvability proofs</criterion>
+          <criterion>Oracle-consistent generation verified</criterion>
+          <criterion>SHA witness system implemented</criterion>
+          <criterion>Difficulty surrogate d(φ) implemented (e.g., Mastermind ≈ L·log|Σ| + g(ε))</criterion>
+          <criterion>Memory load surrogate m(φ) with token estimates</criterion>
+          <criterion>Unit tests verify oracle equivalence and bounds on d(φ), m(φ)</criterion>
+          <criterion>Generators produce sha-witnessed, solvable instances across φ grid</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Parametric generator framework</deliverable>
+          <deliverable>Per-game parameter definitions</deliverable>
+          <deliverable>Solvability proof system</deliverable>
+          <deliverable>Difficulty and memory surrogates</deliverable>
+          <deliverable>SHA witness generation</deliverable>
+          <deliverable>Comprehensive unit test suite</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <!-- Phase 1: Variety Management System -->
+      <task id="variety-distributions">
+        <name>Implement Variety Distributions with JSD Budget</name>
+        <description>
+          Create mixture distribution system with JSD budget enforcement.
+          Implement baseline p0(φ) and expansion families with budget constraints.
+        </description>
+        <assignedAgent>ai-engineer</assignedAgent>
+        <estimatedDuration>2w</estimatedDuration>
+        <priority>High</priority>
+        <dependencies>parametric-generators-core</dependencies>
+        <acceptanceCriteria>
+          <criterion>p0(φ) baseline distributions specified in configs/variety.yaml</criterion>
+          <criterion>Expansion families {q_k(φ; β_k)} defined per game</criterion>
+          <criterion>Mixture formula implemented: p_t(φ)=(1-α_t)p_0(φ)+α_t∑_k w_{t,k}q_k(φ)</criterion>
+          <criterion>JSD budget constraint: JSD(p_t||p_0)≤B_t enforced</criterion>
+          <criterion>MC sampling approximation for JSD implemented</criterion>
+          <criterion>Budget exceeded handling: shrink α_t or project w_{t,k}</criterion>
+          <criterion>Sampler refuses over-budget mixtures</criterion>
+          <criterion>VI_t = E[JSD(episodes, p0)] logged</criterion>
+          <criterion>Unit tests verify budget enforcement and mixture sampling</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Variety distribution configuration system</deliverable>
+          <deliverable>JSD budget enforcement module</deliverable>
+          <deliverable>MC sampling approximation for JSD</deliverable>
+          <deliverable>Mixture sampling implementation</deliverable>
+          <deliverable>Budget violation handling</deliverable>
+          <deliverable>VI_t logging and monitoring</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <task id="safe-scheduler-impl">
+        <name>Implement Safe Thompson Scheduler</name>
+        <description>
+          Build constrained Thompson sampling scheduler with α-schedule management,
+          safety gate enforcement, and block randomization.
+        </description>
+        <assignedAgent>ai-engineer</assignedAgent>
+        <estimatedDuration>2w</estimatedDuration>
+        <priority>Critical</priority>
+        <dependencies>variety-distributions</dependencies>
+        <acceptanceCriteria>
+          <criterion>α-schedule implemented: α_{t+1} = clip(α_t + κ·1[safety_ok ∧ ΔÛ_base ≥ 0] - κ_d·1[¬safety_ok], 0, α_max)</criterion>
+          <criterion>Safety gate: safety_ok := (dominance=0 ∧ ECE≤δ_ece ∧ forgetting≤0.02)</criterion>
+          <criterion>Constrained Thompson sampling for bucket selection implemented</criterion>
+          <criterion>Reward based on baseline slice uplift to avoid self-rewarding</criterion>
+          <criterion>SLOs enforced as hard constraints</criterion>
+          <criterion>Block randomization: ABBA pattern across buckets for (game, seed, block_id)</criterion>
+          <criterion>Scheduler logs {α_t, w_t, VI_t} at each step</criterion>
+          <criterion>Never increases α when any SLO is red</criterion>
+          <criterion>Warm-cache effects neutralized through block randomization</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Safe Thompson sampling implementation</deliverable>
+          <deliverable>α-schedule management system</deliverable>
+          <deliverable>Safety gate enforcement</deliverable>
+          <deliverable>Block randomization framework</deliverable>
+          <deliverable>SLO constraint system</deliverable>
+          <deliverable>Baseline slice reward calculation</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <!-- Phase 2: Adaptive Memory & Telemetry -->
+      <task id="memory-lagrange-budgeter">
+        <name>Implement Memory Lagrange Budgeter</name>
+        <description>
+          Replace fixed c_m with adaptive Lagrange multiplier system for dynamic memory management.
+          Include pressure monitoring and oscillation control.
+        </description>
+        <assignedAgent>performance-benchmarker</assignedAgent>
+        <estimatedDuration>1.5w</estimatedDuration>
+        <priority>High</priority>
+        <dependencies>safe-scheduler-impl</dependencies>
+        <acceptanceCriteria>
+          <criterion>Lagrange update implemented: λ ← λ + α_λ(M̄-7200)</criterion>
+          <criterion>Dynamic c_m calculation: c_m := c_{m0} + λ</criterion>
+          <criterion>Update frequency: every 5 minutes or N episodes</criterion>
+          <criterion>Per-decision expansion cap: ≤2 expansions</criterion>
+          <criterion>Extractive pointers preferred when pressure>0.85</criterion>
+          <criterion>Pressure CDF centers near 7200</criterion>
+          <criterion>Oscillation rate (expand→collapse→expand) below threshold τ</criterion>
+          <criterion>Memory pressure monitoring and logging</criterion>
+          <criterion>Adaptive response to memory pressure spikes</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Lagrange multiplier update system</deliverable>
+          <deliverable>Dynamic c_m calculation module</deliverable>
+          <deliverable>Pressure monitoring system</deliverable>
+          <deliverable>Oscillation detection and control</deliverable>
+          <deliverable>Extractive pointer preference logic</deliverable>
+          <deliverable>Memory usage statistics and CDF tracking</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <task id="telemetry-extensions">
+        <name>Implement Enhanced Telemetry System</name>
+        <description>
+          Extend telemetry with comprehensive per-episode metrics, dashboards, and alerting.
+          Include build traceability and performance monitoring.
+        </description>
+        <assignedAgent>devops-automator</assignedAgent>
+        <estimatedDuration>2w</estimatedDuration>
+        <priority>High</priority>
+        <dependencies>memory-lagrange-budgeter</dependencies>
+        <acceptanceCriteria>
+          <criterion>Per-episode logging includes: {build_id, game, φ, d(φ), m(φ), α_t, bucket, ΔU, ΔÛ_CUPED, ΔM, dominance_count, forced_expand_rate, ECE_bin, forgetting, pressure_p95, expand_collapse_oscillations, provenance_sha}</criterion>
+          <criterion>Dashboards implemented: dominance counter (page size=1), ECE by bucket/index, VI_t & coverage, memory pressure CDF, forced-expand rate vs L32 p95, uplift with BCa CI</criterion>
+          <criterion>Alert system: (a) any dominance>0 (instant), (b) ECE drift > δ_ece for K windows, (c) oscillations > τ</criterion>
+          <criterion>Real-time monitoring of safety metrics</criterion>
+          <criterion>Performance metrics visualization</criterion>
+          <criterion>Historical trend analysis capabilities</criterion>
+          <criterion>Automated anomaly detection</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Extended logging framework</deliverable>
+          <deliverable>Dashboard system with real-time metrics</deliverable>
+          <deliverable>Alert system with configurable thresholds</deliverable>
+          <deliverable>Performance monitoring tools</deliverable>
+          <deliverable>Historical data analysis utilities</deliverable>
+          <deliverable>Anomaly detection system</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <task id="calibration-per-bucket">
+        <name>Implement Per-Bucket Calibration System</name>
+        <description>
+          Build isotonic calibration system with blocked cross-validation per bucket.
+          Include empirical coverage reporting and ECE monitoring.
+        </description>
+        <assignedAgent>ai-engineer</assignedAgent>
+        <estimatedDuration>1.5w</estimatedDuration>
+        <priority>Medium</priority>
+        <dependencies>telemetry-extensions</dependencies>
+        <acceptanceCriteria>
+          <criterion>Isotonic (or Beta) calibration maps fitted using expand events</criterion>
+          <criterion>Blocked cross-validation implemented per bucket</criterion>
+          <criterion>Calibration map IDs stored in references</criterion>
+          <criterion>Empirical coverage reported with Wilson intervals per bucket</criterion>
+          <criterion>Coverage@nominal within tolerance across buckets</criterion>
+          <criterion>ECE monitoring within bounds per bucket</criterion>
+          <criterion>Automatic recalibration triggers when coverage drifts</criterion>
+          <criterion>Cross-validation prevents overfitting to expand events</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Isotonic calibration implementation</deliverable>
+          <deliverable>Blocked cross-validation framework</deliverable>
+          <deliverable>Calibration map storage and retrieval</deliverable>
+          <deliverable>Empirical coverage calculation</deliverable>
+          <deliverable>Wilson interval confidence bounds</deliverable>
+          <deliverable>ECE monitoring per bucket</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <!-- Phase 3: Statistical Quality & Testing -->
+      <task id="statistical-hygiene">
+        <name>Enhance Statistical Hygiene Methods</name>
+        <description>
+          Implement CUPED with design-based permutation CI and A/A testing routine.
+          Enhance statistical inference with block-aware methods.
+        </description>
+        <assignedAgent>ai-engineer</assignedAgent>
+        <estimatedDuration>2w</estimatedDuration>
+        <priority>High</priority>
+        <dependencies>calibration-per-bucket</dependencies>
+        <acceptanceCriteria>
+          <criterion>CUPED maintained with pre-period covariates</criterion>
+          <criterion>Design-based permutation CI implemented: shuffles arm labels within blocks</criterion>
+          <criterion>Both CUPED and permutation CI reported</criterion>
+          <criterion>A/A routine implemented (A0 vs A0) to estimate Type-I error</criterion>
+          <criterion>Expected CI width estimation from A/A tests</criterion>
+          <criterion>v9_report.py prints CUPED uplift, BCa CI, permutation CI, A/A sanity metrics</criterion>
+          <criterion>Block-aware statistical inference throughout</criterion>
+          <criterion>False discovery rate control across multiple comparisons</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>CUPED implementation with pre-period covariates</deliverable>
+          <deliverable>Design-based permutation CI system</deliverable>
+          <deliverable>A/A testing routine</deliverable>
+          <deliverable>Enhanced v9_report.py with comprehensive statistics</deliverable>
+          <deliverable>Type-I error estimation framework</deliverable>
+          <deliverable>Block-aware inference utilities</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <task id="property-tests-ci">
+        <name>Implement Property Tests & CI Integration</name>
+        <description>
+          Build comprehensive property test suite with formal verification of key invariants.
+          Include Blackwell sufficiency, rank-flip detection, and solvability checks.
+        </description>
+        <assignedAgent>test-writer-fixer</assignedAgent>
+        <estimatedDuration>2w</estimatedDuration>
+        <priority>High</priority>
+        <dependencies>statistical-hygiene</dependencies>
+        <acceptanceCriteria>
+          <criterion>Blackwell guarded sufficiency: deterministic garbling map proven for any (collapse r) decision</criterion>
+          <criterion>Fail fast implementation when sufficiency cannot be proven</criterion>
+          <criterion>Rank-flip sentry: synthetic cases where summary hides decision-critical bit trigger forced expand</criterion>
+          <criterion>Solvability invariants: mutated φ cannot break oracle</criterion>
+          <criterion>Fuzzing across φ edges implemented</criterion>
+          <criterion>CI suite fails on any regression</criterion>
+          <criterion>Reproducer fixtures added from prior incidents</criterion>
+          <criterion>Property-based testing with hypothesis generation</criterion>
+          <criterion>Formal verification where applicable</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Blackwell sufficiency verification</deliverable>
+          <deliverable>Rank-flip detection system</deliverable>
+          <deliverable>Solvability invariant checks</deliverable>
+          <deliverable>Property-based fuzzing framework</deliverable>
+          <deliverable>CI integration with regression detection</deliverable>
+          <deliverable>Reproducer fixture system</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <!-- Phase 4: Experimentation & Validation -->
+      <task id="l24-experiment-plan">
+        <name>Execute L24 Experiment Plan & Validation</name>
+        <description>
+          Run comprehensive L24 factorial experiment sweep with safety gates and hold-out validation.
+          Include baseline and variety slice analysis with comprehensive reporting.
+        </description>
+        <assignedAgent>ai-engineer</assignedAgent>
+        <estimatedDuration>3w</estimatedDuration>
+        <priority>Critical</priority>
+        <dependencies>property-tests-ci</dependencies>
+        <acceptanceCriteria>
+          <criterion>L24 sweep executed: factors = {summary_type∈[extractive, abstractive], expand_policy∈[decision-critical, pressure+decision-critical], θ_r∈[0.2,0.4], α_max∈[0.2,0.5], λ_init∈[c_{m0}, c_{m0}+Δ]} × 3 seeds</criterion>
+          <criterion>All gates pass: dominance=0, forgetting≤2%, query↓≥20%, ECE in-bound</criterion>
+          <criterion>LCB(ΔU)≥+5% on baseline and variety slices (CUPED + permutation CI)</criterion>
+          <criterion>Block-randomized offline run with seeds [444,555] completed</criterion>
+          <criterion>OOD stressor lane tested (e.g., deeper Crafting DAGs)</criterion>
+          <criterion>Per-bucket calibration validated across conditions</criterion>
+          <criterion>VI (variety index) metrics tracked and analyzed</criterion>
+          <criterion>Comprehensive report generated with all statistics</criterion>
+          <criterion>Hold-out validation confirms main results</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>L24 experiment execution framework</deliverable>
+          <deliverable>Safety gate validation system</deliverable>
+          <deliverable>Baseline and variety slice analysis</deliverable>
+          <deliverable>Hold-out validation with new seeds</deliverable>
+          <deliverable>OOD stress testing implementation</deliverable>
+          <deliverable>Comprehensive experiment report</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <!-- Phase 5: Deployment & Future Scaffolding -->
+      <task id="deployment-controls-impl">
+        <name>Implement Deployment Controls & Safety Systems</name>
+        <description>
+          Build comprehensive deployment controls with kill-switch, gradual rollout,
+          and safety-first promotion policies based on baseline slice performance.
+        </description>
+        <assignedAgent>devops-automator</assignedAgent>
+        <estimatedDuration>1.5w</estimatedDuration>
+        <priority>Critical</priority>
+        <dependencies>l24-experiment-plan</dependencies>
+        <acceptanceCriteria>
+          <criterion>A1 kept live with kill-switch response time <1s</criterion>
+          <criterion>Gradual α increase per schedule implemented</criterion>
+          <criterion>Promotion keyed to baseline slice uplift and safety SLOs only</criterion>
+          <criterion>Never promote on variety metrics alone</criterion>
+          <criterion>Shadow-log A2 (no effectors) if CPU budget allows</criterion>
+          <criterion>Telemetry archived for V10 if A2 shadow logging disabled</criterion>
+          <criterion>Feature flags with instant rollback capability</criterion>
+          <criterion>Exposure history logging implemented</criterion>
+          <criterion>Rollback procedures tested and verified</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>Kill-switch system with <1s response</deliverable>
+          <deliverable>Gradual rollout scheduling system</deliverable>
+          <deliverable>Safety-first promotion logic</deliverable>
+          <deliverable>Feature flag management</deliverable>
+          <deliverable>A2 shadow logging (conditional)</deliverable>
+          <deliverable>Exposure history tracking</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+
+      <task id="v10-meta-policy-scaffolding">
+        <name>Build V10 Meta-Policy Scaffolding</name>
+        <description>
+          Create foundation for next-generation policy learning with conservative policy iteration
+          and off-policy evaluation. Prepare dataset and safety mechanisms for V10.
+        </description>
+        <assignedAgent>ai-engineer</assignedAgent>
+        <estimatedDuration>2w</estimatedDuration>
+        <priority>Medium</priority>
+        <dependencies>deployment-controls-impl</dependencies>
+        <acceptanceCriteria>
+          <criterion>Dataset features defined: {pressure, instability proxy, φ, index type, summary width, rank-flip history, option family}</criterion>
+          <criterion>Target decisions: (collapse|expand|index) properly labeled</criterion>
+          <criterion>Dueling bandits / conservative policy iteration framework started</criterion>
+          <criterion>Off-policy evaluation via IPS with Clopper–Pearson bounds</criterion>
+          <criterion>Safety enforced by auto-expand when predicted flip-prob > ε</criterion>
+          <criterion>Offline policy passes safety OPE validation</criterion>
+          <criterion>Dataset collection and preprocessing pipeline</criterion>
+          <criterion>Foundation ready but not deployed yet</criterion>
+        </acceptanceCriteria>
+        <deliverables>
+          <deliverable>V10 dataset schema and collection pipeline</deliverable>
+          <deliverable>Conservative policy iteration framework</deliverable>
+          <deliverable>Off-policy evaluation system</deliverable>
+          <deliverable>Safety constraint enforcement</deliverable>
+          <deliverable>Dueling bandits implementation</deliverable>
+          <deliverable>V10 preparation documentation</deliverable>
+        </deliverables>
+        <statusHistory>
+          <event>
+            <timestamp>2025-01-09T10:00:00Z</timestamp>
+            <status>pending</status>
+            <description>Task created from strategic analysis</description>
+            <actor>plan-generator</actor>
+          </event>
+        </statusHistory>
+      </task>
+    </tasks>
+
+    <executionDag>
+      <parallelSets>
+        <parallelGroup level="0">
+          <taskRef id="freeze-provenance-system"/>
+        </parallelGroup>
+        <parallelGroup level="1">
+          <taskRef id="parametric-generators-core"/>
+        </parallelGroup>
+        <parallelGroup level="2">
+          <taskRef id="variety-distributions"/>
+        </parallelGroup>
+        <parallelGroup level="3">
+          <taskRef id="safe-scheduler-impl"/>
+        </parallelGroup>
+        <parallelGroup level="4">
+          <taskRef id="memory-lagrange-budgeter"/>
+        </parallelGroup>
+        <parallelGroup level="5">
+          <taskRef id="telemetry-extensions"/>
+        </parallelGroup>
+        <parallelGroup level="6">
+          <taskRef id="calibration-per-bucket"/>
+        </parallelGroup>
+        <parallelGroup level="7">
+          <taskRef id="statistical-hygiene"/>
+        </parallelGroup>
+        <parallelGroup level="8">
+          <taskRef id="property-tests-ci"/>
+        </parallelGroup>
+        <parallelGroup level="9">
+          <taskRef id="l24-experiment-plan"/>
+        </parallelGroup>
+        <parallelGroup level="10">
+          <taskRef id="deployment-controls-impl"/>
+          <taskRef id="v10-meta-policy-scaffolding"/>
+        </parallelGroup>
+      </parallelSets>
+      <dependencies>
+        <dependency>
+          <from>freeze-provenance-system</from>
+          <to>parametric-generators-core</to>
+        </dependency>
+        <dependency>
+          <from>parametric-generators-core</from>
+          <to>variety-distributions</to>
+        </dependency>
+        <dependency>
+          <from>variety-distributions</from>
+          <to>safe-scheduler-impl</to>
+        </dependency>
+        <dependency>
+          <from>safe-scheduler-impl</from>
+          <to>memory-lagrange-budgeter</to>
+        </dependency>
+        <dependency>
+          <from>memory-lagrange-budgeter</from>
+          <to>telemetry-extensions</to>
+        </dependency>
+        <dependency>
+          <from>telemetry-extensions</from>
+          <to>calibration-per-bucket</to>
+        </dependency>
+        <dependency>
+          <from>calibration-per-bucket</from>
+          <to>statistical-hygiene</to>
+        </dependency>
+        <dependency>
+          <from>statistical-hygiene</from>
+          <to>property-tests-ci</to>
+        </dependency>
+        <dependency>
+          <from>property-tests-ci</from>
+          <to>l24-experiment-plan</to>
+        </dependency>
+        <dependency>
+          <from>l24-experiment-plan</from>
+          <to>deployment-controls-impl</to>
+        </dependency>
+        <dependency>
+          <from>l24-experiment-plan</from>
+          <to>v10-meta-policy-scaffolding</to>
+        </dependency>
+      </dependencies>
+    </executionDag>
+  </executionPlan>
+
+  <riskAssessment>
+    <risks>
+      <risk id="production-stability" severity="High" probability="Medium">
+        <description>Changes to live A1 system could affect production stability</description>
+        <impact>Service disruption, SLO violations</impact>
+        <mitigation>Comprehensive testing, gradual rollout, kill-switch implementation</mitigation>
+        <contingency>Immediate rollback procedures, A1 preservation mechanisms</contingency>
+      </risk>
+      
+      <risk id="memory-budget-oscillation" severity="Medium" probability="Medium">
+        <description>Memory budgeter could cause unstable oscillations</description>
+        <impact>Performance degradation, system instability</impact>
+        <mitigation>Careful tuning of λ parameters, oscillation detection</mitigation>
+        <contingency>Fallback to fixed c_m, emergency damping mechanisms</contingency>
+      </risk>
+      
+      <risk id="experiment-complexity" severity="Medium" probability="Low">
+        <description>L24 experiment complexity could mask important effects</description>
+        <impact>Invalid conclusions, missed optimizations</impact>
+        <mitigation>Careful experimental design, multiple validation approaches</mitigation>
+        <contingency>Simplified experiment designs, hold-out validation</contingency>
+      </risk>
+      
+      <risk id="safety-gate-false-positive" severity="Low" probability="Medium">
+        <description>Safety gates could trigger false positives, blocking progress</description>
+        <impact>Delayed rollout, missed performance gains</impact>
+        <mitigation>Careful threshold tuning, multiple safety metrics</mitigation>
+        <contingency>Manual override procedures, safety gate recalibration</contingency>
+      </risk>
+    </risks>
+    
+    <mitigationStrategies>
+      <strategy>Gradual rollout with continuous monitoring</strategy>
+      <strategy>Comprehensive property testing and formal verification</strategy>
+      <strategy>Multiple independent validation approaches</strategy>
+      <strategy>Immediate rollback capabilities at all stages</strategy>
+      <strategy>Shadow testing and offline validation before production</strategy>
+    </mitigationStrategies>
+  </riskAssessment>
+
+  <qualityGates>
+    <gate id="safety-preservation" mandatory="true">
+      <criteria>
+        <criterion>Dominance=0 maintained throughout all phases</criterion>
+        <criterion>ECE within bounds across all buckets</criterion>
+        <criterion>Forgetting rate ≤2% consistently</criterion>
+        <criterion>Kill-switch response time <1s verified</criterion>
+      </criteria>
+    </gate>
+    
+    <gate id="performance-targets" mandatory="true">
+      <criteria>
+        <criterion>LCB(ΔU)≥+5% on baseline slice (CUPED + permutation CI)</criterion>
+        <criterion>Query reduction ≥20% demonstrated</criterion>
+        <criterion>Memory pressure CDF centers near 7200</criterion>
+        <criterion>Oscillation rate below threshold τ</criterion>
+      </criteria>
+    </gate>
+    
+    <gate id="statistical-validity" mandatory="true">
+      <criteria>
+        <criterion>A/A tests show appropriate Type-I error rates</criterion>
+        <criterion>Permutation CI validates CUPED results</criterion>
+        <criterion>Per-bucket calibration within tolerance</criterion>
+        <criterion>Hold-out validation confirms main results</criterion>
+      </criteria>
+    </gate>
+    
+    <gate id="system-robustness" mandatory="true">
+      <criteria>
+        <criterion>Property tests pass for all invariants</criterion>
+        <criterion>Solvability maintained across parameter space</criterion>
+        <criterion>Blackwell sufficiency verified</criterion>
+        <criterion>Rank-flip detection operational</criterion>
+      </criteria>
+    </gate>
+  </qualityGates>
+
+  <auditLog>
+    <entry>
+      <timestamp>2025-01-09T10:00:00Z</timestamp>
+      <actor>plan-generator</actor>
+      <action>genesis_created</action>
+      <description>Generated comprehensive V9 CRM enhancement plan with 12 tasks across 6 phases</description>
+      <metadata>
+        <item name="total_tasks">12</item>
+        <item name="estimated_duration">8-10 weeks</item>
+        <item name="critical_path">freeze-provenance → parametric-generators → variety-distributions → safe-scheduler → memory-budgeter → telemetry → calibration → stats-hygiene → property-tests → l24-experiment → deployment</item>
+        <item name="parallel_opportunities">V10 scaffolding can run parallel with deployment controls</item>
+      </metadata>
+    </entry>
+  </auditLog>
+
+</genesis>

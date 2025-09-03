@@ -1,0 +1,97 @@
+# P0 Blackwell Guarded Sufficiency Configuration
+# Eliminates 0.086 dominance violation rate through epistemic guard enforcement
+
+blackwell_guard:
+  # δ - decision instability threshold from TODO.md pseudocode
+  instability_threshold: 0.1
+  
+  # ε - VOI expand threshold from TODO.md pseudocode  
+  voi_expand_threshold: 0.3
+  
+  # Enable explicit blackwell(Bx→Bc) witness verification
+  witness_verification: true
+
+# CRM transition configuration
+crm_transitions:
+  # Credible interval calibration (conservative per TODO.md)
+  calibration_map:
+    default: [0.75, 0.95]
+    extractive_pointers: [0.80, 0.90]  
+    abstractive_intervals: [0.70, 0.95]  # Wider for abstraction uncertainty
+  
+  # Enable Blackwell guard integration
+  blackwell_config:
+    instability_threshold: 0.1
+    voi_expand_threshold: 0.3
+    witness_verification: true
+
+# VOI policy configuration with guard integration
+voi_policies:
+  # Core thresholds from TODO.md
+  voi_threshold: 0.3
+  pressure_threshold: 0.8
+  collapse_threshold: 0.3
+  collapse_pressure_trigger: 0.85
+  
+  # Enhanced expand policy (pressure+decision-critical from TODO.md)
+  expand_trigger: "pressure_and_decision_critical"
+  
+  # Blackwell guard settings
+  blackwell_guard:
+    instability_threshold: 0.1
+    voi_expand_threshold: 0.3
+    witness_verification: true
+
+# Summary policy preferences (TODO.md recommendations)
+summary_policies:
+  # Prefer extractive under pressure (TODO.md)
+  high_pressure_default: "extractive_pointers"
+  low_pressure_default: "abstractive_intervals"
+  
+  # GC pressure threshold for policy switch
+  pressure_switch_threshold: 0.85
+
+# Cost adjustments (TODO.md: drop c_m by 30-50%)
+cost_adjustments:
+  # Reduced c_m values as per TODO.md  
+  c_m_scale_factor: 0.6  # 40% reduction
+  
+  # Cap multi-expand chains per decision
+  max_expands_per_decision: 2
+  
+  # Expand cost penalty in VOI scoring
+  expand_cost_penalty_per_ref: 0.1
+
+# Safety and monitoring
+safety:
+  # Target dominance violations (TODO.md: drive to exactly 0)
+  max_dominance_violations: 0.0
+  
+  # Guard intervention tracking  
+  log_guard_decisions: true
+  
+  # Rollback on critical violations
+  auto_rollback_on_violation: true
+
+# Telemetry configuration
+telemetry:
+  # Log all guard decisions to crm_actions.jsonl
+  log_guard_metadata: true
+  
+  # Include stability scores and witness hashes
+  detailed_guard_logging: true
+  
+  # Rank flip detection metrics
+  track_rank_flips: true
+
+# Testing and validation
+validation:
+  # Replay offending episodes from logs
+  replay_violation_episodes: true
+  
+  # Unit test integration
+  run_p0_tests_on_startup: true
+  
+  # Continuous validation
+  monitor_violation_rate: true
+  violation_rate_alert_threshold: 0.001  # Alert if > 0.1%

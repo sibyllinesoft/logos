@@ -1,0 +1,381 @@
+# Variety Distribution Configuration for V9 Enhancement Plan Step 3
+# Defines baseline distributions p0(φ) and expansion families {q_k(φ; β_k)} 
+# for Jensen-Shannon divergence budgeted mixture distributions
+
+name: "variety_distributions_v9"
+description: "JSD-budgeted variety distributions for parametric game generation"
+
+# Global JSD budget configuration
+jsd_budget:
+  # Conservative budget to start - can be tuned for safety
+  initial_budget: 0.1       # B_t starting budget (bits)
+  max_budget: 0.5          # Maximum allowed budget
+  budget_schedule:
+    type: "linear"         # linear, exponential, or adaptive
+    growth_rate: 0.01      # Budget growth per successful epoch
+    decay_rate: 0.05       # Budget decay on safety violations
+  
+  # JSD approximation via Monte Carlo sampling
+  mc_sampling:
+    n_samples: 1000        # Number of φ samples for JSD approximation
+    batch_size: 100        # Process samples in batches
+    precision_target: 0.01 # Target precision for JSD estimation
+    max_iterations: 10     # Max iterations for convergence
+  
+  # Budget enforcement strategy
+  enforcement:
+    strategy: "conservative" # conservative, adaptive, or permissive
+    shrink_alpha_rate: 0.1  # Rate to shrink α_t when over budget
+    project_weights: true   # Project w_{t,k} to valid simplex
+    emergency_fallback: true # Fall back to p0 if projection fails
+
+# Mixture distribution parameters
+mixture_config:
+  alpha_schedule:
+    initial_alpha: 0.0     # Start with pure baseline p0(φ)
+    max_alpha: 0.3         # Maximum exploration ratio
+    growth_rate: 0.02      # α_t growth rate when safe
+    safety_constraints:
+      - "dominance == 0"
+      - "ece <= 0.05"
+      - "forgetting <= 0.02"
+  
+  weight_initialization: "uniform"  # uniform, entropy_max, or adaptive
+  weight_smoothing: 0.01           # Smoothing for w_{t,k} updates
+  
+# Game-specific baseline distributions p0(φ)
+baseline_distributions:
+  mastermind:
+    type: "categorical_independent"
+    parameters:
+      L:              # Code length
+        distribution: "categorical"
+        probabilities: [0.1, 0.6, 0.25, 0.05]  # P(L=3,4,5,6)
+        values: [3, 4, 5, 6]
+        
+      sigma_size:     # Color alphabet size
+        distribution: "categorical" 
+        probabilities: [0.05, 0.4, 0.35, 0.15, 0.05]  # P(|Σ|=4,6,8,10,12)
+        values: [4, 6, 8, 10, 12]
+        
+      repeats:        # Allow repeated colors
+        distribution: "bernoulli"
+        probability: 0.8  # 80% allow repeats (standard)
+        
+      epsilon:        # Noise factor
+        distribution: "beta"
+        alpha: 1.0
+        beta: 19.0      # E[ε] = 0.05, concentrated near 0
+
+  eventlog:
+    type: "categorical_independent" 
+    parameters:
+      density:        # Log entry density
+        distribution: "beta"
+        alpha: 2.0
+        beta: 3.0       # E[density] = 0.4, moderate density
+        
+      jitter:         # Timestamp jitter
+        distribution: "exponential"
+        rate: 10.0      # E[jitter] = 0.1, low jitter
+        
+      missingness:    # Missing entry rate
+        distribution: "beta"
+        alpha: 1.0
+        beta: 9.0       # E[miss] = 0.1, low missingness
+        
+      decoy_rate:     # Decoy/noise entries
+        distribution: "beta"
+        alpha: 1.0
+        beta: 19.0      # E[decoy] = 0.05, few decoys
+
+  crafting:
+    type: "categorical_independent"
+    parameters:
+      width:          # Recipe graph width
+        distribution: "categorical"
+        probabilities: [0.2, 0.4, 0.3, 0.1]  # P(width=3,4,5,6)
+        values: [3, 4, 5, 6]
+        
+      depth:          # Recipe graph depth
+        distribution: "categorical"
+        probabilities: [0.1, 0.3, 0.4, 0.2]  # P(depth=2,3,4,5)
+        values: [2, 3, 4, 5]
+        
+      aliasing:       # Recipe aliasing factor
+        distribution: "beta"
+        alpha: 2.0
+        beta: 8.0       # E[alias] = 0.2, moderate aliasing
+
+  battleship:
+    type: "categorical_independent"
+    parameters:
+      grid_size:      # Grid dimensions
+        distribution: "categorical"
+        probabilities: [0.2, 0.5, 0.25, 0.05]  # P(size=8,10,12,15)
+        values: [8, 10, 12, 15]
+        
+      ship_count:     # Number of ships
+        distribution: "categorical" 
+        probabilities: [0.1, 0.6, 0.25, 0.05]  # P(ships=3,4,5,6)
+        values: [3, 4, 5, 6]
+        
+      hit_noise:      # Hit detection noise
+        distribution: "beta"
+        alpha: 1.0
+        beta: 19.0      # E[noise] = 0.05, low noise
+        
+      fog_density:    # Fog of war density
+        distribution: "beta"
+        alpha: 3.0
+        beta: 7.0       # E[fog] = 0.3, moderate fog
+
+  gridworld:
+    type: "categorical_independent"
+    parameters:
+      grid_size:      # World dimensions
+        distribution: "categorical"
+        probabilities: [0.15, 0.35, 0.35, 0.15]  # P(size=5,7,10,12)
+        values: [5, 7, 10, 12]
+        
+      door_density:   # Door/passage density
+        distribution: "beta"
+        alpha: 2.0
+        beta: 3.0       # E[doors] = 0.4, moderate connectivity
+        
+      key_distance:   # Key-door distance
+        distribution: "gamma"
+        shape: 2.0
+        rate: 0.5       # E[dist] = 4, moderate distance
+        
+      maze_complexity: # Maze complexity factor
+        distribution: "beta"
+        alpha: 3.0
+        beta: 2.0       # E[complex] = 0.6, moderately complex
+
+  logicgrid:
+    type: "categorical_independent" 
+    parameters:
+      categories:     # Number of logic categories
+        distribution: "categorical"
+        probabilities: [0.2, 0.5, 0.25, 0.05]  # P(cats=3,4,5,6)
+        values: [3, 4, 5, 6]
+        
+      constraint_density: # Constraint density
+        distribution: "beta"
+        alpha: 3.0
+        beta: 2.0       # E[density] = 0.6, dense constraints
+        
+      puzzle_complexity: # Puzzle complexity
+        distribution: "beta"
+        alpha: 2.0
+        beta: 3.0       # E[complex] = 0.4, moderate complexity
+        
+      ambiguity:      # Solution ambiguity
+        distribution: "beta"
+        alpha: 1.0
+        beta: 9.0       # E[ambig] = 0.1, mostly unique solutions
+
+# Expansion families {q_k(φ; β_k)} for systematic exploration
+expansion_families:
+  # Difficulty-focused expansions
+  difficulty_extreme:
+    weight_init: 0.1
+    description: "Extreme difficulty configurations"
+    parameters:
+      mastermind:
+        L:
+          type: "shift_categorical"
+          shift: [0, 0, 0.3, 0.7]    # Bias toward L=5,6
+        sigma_size:
+          type: "shift_categorical"  
+          shift: [0, 0, 0.2, 0.5, 0.3]  # Bias toward large |Σ|
+        epsilon:
+          type: "shift_beta"
+          alpha_multiplier: 1.5      # More noise
+          
+      eventlog:
+        density:
+          type: "shift_beta"
+          alpha_multiplier: 2.0      # Higher density
+        missingness:
+          type: "shift_beta"
+          alpha_multiplier: 0.5      # More missingness
+          
+      crafting:
+        depth:
+          type: "shift_categorical"
+          shift: [0, 0, 0.2, 0.8]    # Bias toward deep recipes
+        width:
+          type: "shift_categorical"
+          shift: [0, 0, 0.3, 0.7]    # Bias toward wide recipes
+
+  # Memory-intensive expansions  
+  memory_heavy:
+    weight_init: 0.15
+    description: "Memory-intensive configurations"
+    parameters:
+      battleship:
+        grid_size:
+          type: "shift_categorical"
+          shift: [0, 0.1, 0.3, 0.6]  # Bias toward large grids
+        ship_count:
+          type: "shift_categorical"
+          shift: [0, 0.2, 0.3, 0.5]  # More ships
+          
+      gridworld:
+        grid_size:
+          type: "shift_categorical"
+          shift: [0, 0.1, 0.4, 0.5]  # Larger worlds
+        maze_complexity:
+          type: "shift_beta"
+          alpha_multiplier: 1.5      # More complex mazes
+          
+      logicgrid:
+        categories:
+          type: "shift_categorical" 
+          shift: [0, 0.2, 0.3, 0.5]  # More categories
+        constraint_density:
+          type: "shift_beta"
+          alpha_multiplier: 1.5      # Denser constraints
+
+  # Edge-case explorations
+  edge_cases:
+    weight_init: 0.1
+    description: "Edge case and boundary explorations"  
+    parameters:
+      mastermind:
+        repeats:
+          type: "flip_bernoulli"     # Flip repeat probability
+        epsilon:
+          type: "bimodal_beta"
+          modes: [0.01, 0.15]        # Either very low or high noise
+          
+      eventlog:
+        jitter:
+          type: "heavy_tail"
+          distribution: "pareto"
+          alpha: 1.5                 # Heavy-tailed jitter
+          
+      crafting:
+        aliasing:
+          type: "bimodal_beta"
+          modes: [0.05, 0.8]         # Either low or high aliasing
+
+  # Balanced exploration
+  balanced_explore:
+    weight_init: 0.25
+    description: "Balanced parameter space exploration"
+    parameters:
+      all_games:
+        type: "entropy_maximize"     # Maximum entropy distributions
+        temperature: 1.5             # Exploration temperature
+        constraints: "feasible"      # Stay within feasible bounds
+
+# JSD computation and approximation settings
+jsd_computation:
+  # Monte Carlo estimation parameters
+  monte_carlo:
+    sample_size: 1000              # Samples for JSD approximation
+    batch_processing: true
+    batch_size: 100
+    parallel_workers: 4
+    
+  # Importance sampling for efficiency
+  importance_sampling:
+    enabled: true
+    reference_distribution: "geometric_mean"  # p0 and mixture geometric mean
+    variance_reduction: true
+    
+  # Convergence criteria
+  convergence:
+    relative_tolerance: 0.01       # 1% relative tolerance
+    absolute_tolerance: 0.001      # 0.001 bits absolute tolerance
+    max_iterations: 20
+    early_stopping: true
+    
+  # Numerical stability
+  stability:
+    log_space_computation: true    # Avoid underflow
+    epsilon_regularization: 1e-10  # Small epsilon for log(0)
+    kl_divergence_clipping: 10.0   # Clip extreme KL values
+
+# Safety and monitoring
+safety_monitoring:
+  # Real-time JSD tracking
+  realtime_tracking:
+    enabled: true
+    update_frequency: 10           # Update VI_t every 10 episodes
+    smoothing_window: 50          # Moving average window
+    
+  # Budget violation alerts
+  alerts:
+    budget_exceeded: true
+    rapid_growth: true             # Alert on rapid VI_t growth
+    growth_threshold: 0.05         # Alert if VI_t grows >0.05 per window
+    
+  # Emergency fallbacks
+  emergency_controls:
+    auto_fallback_p0: true         # Fall back to p0 on violations
+    circuit_breaker: true          # Stop exploration on repeated violations
+    violation_count_threshold: 3   # Circuit breaker threshold
+    
+  # Logging configuration
+  logging:
+    variety_index: true            # Log VI_t = E[JSD(episodes, p0)]
+    mixture_weights: true          # Log α_t and w_{t,k}
+    budget_utilization: true       # Log budget usage metrics
+    parameter_coverage: true       # Log φ parameter coverage
+    jsd_approximation_quality: true # Log MC approximation diagnostics
+
+# Integration with existing systems
+integration:
+  # Parametric generator compatibility
+  generator_integration:
+    validate_parameter_vectors: true
+    use_existing_surrogates: true  # Use d(φ) and m(φ) from generators
+    
+  # Episode generation pipeline
+  episode_pipeline:
+    cache_distributions: true      # Cache computed distributions
+    precompute_jsd_bounds: true   # Precompute feasible JSD bounds
+    
+  # Telemetry integration
+  telemetry:
+    variety_metrics: true          # Include in episode telemetry
+    dashboard_integration: true    # Variety dashboard support
+    export_format: "json"         # Export variety data as JSON
+
+# Validation and testing
+validation:
+  # Distribution validity checks
+  distribution_checks:
+    probability_sum_tolerance: 1e-10
+    parameter_bounds_check: true
+    feasibility_validation: true
+    
+  # JSD computation validation
+  jsd_validation:
+    analytical_test_cases: true    # Test against known JSD values
+    symmetry_tests: true          # JSD(p,q) = JSD(q,p)
+    triangle_inequality: true     # Metric properties
+    
+  # Monte Carlo quality assessment
+  mc_quality:
+    convergence_diagnostics: true
+    bias_estimation: true
+    variance_estimation: true
+    effective_sample_size: true
+    
+# Development and debugging
+development:
+  debug_mode: false
+  verbose_logging: false
+  profile_performance: false
+  save_intermediate_results: false
+  
+  # Test configurations
+  test_configs:
+    unit_test_budget: 0.01        # Small budget for unit tests
+    integration_test_games: ["mastermind", "crafting"]
+    stress_test_iterations: 1000

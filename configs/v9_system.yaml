@@ -1,0 +1,8 @@
+# V9 System Configuration - TODO.md Section C Specification
+# Unified V9 configuration with exact key names as specified
+
+# Core Configuration (TODO.md Section C)
+context_limit_tokens: 8000
+pressure_trigger: 0.9
+token_scale: 8000
+seeds: [111, 222, 333]

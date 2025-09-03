@@ -1,0 +1,77 @@
+# Gatekeeper Configuration for LRM V5 - Unlock Curriculum Gates
+# All gates must PASS for V5 acceptance
+
+version: "v5"
+
+# Core unlock performance gates (with statistical validation)
+unlock_success_floor_min: 0.90          # fraction puzzles solved after probes per template
+unlock_lb_wilson_min: 0.90              # Wilson 95% CI lower bound must be ≥0.90
+overall_success_min: 0.74               # must remain ≥ V4 floor
+overall_success_degradation_max: 0.02   # max 2% absolute drop vs V4
+
+# Efficiency gates with confidence intervals
+median_epistemics_per_floor: 2.0        # maximum median epistemics per floor
+queries_per_puzzle_delta_min: -0.10     # must drop ≥10% vs V3/V4 baseline
+queries_per_puzzle_drop_ci_min: 0.00    # Bootstrap 95% CI lower bound must be > 0
+probe_efficiency_min: 0.05              # minimum ΔRisk/ms on probe steps
+
+# New statistical gates for production V5
+reprobe_on_shift_min: 0.85              # Re-probe within 2 puzzles on latent shift
+ablation_drop_min: 0.10                 # VOI A/B: probe matters (≥10% absolute drop)
+leakage_drop_min: 0.05                  # Leakage guard: shuffled labels hurt (≥5% drop)
+
+# Calibration and reliability gates (inherited from V4)
+brier_max: 0.12                         # Maximum Brier score 
+ece_max: 0.03                           # Maximum Expected Calibration Error
+ci_95_coverage_range: [0.92, 0.98]      # 95% confidence interval coverage range
+
+# Invariant gates (zero tolerance)
+budget_violation: 0.0                   # Budget violations must be zero
+dominance_violation: 0.0                # Dominance violations must be zero
+
+# Per-template requirements (unlock success)
+template_gates:
+  numeric:
+    unlock_success_min: 0.90           # numeric arith multiplier floors
+  symbolic:
+    unlock_success_min: 0.90           # symbolic Hanoi rule floors  
+  blocks:
+    unlock_success_min: 0.90           # blocks stacking rule floors
+  combo:
+    unlock_success_min: 0.90           # combo multi-latent floors
+
+# Data quality gates (applied during validation)
+data_gates:
+  min_floors_total: 600                 # Minimum total floors
+  min_floors_per_template: 120          # Minimum per template
+  max_teacher_probe_cost_ms: 10         # Teacher probe cost limit
+  min_probe_advantage: 0.05             # risk_without - risk_with >= 0.05
+  combo_latent_coverage_min: 0.30       # Both latents affect ≥30% puzzles in combo
+
+# Comparison baseline (V4 metrics for delta calculations)
+v4_baseline:
+  overall_success: 0.753                # V4 baseline success rate
+  queries_per_puzzle: 1.2               # V4 baseline queries per puzzle
+
+# Gate evaluation logic
+evaluation:
+  require_all_pass: true                # All gates must pass
+  generate_detailed_report: true        # Generate detailed failure analysis
+  fail_fast: false                     # Continue evaluation even after first failure
+
+# Reporting
+report:
+  include_template_breakdown: true      # Per-template unlock success rates
+  include_efficiency_analysis: true    # Probe efficiency and query reduction
+  include_calibration_plots: false     # Set to true for detailed analysis
+  include_failure_analysis: true
+  output_formats: ["json", "markdown"]
+
+# Alert thresholds (for monitoring)
+alerts:
+  critical:
+    unlock_drop_threshold: 0.05        # Alert if unlock success drops >5%
+    efficiency_degradation: 0.02       # Alert if probe efficiency drops >2%
+  warning:
+    queries_increase_threshold: 0.05   # Warn if queries per puzzle increases >5%
+    success_drop_threshold: 0.02       # Warn if overall success drops >2%
