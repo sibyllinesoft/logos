@@ -1,7 +1,128 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "logos"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "Constrained S-Expression Agent System"
+authors = [{name = "Research Team", email = "team@example.com"}]
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.10"
+license = {text = "MIT"}
 dependencies = []
+
+[tool.ruff]
+# Ruff configuration for code quality
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# Enable these rule sets
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings  
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+]
+
+# Disable specific rules that are too strict for research code
+ignore = [
+    "E501",   # line too long (handled by formatter)
+    "B008",   # do not perform function calls in argument defaults
+    "B904",   # raise from None in exception handlers
+    "SIM108", # ternary operator (sometimes less readable)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests can be less strict
+"tests/**/*.py" = ["B011", "F401", "F811"]
+# Scripts can have more flexibility
+"scripts/**/*.py" = ["B011", "F401"]
+# Examples can be more permissive
+"examples/**/*.py" = ["B011", "F401", "F821"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "lrm", "simulator"]
+force-single-line = false
+split-on-trailing-comma = true
+
+[tool.ruff.format]
+# Formatter configuration
+quote-style = "double"
+indent-style = "space"
+skip-source-first-line = false
+line-ending = "auto"
+
+[tool.mypy]
+# MyPy configuration
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false  # Too strict for research code
+disallow_incomplete_defs = false
+check_untyped_defs = true
+disallow_untyped_decorators = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+
+# Be lenient with imports since we have many optional dependencies
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+# Pytest configuration
+minversion = "6.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Markers for test categorization
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+    "mock: marks tests that use heavy mocking",
+]
+
+[tool.coverage.run]
+# Coverage configuration
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/conftest.py",
+    "*/venv/*",
+    "*/.venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\bProtocol\):",
+    "@(abc\.)?abstractmethod",
+]
+
+[tool.bandit]
+# Security linter configuration
+exclude_dirs = ["tests", "examples"]
+skips = ["B101", "B601"]  # Skip assert statements and shell usage (common in research)

@@ -1,0 +1,127 @@
+name: Quality Gates
+
+# This workflow defines the quality standards that all code must meet
+# before being merged. It can be run independently or as part of the main CI.
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        required: false
+        type: string
+        default: "3.11"
+      
+env:
+  # Quality thresholds - adjust based on project standards
+  MIN_TEST_COVERAGE: 80
+  MAX_COMPLEXITY: 10
+  MAX_LINE_LENGTH: 120
+
+jobs:
+  quality-checks:
+    name: Quality Gate Validation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ inputs.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: 'pip'
+    
+    - name: Install quality tools
+      run: |
+        python -m pip install --upgrade pip
+        pip install ruff mypy pytest pytest-cov radon bandit
+    
+    - name: Code style check (ruff)
+      run: |
+        echo "=== RUFF STYLE CHECK ==="
+        ruff check --output-format=github .
+        ruff format --check .
+    
+    - name: Complexity analysis
+      run: |
+        echo "=== COMPLEXITY ANALYSIS ==="
+        radon cc src/ -a -nb --total-average
+        
+        # Check if any file exceeds complexity threshold
+        COMPLEX_FILES=$(radon cc src/ -nb -j | jq -r '.[] | select(.complexity > $ENV.MAX_COMPLEXITY) | .name' | wc -l)
+        if [ "$COMPLEX_FILES" -gt 0 ]; then
+          echo "❌ $COMPLEX_FILES files exceed complexity threshold of $MAX_COMPLEXITY"
+          radon cc src/ -nb | grep -E " [C-F] "
+          exit 1
+        else
+          echo "✅ All files meet complexity requirements"
+        fi
+    
+    - name: Type checking (mypy)
+      run: |
+        echo "=== TYPE CHECKING ==="
+        mypy src/ --ignore-missing-imports --show-error-codes --strict-optional
+    
+    - name: Security scan (bandit)
+      run: |
+        echo "=== SECURITY SCAN ==="
+        bandit -r src/ -f json -o bandit-report.json || true
+        
+        # Check for high severity issues
+        HIGH_ISSUES=$(cat bandit-report.json | jq '.results | map(select(.issue_severity == "HIGH")) | length')
+        if [ "$HIGH_ISSUES" -gt 0 ]; then
+          echo "❌ Found $HIGH_ISSUES high severity security issues"
+          cat bandit-report.json | jq '.results | map(select(.issue_severity == "HIGH"))'
+          exit 1
+        else
+          echo "✅ No high severity security issues found"
+        fi
+    
+    - name: Documentation coverage
+      run: |
+        echo "=== DOCUMENTATION COVERAGE ==="
+        
+        # Count Python files with docstrings
+        TOTAL_PY_FILES=$(find src/ -name "*.py" | wc -l)
+        DOCUMENTED_FILES=$(find src/ -name "*.py" -exec grep -l '"""' {} \; | wc -l)
+        
+        DOC_COVERAGE=$((DOCUMENTED_FILES * 100 / TOTAL_PY_FILES))
+        echo "Documentation coverage: $DOC_COVERAGE% ($DOCUMENTED_FILES/$TOTAL_PY_FILES files)"
+        
+        if [ "$DOC_COVERAGE" -lt 80 ]; then
+          echo "❌ Documentation coverage below 80% threshold"
+          exit 1
+        else
+          echo "✅ Documentation coverage meets requirements"
+        fi
+    
+    - name: Generate quality report
+      run: |
+        echo "=== QUALITY REPORT SUMMARY ==="
+        cat > quality-report.json << EOF
+{
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "commit": "$(git rev-parse HEAD)",
+  "quality_gates": {
+    "code_style": "PASS",
+    "complexity": "PASS", 
+    "type_checking": "PASS",
+    "security": "PASS",
+    "documentation": "PASS"
+  },
+  "metrics": {
+    "documentation_coverage_percent": $DOC_COVERAGE,
+    "security_issues_high": $HIGH_ISSUES
+  }
+}
+EOF
+        
+        echo "✅ All quality gates PASSED"
+        cat quality-report.json | jq .
+    
+    - name: Upload quality report
+      uses: actions/upload-artifact@v3
+      with:
+        name: quality-report
+        path: quality-report.json
+        retention-days: 30

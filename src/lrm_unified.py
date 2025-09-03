@@ -20,6 +20,12 @@ from typing import Dict, Any, Optional, List
 from dataclasses import dataclass
 from enum import Enum
 
+# Import base configuration framework
+try:
+    from .config_base import BaseConfig, ValidationResult
+except ImportError:
+    from config_base import BaseConfig, ValidationResult
+
 
 class LRMVersion(Enum):
     """Supported LRM versions."""
@@ -38,7 +44,7 @@ class LRMMode(Enum):
 
 
 @dataclass
-class LRMConfig:
+class LRMConfig(BaseConfig):
     """Unified configuration for LRM operations."""
     version: LRMVersion
     mode: LRMMode
@@ -52,6 +58,22 @@ class LRMConfig:
     discipline: bool = False
     fidelity: bool = False
     comprehensive: bool = False
+    
+    def _validate_custom(self, result: ValidationResult):
+        """Custom validation logic for LRM configuration."""
+        # Validate positive values
+        if self.epochs <= 0:
+            result.add_error("epochs must be positive")
+            
+        if self.batch_size <= 0:
+            result.add_error("batch_size must be positive")
+            
+        if self.learning_rate <= 0:
+            result.add_error("learning_rate must be positive")
+        
+        # Validate version/mode compatibility
+        if self.version == LRMVersion.V5_FIDELITY and not self.fidelity:
+            result.add_warning("V5_FIDELITY version should use fidelity=True")
     
     def to_legacy_args(self) -> Dict[str, Any]:
         """Convert to legacy script arguments."""

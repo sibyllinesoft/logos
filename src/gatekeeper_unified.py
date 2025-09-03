@@ -20,19 +20,17 @@ import warnings
 # Import the canonical V9 implementation
 try:
     from ..scripts.gatekeeper_v9 import (
-        V9Gatekeeper,
+        L32GatekeeperValidator,
         GateResult,
-        ValidationReport,
-        run_gatekeeper as _run_v9_gatekeeper
+        L32ValidationReport
     )
 except ImportError:
     # Fallback import path for direct execution
     sys.path.append(str(Path(__file__).parent.parent))
     from scripts.gatekeeper_v9 import (
-        V9Gatekeeper,
+        L32GatekeeperValidator,
         GateResult, 
-        ValidationReport,
-        run_gatekeeper as _run_v9_gatekeeper
+        L32ValidationReport
     )
 
 
@@ -45,9 +43,9 @@ class UnifiedGatekeeper:
     
     def __init__(self, version: str = "v9"):
         self.version = version
-        self._v9_gatekeeper = V9Gatekeeper()
+        self._v9_gatekeeper = L32GatekeeperValidator()
     
-    def validate(self, data: Dict[str, Any], config: Optional[Dict] = None) -> ValidationReport:
+    def validate(self, data: Dict[str, Any], config: Optional[Dict] = None) -> L32ValidationReport:
         """
         Main validation entry point with version adaptation.
         
@@ -56,7 +54,7 @@ class UnifiedGatekeeper:
             config: Optional configuration overrides
             
         Returns:
-            ValidationReport with unified format
+            L32ValidationReport with unified format
         """
         if self.version == "v9":
             return self._v9_gatekeeper.validate(data, config)
@@ -64,7 +62,7 @@ class UnifiedGatekeeper:
             # Adapt legacy versions to V9 format
             return self._adapt_legacy_validation(data, config)
     
-    def _adapt_legacy_validation(self, data: Dict[str, Any], config: Optional[Dict]) -> ValidationReport:
+    def _adapt_legacy_validation(self, data: Dict[str, Any], config: Optional[Dict]) -> L32ValidationReport:
         """
         Adapter pattern for legacy gatekeeper versions.
         
@@ -107,7 +105,7 @@ class UnifiedGatekeeper:
         
         return v9_data
     
-    def _transform_to_legacy_format(self, v9_result: ValidationReport) -> ValidationReport:
+    def _transform_to_legacy_format(self, v9_result: L32ValidationReport) -> L32ValidationReport:
         """Transform V9 results back to legacy format if needed."""
         # For now, V9 format is comprehensive enough for all legacy uses
         return v9_result
@@ -201,5 +199,5 @@ __all__ = [
     'run_gatekeeper_v4',  # deprecated 
     'run_gatekeeper_v5',  # deprecated
     'GateResult',
-    'ValidationReport'
+    'L32ValidationReport'
 ]

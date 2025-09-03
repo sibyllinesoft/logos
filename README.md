@@ -1,31 +1,48 @@
-# Constrained S-Expression Agent
+# Logos - Constrained S-Expression Agent System
 
-A Bayesian POMDP system with typed S-expressions, implementing budgeted epistemic reasoning through grammar-constrained decoding and Value of Information scheduling.
+A Bayesian POMDP system implementing budgeted epistemic reasoning through grammar-constrained decoding, Value of Information scheduling, and multi-game cognitive experiments.
 
 ## Architecture Overview
 
-This system implements a novel approach to AI agent reasoning by combining:
+This research system implements a novel approach to AI agent reasoning:
 
-- **Encoder/Decoder (E/D) Sandwich**: 7B LoRA for NL↔IR translation
-- **Language Reasoning Model (LRM)**: Grammar-constrained S-expression decoding  
-- **Belief Store**: Conjugate posteriors with Blackwell dominance validation
-- **VOI Scheduler**: Myopic Bayes risk reduction with learned surrogate
-- **Cost Model**: Multi-dimensional budget enforcement with Lagrangian optimization
+- **Language Reasoning Model (LRM)**: Grammar-constrained S-expression decoding with V9 implementation
+- **Unified Telemetry**: Comprehensive metrics collection and dashboard system  
+- **Parametric Games**: Battleship, Crafting, GridWorld, LogicGrid, Mastermind generators
+- **Safety Framework**: Blackwell dominance validation and statistical hygiene
+- **Memory System**: Lagrangian budget optimization with hierarchical memory
+- **Canary System**: 2-arm statistical testing with CUPED variance reduction
 
 ## Quick Start
 
-### Using Docker (Recommended)
+### Prerequisites
 
 ```bash
-# Build the development environment
-docker build --target development -t csea:dev .
+# Python 3.13+ with uv (recommended) or pip
+curl -LsSf https://astral.sh/uv/install.sh | sh
+cd logos/
+uv venv && source .venv/bin/activate
+uv pip install -r requirements.txt
+```
 
-# Run V1 variant with default settings
-docker run --rm -v $(pwd)/artifacts:/home/agent/constrained-sexp-agent/artifacts \
-  csea:dev ./scripts/run_variant.sh V1 --episodes 50
+### Basic Usage
 
-# Interactive development
-docker run --rm -it -v $(pwd):/home/agent/constrained-sexp-agent csea:dev bash
+```bash
+# Test unified interfaces (quick validation)
+python examples/test_unified_interfaces.py
+
+# Run unified gatekeeper (quality gates)
+python scripts/gatekeeper_v9.py --report artifacts/reports/v9_report.md
+
+# Train LRM with unified interface (requires dependencies)
+python -m src.lrm_unified --mode train --version v5_fidelity --config configs/lrm_v5_train.yaml
+
+# Run parametric game demos (requires full ML stack)
+python examples/demo_v9_telemetry_system.py
+python examples/demo_canary_2arm_system.py
+
+# Execute property tests
+python scripts/run_v9_property_tests.py
 ```
 
 ### Local Development
