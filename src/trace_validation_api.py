@@ -47,13 +47,15 @@ try:
     FLASK_AVAILABLE = True
 except ImportError:
     FLASK_AVAILABLE = False
+    # Create dummy Flask class for type hints
+    Flask = None
     print("Warning: Flask not available. Web API functionality disabled.")
 
-from .trace_guardrails import (
+from trace_guardrails import (
     TraceGuardrailsSystem, ValidationLevel, ValidationResult, 
     TamperStatus, SecurityMetrics, PerformanceMetrics
 )
-from .trace_playback_guardrails import (
+from trace_playback_guardrails import (
     PlaybackGuardrails, PlaybackConfig, PlaybackMonitor, AlertLevel
 )
 
@@ -253,8 +255,11 @@ class TraceValidationAPI:
         # Flask app
         self.app = None
     
-    def create_flask_app(self) -> Flask:
+    def create_flask_app(self) -> Optional[Any]:
         """Create and configure Flask application."""
+        if not FLASK_AVAILABLE:
+            raise ImportError("Flask is not available. Please install Flask to use the web API.")
+        
         app = Flask(__name__)
         
         # Configure CORS

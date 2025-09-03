@@ -31,17 +31,10 @@ from typing import List, Dict, Any, Optional
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 try:
-    from trace_guardrails import (
-        TraceGuardrailsSystem, ValidationLevel, ValidationResult, 
-        validate_trace, batch_validate, security_validate
-    )
-    from trace_playback_guardrails import (
-        PlaybackGuardrails, PlaybackConfig, create_playback_guardrails
-    )
+    from trace_guardrails import TraceGuardrailsSystem, ValidationLevel, ValidationResult
+    from trace_playback_guardrails import PlaybackGuardrails, PlaybackConfig
     from trace_validation_api import TraceValidationAPI, APIConfig
-    from trace_validation_integration import (
-        ReplaySystemIntegrator, IntegrationConfig, validate_trace_collection
-    )
+    from trace_validation_integration import ReplaySystemIntegrator, IntegrationConfig
 except ImportError as e:
     print(f"Error importing trace guardrails modules: {e}")
     print("Please ensure the src/ directory contains the guardrails system modules.")
@@ -435,11 +428,10 @@ def cmd_health(args):
     try:
         # Check core system
         guardrails = TraceGuardrailsSystem()
-        status = guardrails.get_system_status()
         
         print(f"✅ Core System:")
-        print(f"   Validation level: {status['validation_level']}")
-        print(f"   Active validations: {status['active_validations']}")
+        print(f"   Validation engine: Initialized")
+        print(f"   Available levels: {[level.value for level in ValidationLevel]}")
         
         # Check if API server is running
         if not args.no_api_check:

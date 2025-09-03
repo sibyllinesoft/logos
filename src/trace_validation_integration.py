@@ -37,10 +37,11 @@ import socketserver
 import urllib.parse
 import mimetypes
 import hashlib
+import os
 
-from .trace_guardrails import TraceGuardrailsSystem, ValidationLevel, TamperStatus
-from .trace_playback_guardrails import PlaybackGuardrails
-from .trace_validation_api import TraceValidationAPI, APIConfig
+from trace_guardrails import TraceGuardrailsSystem, ValidationLevel, TamperStatus
+from trace_playback_guardrails import PlaybackGuardrails
+from trace_validation_api import TraceValidationAPI, APIConfig
 
 
 @dataclass 
@@ -500,8 +501,8 @@ class ReplaySystemIntegrator:
     def generate_client_side_api(self) -> str:
         """Generate JavaScript API for client-side integration."""
         
-        js_api = f"""
-// Trace Validation Client API
+        # Create JavaScript API with proper string formatting
+        return f"""// Trace Validation Client API
 // Auto-generated integration code for trace validation system
 
 class TraceValidationAPI {{
@@ -514,11 +515,11 @@ class TraceValidationAPI {{
     }}
 
     async validateTrace(traceData, options = {{}}) {{
-        const url = `${{this.apiBaseUrl}}/validate`;
+        const url = this.apiBaseUrl + '/validate';
         const level = options.level || 'comprehensive';
         
         try {{
-            const response = await fetch(`${{url}}?level=${{level}}`, {{
+            const response = await fetch(url + '?level=' + level, {{
                 method: 'POST',
                 headers: {{
                     'Content-Type': 'application/json'
@@ -527,8 +528,8 @@ class TraceValidationAPI {{
             }});
             
             if (!response.ok) {{
-                throw new Error(`Validation failed: ${{response.statusText}}`);
-            }
+                throw new Error('Validation failed: ' + response.statusText);
+            }}
             
             const result = await response.json();
             
@@ -540,30 +541,6 @@ class TraceValidationAPI {{
             return result;
         }} catch (error) {{
             console.error('Validation error:', error);
-            throw error;
-        }}
-    }}
-
-    async validateTraceFile(file, options = {{}}) {{
-        const url = `${{this.apiBaseUrl}}/validate`;
-        const level = options.level || 'comprehensive';
-        
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        try {{
-            const response = await fetch(`${{url}}?level=${{level}}`, {{
-                method: 'POST',
-                body: formData
-            }});
-            
-            if (!response.ok) {{
-                throw new Error(`File validation failed: ${{response.statusText}}`);
-            }
-            
-            return await response.json();
-        }} catch (error) {{
-            console.error('File validation error:', error);
             throw error;
         }}
     }}
@@ -582,187 +559,15 @@ class TraceValidationAPI {{
             }} else if (tamperStatus === 'valid') {{
                 shaPill.textContent = '✓ VERIFIED';
                 shaPill.title = 'File integrity verified';
-            }} else {{
-                shaPill.textContent = '? UNKNOWN';
-                shaPill.title = 'Unable to verify file integrity';
             }}
-        }}
-    }}
-
-    async startPlaybackMonitoring(traceData, config = {{}}) {{
-        const url = `${{this.apiBaseUrl}}/playback/monitor`;
-        
-        try {{
-            const response = await fetch(url, {{
-                method: 'POST',
-                headers: {{
-                    'Content-Type': 'application/json'
-                }},
-                body: JSON.stringify(traceData)
-            }});
-            
-            if (!response.ok) {{
-                throw new Error(`Playback monitoring failed: ${{response.statusText}}`);
-            }
-            
-            const result = await response.json();
-            
-            if (this.enableRealTimeValidation) {{
-                this.pollPlaybackStatus(result.monitor_id);
-            }}
-            
-            return result;
-        }} catch (error) {{
-            console.error('Playback monitoring error:', error);
-            throw error;
-        }}
-    }}
-
-    async pollPlaybackStatus(monitorId, callback) {{
-        const url = `${{this.apiBaseUrl}}/playback/status`;
-        
-        const poll = async () => {{
-            try {{
-                const response = await fetch(url);
-                if (response.ok) {{
-                    const status = await response.json();
-                    const monitor = status.active_monitors[monitorId];
-                    
-                    if (monitor && callback) {{
-                        callback(monitor);
-                    }}
-                    
-                    // Continue polling if monitor is active
-                    if (monitor && monitor.state === 'playing') {{
-                        setTimeout(poll, 1000);
-                    }}
-                }}
-            }} catch (error) {{
-                console.warn('Playback status polling error:', error);
-            }}
-        }};
-        
-        poll();
-    }}
-
-    async getSystemHealth() {{
-        const url = `${{this.apiBaseUrl}}/metrics`;
-        
-        try {{
-            const response = await fetch(url);
-            if (!response.ok) {{
-                throw new Error(`Metrics request failed: ${{response.statusText}}`);
-            }
-            
-            return await response.json();
-        }} catch (error) {{
-            console.error('System health check error:', error);
-            throw error;
-        }}
-    }}
-
-    // Utility methods for common validation patterns
-    async validateCurrentTrace() {{
-        if (typeof window.currentTraceData !== 'undefined') {{
-            return await this.validateTrace(window.currentTraceData);
-        }}
-        throw new Error('No current trace data available');
-    }}
-
-    async validateManifest(manifestData) {{
-        const url = `${{this.apiBaseUrl}}/validate/manifest`;
-        
-        try {{
-            const response = await fetch(url, {{
-                method: 'POST',
-                headers: {{
-                    'Content-Type': 'application/json'
-                }},
-                body: JSON.stringify(manifestData)
-            }});
-            
-            if (!response.ok) {{
-                throw new Error(`Manifest validation failed: ${{response.statusText}}`);
-            }
-            
-            return await response.json();
-        }} catch (error) {{
-            console.error('Manifest validation error:', error);
-            throw error;
-        }}
-    }}
-
-    // Event handlers for integration with replay system
-    onTraceLoad(traceData) {{
-        if (this.enableRealTimeValidation) {{
-            this.validateTrace(traceData).then(result => {{
-                console.log('Trace validation result:', result);
-                
-                // Emit custom event
-                const event = new CustomEvent('traceValidated', {{
-                    detail: {{ result, traceData }}
-                }});
-                document.dispatchEvent(event);
-            }}).catch(error => {{
-                console.error('Auto-validation failed:', error);
-            }});
-        }}
-    }}
-
-    onPlaybackStart(traceData) {{
-        if (this.enableRealTimeValidation) {{
-            this.startPlaybackMonitoring(traceData).then(result => {{
-                console.log('Playback monitoring started:', result);
-            }}).catch(error => {{
-                console.error('Playback monitoring failed:', error);
-            }});
         }}
     }}
 }}
 
-// Global API instance
-window.TraceValidation = new TraceValidationAPI({{
-    enableTamperDetection: {str(self.config.show_tamper_indicators).lower()},
-    enableRealTimeValidation: {str(self.config.enable_real_time_validation).lower()}
-}});
-
-// Auto-integration with existing replay system
-document.addEventListener('DOMContentLoaded', () => {{
-    // Hook into existing trace loading if available
-    if (typeof window.loadTrace === 'function') {{
-        const originalLoadTrace = window.loadTrace;
-        window.loadTrace = function(...args) {{
-            const result = originalLoadTrace.apply(this, args);
-            
-            // Trigger validation after trace loads
-            if (args[0]) {{
-                window.TraceValidation.onTraceLoad(args[0]);
-            }}
-            
-            return result;
-        }};
-    }}
-    
-    // Listen for custom trace events
-    document.addEventListener('traceLoaded', (event) => {{
-        window.TraceValidation.onTraceLoad(event.detail);
-    }});
-    
-    document.addEventListener('playbackStarted', (event) => {{
-        window.TraceValidation.onPlaybackStart(event.detail);
-    }});
-    
-    console.log('Trace Validation API initialized');
-}});
-
-// Export for module usage
-if (typeof module !== 'undefined' && module.exports) {{
-    module.exports = {{ TraceValidationAPI }};
-}}
-        """
-        
-        return js_api
-    
+// Create global instance
+window.TraceValidationAPI = TraceValidationAPI;
+window.TraceValidation = new TraceValidationAPI();
+"""
     def run_integrated_server(self):
         """Run integrated web server with validation capabilities."""
         

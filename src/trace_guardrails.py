@@ -640,7 +640,59 @@ class TraceGuardrailsSystem:
     
     def validate_trace_data(self, trace_data: Dict[str, Any], filepath: str = "<memory>") -> ValidationResult:
         """Validate trace data already loaded into memory."""
-        return self.validate_trace_file.__wrapped__(self, trace_data, filepath)
+        level = self.validation_level
+        result = ValidationResult(filepath=filepath, validation_level=level)
+        
+        try:
+            start_time = time.time()
+            
+            # Stage 1: Schema and structure validation (all levels)
+            self.validator.validate_schema_structure(trace_data, result)
+            self.validator.validate_version(trace_data, result)
+            self.validator.validate_meta_fields(trace_data, result)
+            
+            if level in [ValidationLevel.STANDARD, ValidationLevel.COMPREHENSIVE, ValidationLevel.SECURITY]:
+                # Stage 2: Timeline and format validation
+                self.validator.validate_timeline_structure(trace_data, result)
+                self.validator.validate_monotonic_time(trace_data, result)
+                self.validator.validate_grid_bounds(trace_data, result)
+                self.validator.validate_palette_usage(trace_data, result)
+                
+            if level in [ValidationLevel.COMPREHENSIVE, ValidationLevel.SECURITY]:
+                # Stage 3: Integrity and performance validation
+                self.validator.validate_event_consistency(trace_data, result)
+                self.validator.validate_commit_state(trace_data, result)
+                
+            if level == ValidationLevel.SECURITY:
+                # Stage 4: Security validation
+                security_metrics = self.tamper_detector.verify_trace_integrity(trace_data, filepath)
+                result.security = security_metrics
+                
+                if security_metrics.tamper_status == TamperStatus.TAMPERED:
+                    result.add_error("SECURITY", "Trace file has been tampered with", context={
+                        "expected_hash": security_metrics.manifest_hash,
+                        "actual_hash": security_metrics.file_hash
+                    })
+                
+            # Calculate performance metrics
+            validation_time = (time.time() - start_time) * 1000
+            result.performance.validation_time_ms = validation_time
+            
+            if 'timeline' in trace_data:
+                result.performance.event_count = len(trace_data['timeline'])
+                if result.performance.event_count > 0:
+                    timestamps = [event.get('t', 0) for event in trace_data['timeline']]
+                    result.performance.max_timestamp = max(timestamps)
+                    result.performance.timeline_density = result.performance.event_count / max(result.performance.max_timestamp, 1)
+            
+            # Set valid if no errors
+            result.is_valid = len(result.errors) == 0
+            
+            return result
+            
+        except Exception as e:
+            result.add_error("SYSTEM", f"Validation failed: {str(e)}")
+            return result
     
     def validate_manifest(self, manifest_path: str) -> Dict[str, ValidationResult]:
         """Validate all traces referenced in a manifest file."""
