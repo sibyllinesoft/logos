@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-ARC Demo - Backstage Risk Panel</title>
+    <link rel="stylesheet" href="backstage-panel.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+</head>
+<body>
+    <div class="panel-container">
+        <!-- Header -->
+        <header class="panel-header">
+            <div class="header-left">
+                <h1 class="panel-title">Mini-ARC Demo Monitor</h1>
+                <div class="demo-status">
+                    <span class="status-indicator" id="systemStatus">●</span>
+                    <span class="status-text" id="systemStatusText">System Online</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="control-btn" id="silentMode" title="Toggle Silent Mode (S)">
+                    <span class="btn-icon">🔇</span>
+                    <span class="btn-text">Silent</span>
+                </button>
+                <button class="control-btn" id="exportData" title="Export Session Data (E)">
+                    <span class="btn-icon">📊</span>
+                    <span class="btn-text">Export</span>
+                </button>
+                <button class="control-btn danger" id="emergencyStop" title="Emergency Failover (F1)">
+                    <span class="btn-icon">🚨</span>
+                    <span class="btn-text">Emergency</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Critical Alerts Banner -->
+        <div class="alert-banner" id="alertBanner" style="display: none;">
+            <div class="alert-content">
+                <span class="alert-icon">⚠️</span>
+                <span class="alert-message" id="alertMessage">System Alert</span>
+                <button class="alert-dismiss" id="dismissAlert">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Monitoring Grid -->
+        <main class="monitoring-grid">
+            <!-- Dominance Counter - Critical Risk Indicator -->
+            <section class="monitor-card critical">
+                <div class="card-header">
+                    <h2 class="card-title">Dominance Counter</h2>
+                    <div class="risk-level" id="dominanceRisk">SAFE</div>
+                </div>
+                <div class="card-body">
+                    <div class="metric-display">
+                        <div class="metric-value critical-metric" id="dominanceValue">0</div>
+                        <div class="metric-label">Current Value</div>
+                    </div>
+                    <div class="metric-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Page Size:</span>
+                            <span class="detail-value" id="pageSize">1</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Last Alert:</span>
+                            <span class="detail-value" id="lastDominanceAlert">Never</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Alert Count:</span>
+                            <span class="detail-value" id="dominanceAlertCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Forced-Expand Rate vs P95 Latency -->
+            <section class="monitor-card">
+                <div class="card-header">
+                    <h2 class="card-title">Performance Correlation</h2>
+                    <div class="risk-level" id="performanceRisk">NORMAL</div>
+                </div>
+                <div class="card-body">
+                    <div class="dual-metrics">
+                        <div class="metric-display">
+                            <div class="metric-value" id="forcedExpandRate">0%</div>
+                            <div class="metric-label">Forced-Expand Rate</div>
+                        </div>
+                        <div class="metric-display">
+                            <div class="metric-value" id="p95Latency">0ms</div>
+                            <div class="metric-label">P95 Latency</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="performanceChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Memory Pressure CDF -->
+            <section class="monitor-card">
+                <div class="card-header">
+                    <h2 class="card-title">Memory Pressure</h2>
+                    <div class="risk-level" id="memoryRisk">LOW</div>
+                </div>
+                <div class="card-body">
+                    <div class="metric-display">
+                        <div class="metric-value" id="memoryPressure">15%</div>
+                        <div class="metric-label">Current Pressure</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="memoryCDFChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="memory-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">P50:</span>
+                            <span class="stat-value" id="memoryP50">12%</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">P95:</span>
+                            <span class="stat-value" id="memoryP95">28%</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">P99:</span>
+                            <span class="stat-value" id="memoryP99">35%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- System Health Overview -->
+            <section class="monitor-card">
+                <div class="card-header">
+                    <h2 class="card-title">System Health</h2>
+                    <div class="risk-level" id="systemRisk">HEALTHY</div>
+                </div>
+                <div class="card-body">
+                    <div class="health-grid">
+                        <div class="health-item">
+                            <div class="health-indicator" id="cpuHealth">●</div>
+                            <div class="health-details">
+                                <div class="health-label">CPU Usage</div>
+                                <div class="health-value" id="cpuValue">25%</div>
+                            </div>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-indicator" id="memoryHealth">●</div>
+                            <div class="health-details">
+                                <div class="health-label">Memory</div>
+                                <div class="health-value" id="memoryValue">42%</div>
+                            </div>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-indicator" id="diskHealth">●</div>
+                            <div class="health-details">
+                                <div class="health-label">Disk I/O</div>
+                                <div class="health-value" id="diskValue">Low</div>
+                            </div>
+                        </div>
+                        <div class="health-item">
+                            <div class="health-indicator" id="networkHealth">●</div>
+                            <div class="health-details">
+                                <div class="health-label">Network</div>
+                                <div class="health-value" id="networkValue">Stable</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Event Log -->
+            <section class="monitor-card wide">
+                <div class="card-header">
+                    <h2 class="card-title">Event Log</h2>
+                    <div class="log-controls">
+                        <button class="log-btn" id="clearLog">Clear</button>
+                        <button class="log-btn" id="exportLog">Export</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="event-log" id="eventLog">
+                        <div class="log-entry info">
+                            <span class="log-time">14:32:15</span>
+                            <span class="log-level">INFO</span>
+                            <span class="log-message">Monitoring system initialized</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Historical Trends -->
+            <section class="monitor-card wide">
+                <div class="card-header">
+                    <h2 class="card-title">Historical Trends</h2>
+                    <div class="trend-controls">
+                        <select id="trendTimeRange">
+                            <option value="1m">Last 1 Minute</option>
+                            <option value="5m" selected>Last 5 Minutes</option>
+                            <option value="15m">Last 15 Minutes</option>
+                            <option value="1h">Last Hour</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container large">
+                        <canvas id="trendsChart" width="800" height="300"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer Status Bar -->
+        <footer class="status-bar">
+            <div class="status-left">
+                <span class="status-item">
+                    <span class="status-label">Uptime:</span>
+                    <span class="status-value" id="systemUptime">00:15:42</span>
+                </span>
+                <span class="status-item">
+                    <span class="status-label">Demo Duration:</span>
+                    <span class="status-value" id="demoDuration">00:08:23</span>
+                </span>
+                <span class="status-item">
+                    <span class="status-label">Last Update:</span>
+                    <span class="status-value" id="lastUpdate">2s ago</span>
+                </span>
+            </div>
+            <div class="status-right">
+                <span class="status-item">
+                    <span class="status-label">Connection:</span>
+                    <span class="status-value connected" id="connectionStatus">Connected</span>
+                </span>
+                <span class="status-item">
+                    <span class="status-label">Alerts:</span>
+                    <span class="status-value" id="alertCount">0</span>
+                </span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Keyboard Shortcuts Help -->
+    <div class="shortcuts-help" id="shortcutsHelp" style="display: none;">
+        <div class="shortcuts-content">
+            <h3>Keyboard Shortcuts</h3>
+            <div class="shortcuts-list">
+                <div class="shortcut">
+                    <span class="key">S</span>
+                    <span class="description">Toggle Silent Mode</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">E</span>
+                    <span class="description">Export Session Data</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">F1</span>
+                    <span class="description">Emergency Failover</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">?</span>
+                    <span class="description">Show/Hide Help</span>
+                </div>
+                <div class="shortcut">
+                    <span class="key">ESC</span>
+                    <span class="description">Dismiss Alerts</span>
+                </div>
+            </div>
+            <button class="close-help" id="closeHelp">Close</button>
+        </div>
+    </div>
+
+    <script src="backstage-panel.js"></script>
+</body>
+</html>

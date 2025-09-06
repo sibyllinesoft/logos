@@ -1,0 +1,65 @@
+# Lookahead Scheduler Configuration  
+# Configuration for R2 - Scheduler Redesign with Multi-Objective Utility
+
+version: "lookahead_r2"
+description: "Depth-1/2 lookahead scheduler with multi-objective utility function"
+
+# Lookahead parameters
+lookahead:
+  max_depth: 1                  # Maximum lookahead depth {0, 1, 2}
+  k_best: 3                     # Number of top actions for lookahead
+  temperature: 1.0              # Softmax temperature for action selection
+  discount_factor: 0.9          # Future utility discount factor
+
+# Multi-objective utility function
+# U(a) = E[ΔR|a]/cost(a) + β·E[ΔH|a]/cost(a) - η·Var(ΔR|a)/cost(a)
+utility:
+  beta: 0.2                     # Entropy bonus weight
+  eta: 0.1                      # Variance penalty weight
+  enable_entropy_bonus: true
+  enable_variance_penalty: true
+
+# Online budget management (dual ascent)
+budget_management:
+  lambda_init: 0.8              # Initial budget multiplier
+  lambda_lr: 0.01               # Dual ascent learning rate
+  lambda_min: 0.1               # Minimum lambda value
+  lambda_max: 2.0               # Maximum lambda value
+  
+  # Budget pressure parameters
+  enable_budget_pressure: true
+  pressure_threshold: 0.5       # Activate when budget < threshold * base_cost
+
+# VOI-based outcome prediction
+outcome_prediction:
+  voi_model_path: "artifacts/voi_head_enhanced/enhanced_voi_head.pt"
+  
+  # Fallback heuristics when VOI model unavailable
+  fallback_heuristics:
+    probe_risk_reduction: [0.05, 0.15]    # [min, max] as fraction of current risk
+    exploit_risk_reduction: [0.1, 0.3]    # [min, max] as fraction of current risk
+    explore_risk_reduction: [0.0, 0.05]   # [min, max] as fraction of current risk
+    
+    # Cost parameters
+    base_costs:
+      probe: 1.0
+      exploit: 0.5  
+      explore: 1.5
+      wait: 0.1
+
+# Computational constraints
+computational:
+  max_computation_time_ms: 100  # Maximum time per action selection
+  depth_2_max_actions: 2        # Limit depth-2 branching factor
+  
+# Performance tracking
+tracking:
+  enable_performance_stats: true
+  log_selection_history: true
+  compute_regret_bounds: false
+
+# Acceptance criteria for R2
+acceptance_criteria:
+  off_policy_replay_r2_min: 0.6      # Off-policy replay correlation
+  wilson_lb_min: 0.90                # Wilson lower bound per template
+  templates_passing_min_fraction: 0.75  # ≥3/4 templates must pass

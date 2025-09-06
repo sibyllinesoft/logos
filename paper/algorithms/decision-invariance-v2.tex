@@ -1,0 +1,62 @@
+\begin{algorithm}[t]
+\caption{Decision-Invariance Gate with Top-K Rank Stability}
+\label{alg:decision-invariance-v2}
+\begin{algorithmic}[1]
+\REQUIRE Belief state $b_t$, action set $\mathcal{A}$, stability parameter $K$, dominance margin $\delta$
+\ENSURE Safe action $a_t^*$ or expand signal
+\STATE // Compute baseline action rankings
+\STATE $Q_0 \leftarrow \{\}$
+\FOR{each action $a \in \mathcal{A}$}
+    \STATE $u_a \leftarrow \mathbb{E}[U(a | b_t)]$ \COMMENT{Expected utility}
+    \STATE $\sigma_a \leftarrow \text{std}[U(a | b_t)]$ \COMMENT{Utility uncertainty}
+    \STATE $Q_0 \leftarrow Q_0 \cup \{(a, u_a, \sigma_a)\}$
+\ENDFOR
+\STATE $\text{rank}_0 \leftarrow \text{sort}(Q_0, \text{key}=u_a, \text{desc})$
+\STATE $\text{top}_K^{(0)} \leftarrow \text{rank}_0[1:K]$ \COMMENT{Top-K actions}
+
+\STATE // Test rank stability under expansions
+\STATE $\text{stable} \leftarrow \text{True}$
+\STATE $\text{expansion\_candidates} \leftarrow \text{GetExpansionCandidates}(b_t)$
+
+\FOR{each $\text{expansion } e \in \text{expansion\_candidates}$}
+    \STATE $b_e \leftarrow \text{ApplyExpansion}(b_t, e)$ \COMMENT{Hypothetical expansion}
+    \STATE $Q_e \leftarrow \{\}$
+    \FOR{each action $a \in \mathcal{A}$}
+        \STATE $u_a^{(e)} \leftarrow \mathbb{E}[U(a | b_e)]$
+        \STATE $Q_e \leftarrow Q_e \cup \{(a, u_a^{(e)})\}$
+    \ENDFOR
+    \STATE $\text{rank}_e \leftarrow \text{sort}(Q_e, \text{key}=u_a^{(e)}, \text{desc})$
+    \STATE $\text{top}_K^{(e)} \leftarrow \text{rank}_e[1:K]$
+    
+    \IF{$\text{top}_K^{(e)} \neq \text{top}_K^{(0)}$} \COMMENT{Check rank stability}
+        \STATE $\text{stable} \leftarrow \text{False}$
+        \STATE \textbf{break}
+    \ENDIF
+\ENDFOR
+
+\IF{$\neg \text{stable}$}
+    \RETURN $\text{EXPAND\_REQUIRED}$ \COMMENT{Rankings unstable, need expansion}
+\ENDIF
+
+\STATE // Verify witness dominance for top action
+\STATE $a^* \leftarrow \text{top}_K^{(0)}[1]$ \COMMENT{Best action}
+\STATE $a^{(2)} \leftarrow \text{top}_K^{(0)}[2]$ \COMMENT{Second-best action}
+
+\STATE // Construct witness function for dominance test
+\STATE $w \leftarrow \text{ConstructWitnessFunction}(a^*, a^{(2)}, b_t)$
+\STATE $\text{dominance\_margin} \leftarrow \min_{\theta \in \Theta} (\mathbb{E}[w(a^*, \theta)] - \mathbb{E}[w(a^{(2)}, \theta)])$
+
+\IF{$\text{dominance\_margin} < \delta$}
+    \RETURN $\text{EXPAND\_REQUIRED}$ \COMMENT{Insufficient dominance margin}
+\ENDIF
+
+\STATE // Final safety checks
+\STATE $P_{\text{success}} \leftarrow P(\text{success} | a^*, b_t)$ \COMMENT{Calibrated probability}
+\IF{$P_{\text{success}} < \tau_{\text{safety}}$}
+    \RETURN $\text{EXPAND\_REQUIRED}$ \COMMENT{Below safety threshold}
+\ENDIF
+
+\RETURN $a^*$ \COMMENT{Safe, dominant action}
+
+\end{algorithmic}
+\end{algorithm}

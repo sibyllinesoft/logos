@@ -1,0 +1,222 @@
+{
+  "demo_modes": {
+    "conservative": {
+      "description": "Safe settings for live demonstrations - prioritizes reliability over performance",
+      "active": true,
+      "settings": {
+        "expand_capability": 2,
+        "extractive_only": true,
+        "max_iterations": 3,
+        "timeout_seconds": 30,
+        "safety_checks": true,
+        "verbose_logging": true,
+        "failover_threshold_ms": 10000,
+        "auto_fallback": true
+      },
+      "constraints": {
+        "no_generative_responses": true,
+        "limited_hypothesis_space": true,
+        "prefer_simple_solutions": true,
+        "avoid_complex_reasoning": true
+      },
+      "performance": {
+        "target_response_time": "< 5 seconds",
+        "reliability_target": "> 95%",
+        "resource_usage": "minimal"
+      }
+    },
+    "standard": {
+      "description": "Balanced settings for normal operation",
+      "active": false,
+      "settings": {
+        "expand_capability": 5,
+        "extractive_only": false,
+        "max_iterations": 10,
+        "timeout_seconds": 60,
+        "safety_checks": true,
+        "verbose_logging": false,
+        "failover_threshold_ms": 20000,
+        "auto_fallback": false
+      }
+    },
+    "aggressive": {
+      "description": "Maximum capability settings - for research use only",
+      "active": false,
+      "settings": {
+        "expand_capability": 10,
+        "extractive_only": false,
+        "max_iterations": 50,
+        "timeout_seconds": 300,
+        "safety_checks": false,
+        "verbose_logging": false,
+        "failover_threshold_ms": 60000,
+        "auto_fallback": false
+      }
+    }
+  },
+  "crm_parameters": {
+    "conservative_mode": {
+      "reasoning_depth": "shallow",
+      "pattern_complexity": "simple",
+      "transformation_types": [
+        "color_swap",
+        "simple_rotation", 
+        "basic_reflection",
+        "direct_mapping",
+        "size_scaling"
+      ],
+      "excluded_patterns": [
+        "recursive_operations",
+        "complex_mathematical_rules",
+        "multi_step_transformations",
+        "ambiguous_patterns"
+      ],
+      "search_strategy": "breadth_first_limited",
+      "hypothesis_generation": {
+        "max_hypotheses": 3,
+        "prefer_obvious_patterns": true,
+        "avoid_edge_cases": true,
+        "simple_rules_first": true
+      },
+      "validation": {
+        "require_all_examples": true,
+        "strict_matching": true,
+        "no_partial_solutions": true
+      }
+    }
+  },
+  "demo_specific_overrides": {
+    "first_10_minutes": {
+      "description": "Extra conservative for demo opening",
+      "expand_capability": 1,
+      "max_iterations": 2,
+      "timeout_seconds": 15,
+      "extractive_only": true,
+      "simple_patterns_only": true
+    },
+    "audience_interaction": {
+      "description": "Settings when audience is participating",
+      "expand_capability": 2,
+      "show_reasoning_steps": true,
+      "explain_failures": true,
+      "highlight_patterns": true
+    },
+    "failover_active": {
+      "description": "Settings when replay system is active",
+      "disable_live_processing": true,
+      "use_cached_responses": true,
+      "minimal_computation": true
+    }
+  },
+  "safety_guardrails": {
+    "max_processing_time": 30000,
+    "memory_limit_mb": 512,
+    "cpu_usage_limit": 50,
+    "automatic_fallback": {
+      "enabled": true,
+      "triggers": [
+        "processing_timeout",
+        "memory_exceeded", 
+        "cpu_limit_reached",
+        "error_rate_high",
+        "response_quality_low"
+      ]
+    },
+    "emergency_stop": {
+      "enabled": true,
+      "manual_override": true,
+      "auto_conditions": [
+        "system_overload",
+        "repeated_failures",
+        "audience_confusion"
+      ]
+    }
+  },
+  "monitoring": {
+    "metrics": [
+      "response_time",
+      "success_rate", 
+      "pattern_recognition_accuracy",
+      "audience_engagement",
+      "system_resource_usage"
+    ],
+    "alerts": {
+      "response_time_threshold": 8000,
+      "failure_rate_threshold": 0.2,
+      "resource_usage_threshold": 0.8
+    },
+    "logging": {
+      "level": "info",
+      "include_timing": true,
+      "include_resource_usage": true,
+      "sanitize_sensitive_data": true
+    }
+  },
+  "puzzle_category_settings": {
+    "relational": {
+      "expand_capability": 2,
+      "preferred_patterns": [
+        "symmetry_operations",
+        "color_transformations", 
+        "simple_geometric_rules"
+      ],
+      "time_budget": 20
+    },
+    "size_ood": {
+      "expand_capability": 3,
+      "preferred_patterns": [
+        "scaling_operations",
+        "border_rules",
+        "repetition_patterns"
+      ],
+      "time_budget": 35,
+      "special_handling": "large_grid_optimization"
+    },
+    "decoy": {
+      "expand_capability": 1,
+      "preferred_patterns": [
+        "simple_rules_only",
+        "avoid_complex_hypotheses"
+      ],
+      "time_budget": 15,
+      "special_handling": "conservative_pattern_matching",
+      "warning": "Extra conservative due to misleading patterns"
+    }
+  },
+  "presentation_enhancements": {
+    "visual_feedback": {
+      "show_progress_bars": true,
+      "highlight_active_cells": true,
+      "color_code_transformations": true,
+      "animate_solutions": false
+    },
+    "explanatory_text": {
+      "show_reasoning": true,
+      "explain_failures": true, 
+      "provide_hints": true,
+      "use_simple_language": true
+    },
+    "audience_interaction": {
+      "accept_suggestions": false,
+      "show_voting_options": false,
+      "pause_for_discussion": true
+    }
+  },
+  "backup_strategies": {
+    "pre_computed_solutions": {
+      "enabled": true,
+      "categories": ["relational", "size_ood", "decoy"],
+      "fallback_delay": 5000
+    },
+    "simplified_versions": {
+      "enabled": true,
+      "reduce_complexity": true,
+      "show_partial_solutions": true
+    },
+    "manual_intervention": {
+      "enabled": true,
+      "presenter_controls": true,
+      "emergency_explanations": true
+    }
+  }
+}

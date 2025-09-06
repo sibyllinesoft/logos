@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "task_id": "curated_decoy_002",
+    "mode": "decoy",
+    "category": "spurious_correlation",
+    "seed": 3002,
+    "expected_sha256": "a29f452cefa6004f32afd74d32101a96e1079acf1feb54815363be8d18484aaa",
+    "grid_size": [
+      5,
+      3
+    ],
+    "palette_size": 4,
+    "complexity_level": 4,
+    "description": "Tests resistance to coincidental pattern correlations",
+    "reasoning_pattern": "identify_causal_pattern -> ignore_spurious_correlations -> apply_true_rule",
+    "expected_difficulty": "hard",
+    "dominance_score": 0.0
+  },
+  "task": {
+    "train": [
+      {
+        "input": [
+          [
+            1,
+            0,
+            2,
+            2,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            2
+          ]
+        ],
+        "output": [
+          [
+            1,
+            0,
+            2,
+            2,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "test": [
+      {
+        "input": [
+          [
+            2,
+            0,
+            3,
+            2,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "generated_at": "2025-09-03T16:06:41.175149Z"
+}

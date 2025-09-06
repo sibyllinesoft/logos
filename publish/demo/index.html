@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Demo | ARC Solver</title>
+    <meta name="description" content="Interactive live demo of the ARC Solver with Logo-Semantic Reasoning Model">
+    
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link rel="stylesheet" href="../assets/styles/shared.css">
+    
+    <style>
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 24px;
+            height: calc(100vh - 200px);
+        }
+
+        .demo-main {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            overflow: auto;
+        }
+
+        .demo-sidebar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .demo-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid var(--primary-green);
+            border-radius: var(--radius-md);
+            color: var(--primary-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-green);
+            animation: pulse-green 2s infinite;
+        }
+
+        .demo-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--dark-bg);
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quick-access {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(96, 165, 250, 0.05);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .quick-link:hover {
+            background: rgba(96, 165, 250, 0.1);
+            border-color: var(--primary-blue);
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 1024px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+                height: auto;
+                min-height: calc(100vh - 200px);
+            }
+
+            .demo-sidebar {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🎭</div>
+                <div>
+                    <h1>Live Demo</h1>
+                    <div class="subtitle">Interactive ARC Solver Experience</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="../" class="btn-outline btn btn-small">← Back to Home</a>
+                <a href="../trace-hub/" class="btn btn-small">📁 Browse Traces</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="demo-status">
+            <div class="status-dot"></div>
+            <span><strong>Live Demo Ready</strong> - Interactive ARC reasoning with real-time visualization</span>
+        </div>
+
+        <div class="demo-container">
+            <div class="demo-main">
+                <iframe 
+                    src="../replay/index.html" 
+                    class="demo-iframe"
+                    title="ARC Solver Interactive Demo"
+                    allow="fullscreen"
+                    loading="lazy">
+                    <p>Your browser does not support iframes. <a href="../replay/index.html" target="_blank">Open demo in new window</a></p>
+                </iframe>
+            </div>
+
+            <div class="demo-sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title">🎮 Quick Access</div>
+                    <div class="quick-access">
+                        <a href="../trace-hub/?featured=true" class="quick-link">
+                            <span>⭐</span>
+                            <span>Featured Traces</span>
+                        </a>
+                        <a href="../trace-hub/?file=test_full_003_456_d34fdd83.json" class="quick-link">
+                            <span>🎯</span>
+                            <span>Complete Example</span>
+                        </a>
+                        <a href="../trace-hub/?file=test_hyp_001_42_83b54493.json" class="quick-link">
+                            <span>🔬</span>
+                            <span>Hypothesis Formation</span>
+                        </a>
+                        <a href="../trace-hub/?file=test_voi_002_123_7076e8cd.json" class="quick-link">
+                            <span>💡</span>
+                            <span>VOI Optimization</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">📊 System Info</div>
+                    <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                        <div><strong>Kernel:</strong> ARC-LRM v2.1</div>
+                        <div><strong>Build:</strong> ccc80a8</div>
+                        <div><strong>Status:</strong> <span style="color: var(--success-color);">Production Ready</span></div>
+                        <div><strong>Uptime:</strong> <span id="uptime">-</span></div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">🔒 Safety Controls</div>
+                    <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                        <div>✅ Decision-Invariance Gate</div>
+                        <div>✅ Budget Parity Enforcement</div>
+                        <div>✅ Prompt Isolation</div>
+                        <div>✅ Trace Integrity Validation</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">📋 Documentation</div>
+                    <div class="quick-access">
+                        <a href="../assets/fairness-card.html" class="quick-link">
+                            <span>⚖️</span>
+                            <span>Fairness Card</span>
+                        </a>
+                        <a href="../assets/methodology.html" class="quick-link">
+                            <span>📈</span>
+                            <span>Methodology</span>
+                        </a>
+                        <a href="#" class="quick-link" onclick="openHelp()">
+                            <span>❓</span>
+                            <span>Help & Tips</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calculate uptime from build timestamp
+        function updateUptime() {
+            const buildTime = new Date('2025-09-03T14:18:31.583120+00:00');
+            const now = new Date();
+            const diffMs = now - buildTime;
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            
+            document.getElementById('uptime').textContent = `${diffHours}h ${diffMins}m`;
+        }
+
+        function openHelp() {
+            const helpContent = `
+                <div style="padding: 20px; line-height: 1.6;">
+                    <h3>🎮 Demo Navigation Tips</h3>
+                    <ul style="margin: 16px 0; padding-left: 20px;">
+                        <li><strong>Play Traces:</strong> Click ▶ Play to start interactive replay</li>
+                        <li><strong>Step Through:</strong> Use controls to step through reasoning</li>
+                        <li><strong>Compare Runs:</strong> Select multiple traces for comparison</li>
+                        <li><strong>Deep Links:</strong> Share specific trace permalinks</li>
+                    </ul>
+                    
+                    <h4>🔍 Understanding Visualizations</h4>
+                    <ul style="margin: 16px 0; padding-left: 20px;">
+                        <li><strong>Grid Display:</strong> Shows input/output patterns</li>
+                        <li><strong>Hypothesis Tree:</strong> Reasoning decision flow</li>
+                        <li><strong>VOI Indicators:</strong> Value of information metrics</li>
+                        <li><strong>Budget Tracking:</strong> Resource usage in real-time</li>
+                    </ul>
+                </div>
+            `;
+            
+            // Simple modal implementation
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+                background: rgba(0,0,0,0.8); z-index: 10000; 
+                display: flex; align-items: center; justify-content: center;
+                padding: 20px;
+            `;
+            
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background: var(--card-bg); border-radius: 12px; 
+                border: 1px solid var(--border-color); max-width: 500px; 
+                max-height: 80vh; overflow-y: auto; color: var(--text-primary);
+            `;
+            content.innerHTML = helpContent;
+            
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+            
+            // Close on click outside
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+            
+            // Close on escape
+            const handleEscape = (e) => {
+                if (e.key === 'Escape') {
+                    document.body.removeChild(modal);
+                    document.removeEventListener('keydown', handleEscape);
+                }
+            };
+            document.addEventListener('keydown', handleEscape);
+        }
+
+        // Initialize
+        updateUptime();
+        setInterval(updateUptime, 60000); // Update every minute
+
+        // Handle iframe communication
+        window.addEventListener('message', (event) => {
+            // Handle messages from demo iframe if needed
+            if (event.data.type === 'demo-ready') {
+                console.log('Demo loaded successfully');
+            }
+        });
+    </script>
+</body>
+</html>

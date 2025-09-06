@@ -1,0 +1,174 @@
+# V9 L32 Configuration - TODO.md Section B1 Specification
+# Experimental matrix factors and games list with exact key names
+
+# Design configuration
+design:
+  name: "V9 CRM L32 Orthogonal Design"
+  total_factors: 256  # 2^8 full factorial
+  orthogonal_subset: 32  # L32 orthogonal array
+  replications: 3  # seeds per cell
+  seed: 42
+
+# Factor definitions with exact names from TODO.md B1
+factors:
+  collapse_threshold:
+    levels: [low, high]
+    description: "CRM collapse threshold sensitivity"
+  granularity:
+    levels: [node, chunk]
+    description: "Granularity level for memory operations"
+  summary_type:
+    levels: [extractive_pointers, abstractive_intervals]
+    description: "Summary generation method"
+  indexing:
+    levels: [none, time_key, entity_key]
+    description: "Memory indexing strategy"
+  expand_trigger:
+    levels: [voi_threshold, pressure_and_voi]
+    description: "Memory expansion trigger policy"
+  gc_cadence:
+    levels: [periodic, on_pressure]
+    description: "Garbage collection timing policy"
+  cred_model:
+    levels: [fixed, calibrated]
+    description: "Credibility assessment model"
+  c_m:
+    levels: [low, medium]
+    description: "Memory cost weight parameter"
+
+# Factor value mappings
+factor_values:
+  collapse_threshold:
+    low: 0.2
+    high: 0.4
+  granularity:
+    node: "node"
+    chunk: "chunk"
+  summary_type:
+    extractive_pointers: "extractive_pointers"
+    abstractive_intervals: "abstractive_intervals"
+  indexing:
+    none: "none"
+    time_key: "time_key"
+    entity_key: "entity_key"
+  expand_trigger:
+    voi_threshold: "voi_threshold"
+    pressure_and_voi: "pressure_and_voi"
+  gc_cadence:
+    periodic: "periodic"
+    on_pressure: "on_pressure"
+  cred_model:
+    fixed: "fixed"
+    calibrated: "calibrated"
+  c_m:
+    low: 0.3
+    medium: 0.6
+
+# L32 Orthogonal array matrix (32 rows x 8 factors)
+# Each row represents one experimental cell
+# Values are level indices (0 or 1 for 2-level factors, 0, 1, or 2 for 3-level factors)
+l32_matrix:
+  - [0, 0, 0, 0, 0, 0, 0, 0]  # Cell 1
+  - [0, 0, 0, 1, 1, 1, 1, 1]  # Cell 2
+  - [0, 0, 1, 0, 0, 1, 1, 1]  # Cell 3
+  - [0, 0, 1, 1, 1, 0, 0, 0]  # Cell 4
+  - [0, 1, 0, 0, 1, 0, 1, 1]  # Cell 5
+  - [0, 1, 0, 1, 0, 1, 0, 0]  # Cell 6
+  - [0, 1, 1, 0, 1, 1, 0, 0]  # Cell 7
+  - [0, 1, 1, 1, 0, 0, 1, 1]  # Cell 8
+  - [1, 0, 0, 0, 0, 1, 0, 1]  # Cell 9
+  - [1, 0, 0, 1, 1, 0, 1, 0]  # Cell 10
+  - [1, 0, 1, 0, 0, 0, 1, 0]  # Cell 11
+  - [1, 0, 1, 1, 1, 1, 0, 1]  # Cell 12
+  - [1, 1, 0, 0, 1, 1, 1, 0]  # Cell 13
+  - [1, 1, 0, 1, 0, 0, 0, 1]  # Cell 14
+  - [1, 1, 1, 0, 1, 0, 0, 1]  # Cell 15
+  - [1, 1, 1, 1, 0, 1, 1, 0]  # Cell 16
+  - [0, 0, 0, 2, 0, 0, 1, 0]  # Cell 17
+  - [0, 0, 1, 2, 1, 1, 0, 1]  # Cell 18
+  - [0, 1, 0, 2, 1, 1, 0, 1]  # Cell 19
+  - [0, 1, 1, 2, 0, 0, 1, 0]  # Cell 20
+  - [1, 0, 0, 2, 0, 1, 1, 1]  # Cell 21
+  - [1, 0, 1, 2, 1, 0, 0, 0]  # Cell 22
+  - [1, 1, 0, 2, 1, 0, 0, 0]  # Cell 23
+  - [1, 1, 1, 2, 0, 1, 1, 1]  # Cell 24
+  - [0, 0, 0, 0, 1, 0, 0, 1]  # Cell 25
+  - [0, 0, 1, 1, 0, 1, 1, 0]  # Cell 26
+  - [0, 1, 0, 1, 0, 0, 1, 0]  # Cell 27
+  - [0, 1, 1, 0, 1, 1, 0, 1]  # Cell 28
+  - [1, 0, 0, 1, 1, 1, 0, 0]  # Cell 29
+  - [1, 0, 1, 0, 0, 0, 1, 1]  # Cell 30
+  - [1, 1, 0, 0, 0, 1, 1, 1]  # Cell 31
+  - [1, 1, 1, 1, 1, 0, 0, 0]  # Cell 32
+
+# Success gates from TODO.md B1 (must pass as a set)
+gates:
+  probability_utility_positive:
+    metric: "P(ΔU>0)"
+    threshold: 0.99
+    description: "Probability of positive utility gain ≥ 0.99"
+  utility_uplift_minimum:
+    metric: "utility_uplift_percent"
+    threshold: 5.0
+    description: "Utility uplift ≥ +5%"
+  query_reduction_minimum:
+    metric: "token_reduction_percent"
+    threshold: 20.0
+    description: "Query reduction ≥ 20%"
+  dominance_safety:
+    metric: "dominance_violations"
+    threshold: 0
+    description: "Dominance violations = 0"
+  calibration_ece:
+    metric: "ece_degradation"
+    threshold: 0.5
+    description: "ECE ≤ (V8A_ece + 0.5%)"
+  memory_integrity:
+    metric: "catastrophic_forgetting_percent"
+    threshold: 2.0
+    description: "Forgetting ≤ 2% on recurrent templates"
+
+# Metrics to compute exactly per TODO.md B1
+metrics:
+  primary:
+    - "utility_uplift"
+    - "query_reduction" 
+    - "latency_p95"
+    - "calibration"
+    - "dominance_violations"
+    - "memory_economics"
+    - "crm_chain_rate"
+    - "option_interaction"
+  secondary:
+    - "collapse_count"
+    - "expand_count"
+    - "gc_operations"
+    - "rollback_rate"
+    - "witness_failures"
+    - "memory_hit_rate"
+
+# Base configuration for all cells
+base_config:
+  context_limit_tokens: 8000
+  pressure_trigger: 0.9
+  token_scale: 8000
+  seeds: [111, 222, 333]
+  expand_threshold_base: 0.3
+  
+  # CRM system configuration
+  crm_enabled: true
+  safety_guards: true
+  
+  # Games to evaluate
+  games: [mastermind, battleship, logic_grid, event_log, gridworld, crafting]
+  
+  # Evaluation parameters
+  episodes_per_game: 100
+  max_steps_per_episode: 50
+  
+  # Statistics configuration
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+  fdr_control: 
+    method: "benjamini_hochberg"
+    q: 0.1

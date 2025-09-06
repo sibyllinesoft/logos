@@ -1,0 +1,116 @@
+{
+  "expansion_id": "p1_test_001",
+  "timestamp": 1756944245.332498,
+  "total_execution_time_seconds": 0.02299356460571289,
+  "families_mined": 4,
+  "family_types": [
+    "transformation_patterns",
+    "compositional_rules",
+    "invariant_preservation",
+    "symmetry_groups"
+  ],
+  "family_confidence_scores": [
+    0.75,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "parametric_instances": 12,
+  "disrupted_instances": 24,
+  "l12_matrix_cells": 6,
+  "l12_matrix": {
+    "matrix_id": "l12_eval_1756944245",
+    "evaluation_cells": {
+      "small_none": {
+        "performance": 0.8649768406095871,
+        "robustness": 0.6649646440068794,
+        "efficiency": 1.0,
+        "count": 8,
+        "total_instances": 8
+      },
+      "medium_none": {
+        "performance": 0.8052123051684819,
+        "robustness": 0.38652312432392105,
+        "efficiency": 0.9875,
+        "count": 8,
+        "total_instances": 8
+      },
+      "large_none": {
+        "performance": 0.8392347875204492,
+        "robustness": 0.08388582978232839,
+        "efficiency": 0.9625000000000001,
+        "count": 8,
+        "total_instances": 8
+      },
+      "small_light": {
+        "performance": 0.7240022550747542,
+        "robustness": 0.6352539411836786,
+        "efficiency": 0.9,
+        "count": 4,
+        "total_instances": 4
+      },
+      "medium_light": {
+        "performance": 0.7049304791734701,
+        "robustness": 0.3594626707107775,
+        "efficiency": 0.875,
+        "count": 4,
+        "total_instances": 4
+      },
+      "large_light": {
+        "performance": 0.7239935318766387,
+        "robustness": 0.07696530815045903,
+        "efficiency": 0.8250000000000001,
+        "count": 4,
+        "total_instances": 4
+      }
+    },
+    "baseline_arc_performance": 0.6,
+    "family_enhanced_performance": {
+      "small": 0.7944895478421707,
+      "medium": 0.755071392170976,
+      "large": 0.781614159698544
+    },
+    "disruption_robustness": {
+      "none": 0.3784578660377096,
+      "light": 0.35722730668163843,
+      "medium": 0.0,
+      "heavy": 0.0
+    },
+    "delta_uplift": 0.29509727761760585,
+    "recovery_p90": 1.6499999999999995,
+    "dominance_count": 0,
+    "posterior_predictive_pvalues": {
+      "performance_mean": 0.95,
+      "performance_variance": 0.9,
+      "size_effect": 0.85
+    },
+    "confidence_intervals": {
+      "overall_performance": [
+        0.7272789651451014,
+        0.8268377679960256
+      ],
+      "robustness": [
+        0.18148488864161488,
+        0.5542002840777329
+      ]
+    }
+  },
+  "gate_results": {
+    "delta_uplift_gate": "True",
+    "recovery_p90_gate": "True",
+    "dominance_gate": true,
+    "posterior_predictive_gate": true,
+    "delta_uplift_value": 0.29509727761760585,
+    "delta_uplift_threshold": 0.05,
+    "recovery_p90_value": 1.6499999999999995,
+    "recovery_p90_threshold": 2.0,
+    "dominance_count": 0,
+    "significant_p_values": 0,
+    "p_value_threshold": 0.05,
+    "all_gates_pass": true
+  },
+  "p1_gates_pass": true,
+  "families_file": "/media/nathan/Seagate Hub/Projects/logos/process_family_workspace/families/p1_test_001_families.json",
+  "instances_file": "/media/nathan/Seagate Hub/Projects/logos/process_family_workspace/instances/p1_test_001_instances.json",
+  "workspace": "/media/nathan/Seagate Hub/Projects/logos/process_family_workspace"
+}

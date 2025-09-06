@@ -1,0 +1,17 @@
+{
+  "package_id": "reasoning_os_phase4_9",
+  "version": "1.0.0",
+  "timestamp": 1756941667.3073025,
+  "components": {
+    "source_files": 21,
+    "figures": 4,
+    "artifacts": 8,
+    "documentation": 2
+  },
+  "validation": {
+    "l24_validation": "included",
+    "psi_disruption": "included",
+    "performance_benchmarks": "included",
+    "ci_configs": "included"
+  }
+}

@@ -1,0 +1,42 @@
+# V7 L32 Orthogonal Array - Non-Myopic VOI Scheduler Matrix
+# Factors:
+# A: Cost priors (c_t, c_e, c_$) - {time-heavy, dollar-heavy, balanced, edge-energy}  
+# B: Depth - {myopic, depth-2}
+# C: Chain policy - {none, macro} 
+# D: Timeout law - {fixed_floor, state-dependent}
+# E: Proposal k - {2, 4}
+# F: Robust-Bayes strength - {std, strong}
+
+id,A,B,C,D,E,F
+V7-01,time-heavy,myopic,none,fixed_floor,2,std
+V7-02,time-heavy,myopic,none,state-dependent,4,strong
+V7-03,time-heavy,myopic,macro,fixed_floor,4,std
+V7-04,time-heavy,myopic,macro,state-dependent,2,strong
+V7-05,time-heavy,depth-2,none,fixed_floor,4,strong
+V7-06,time-heavy,depth-2,none,state-dependent,2,std
+V7-07,time-heavy,depth-2,macro,fixed_floor,2,strong
+V7-08,time-heavy,depth-2,macro,state-dependent,4,std
+V7-09,dollar-heavy,myopic,none,fixed_floor,4,strong
+V7-10,dollar-heavy,myopic,none,state-dependent,2,std
+V7-11,dollar-heavy,myopic,macro,fixed_floor,2,strong
+V7-12,dollar-heavy,myopic,macro,state-dependent,4,std
+V7-13,dollar-heavy,depth-2,none,fixed_floor,2,std
+V7-14,dollar-heavy,depth-2,none,state-dependent,4,strong
+V7-15,dollar-heavy,depth-2,macro,fixed_floor,4,std
+V7-16,dollar-heavy,depth-2,macro,state-dependent,2,strong
+V7-17,balanced,myopic,none,fixed_floor,2,strong
+V7-18,balanced,myopic,none,state-dependent,4,std
+V7-19,balanced,myopic,macro,fixed_floor,4,strong
+V7-20,balanced,myopic,macro,state-dependent,2,std
+V7-21,balanced,depth-2,none,fixed_floor,4,std
+V7-22,balanced,depth-2,none,state-dependent,2,strong
+V7-23,balanced,depth-2,macro,fixed_floor,2,std
+V7-24,balanced,depth-2,macro,state-dependent,4,strong
+V7-25,edge-energy,myopic,none,fixed_floor,4,std
+V7-26,edge-energy,myopic,none,state-dependent,2,strong
+V7-27,edge-energy,myopic,macro,fixed_floor,2,std
+V7-28,edge-energy,myopic,macro,state-dependent,4,strong
+V7-29,edge-energy,depth-2,none,fixed_floor,2,strong
+V7-30,edge-energy,depth-2,none,state-dependent,4,std
+V7-31,edge-energy,depth-2,macro,fixed_floor,4,strong
+V7-32,edge-energy,depth-2,macro,state-dependent,2,std

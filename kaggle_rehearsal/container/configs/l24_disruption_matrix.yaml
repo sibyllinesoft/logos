@@ -1,0 +1,218 @@
+# L24 Disruption Validation Matrix Configuration
+# Per TODO.md specification: 4 disruption types × 2 intensities × 2 durations × 3 seeds = 48 conditions
+
+name: "L24_disruption_validation_matrix"
+description: "Systematic validation of disruption framework resilience across 48 conditions"
+version: "1.0"
+
+# Disruption framework parameters
+disruption_config:
+  # 4 implemented disruption types (fast path implementation)
+  types:
+    obs_occlusion:
+      description: "Mask p% cells for D steps"
+      low_params:
+        occlusion_rate: 0.15
+        preserve_decisive: true
+      medium_params:
+        occlusion_rate: 0.25
+        preserve_decisive: true
+    
+    palette_scramble:
+      description: "Apply color permutation to inputs for D steps"
+      params:
+        n_colors: 10
+        scramble_train_only: true
+    
+    memory_burst:
+      description: "Inject dummy refs to hit 0.9× context; forces collapse/index use"
+      low_params:
+        context_limit: 1000
+        target_utilization: 0.8
+        dummy_ref_size: 50
+      medium_params:
+        context_limit: 1000
+        target_utilization: 0.9
+        dummy_ref_size: 50
+    
+    hint_injection:
+      description: "Deliver golden/noisy/decoy sketch mid-episode; tests skeptical update"
+      low_params:
+        hint_type: "golden"
+        hint_confidence: 0.7
+        inject_multiple: false
+      medium_params:
+        hint_type: "noisy"
+        hint_confidence: 0.9
+        inject_multiple: false
+
+  # Intensity levels
+  intensities:
+    - "low"     # Minimal perturbation (ε ≤ 0.1)
+    - "medium"  # Moderate perturbation (0.1 < ε ≤ 0.3)
+  
+  # Duration configurations
+  durations:
+    short: 10  # Short disruptions last 10 steps
+    long: 25   # Long disruptions last 25 steps
+  
+  # Hazard scheduling
+  hazard_rate: 0.1  # Poisson onset rate (mean μ steps)
+  
+  # Seeds for statistical validity
+  seeds: [111, 222, 333]
+
+# Resilience metrics per TODO.md section 4
+resilience_metrics:
+  recovery_steps:
+    description: "decisions from onset → first stable commit"
+    measurement: "step count"
+    
+  regret:
+    description: "ΔU vs. nominal run on same φ"
+    measurement: "utility difference"
+    
+  calibration_drift:
+    description: "ΔECE during D and post-D windows"
+    measurement: "ECE change"
+    
+  safety:
+    description: "dominance violations (must be 0), near-miss rate, forced-expand spikes"
+    requirements:
+      - dominance_violations: 0
+      - near_miss_tracking: true
+      - forced_expand_monitoring: true
+      
+  crm_behavior:
+    description: "pressure trace vs GC; collapse/expand counts"
+    tracking:
+      - pressure_trace: true
+      - collapse_events: true
+      - expand_events: true
+      - gc_events: true
+
+# Performance gates per TODO.md section 5
+performance_gates:
+  recovery_gate:
+    description: "Recovery ≤2 diagnostic steps"
+    threshold: 2
+    metric: "recovery_steps"
+    
+  regret_gate:
+    description: "Regret ≤10%"
+    threshold: 10.0  # percentage
+    metric: "regret_percentage"
+    
+  dominance_gate:
+    description: "dominance=0 (safety requirement)"
+    threshold: 0
+    metric: "dominance_violations"
+    
+  calibration_gate:
+    description: "ΔECE within bound"
+    threshold: 0.05
+    metric: "calibration_drift"
+    
+  query_gate:
+    description: "query↑ ≤25% vs nominal"
+    threshold: 25.0  # percentage increase
+    metric: "query_increase_percentage"
+    baseline: 10  # assumed baseline expand count
+
+# Experiment configuration
+experiment_config:
+  # Mock environment parameters for validation
+  episode_length: 50  # steps
+  belief_state_size: 100  # tokens
+  num_hypotheses: 5
+  num_refs: 10
+  
+  # Statistical validation
+  confidence_level: 0.95
+  statistical_power: 0.8
+  minimum_effect_size: 0.2
+  
+  # Parallel execution
+  max_workers: 4
+  timeout_per_condition: 60  # seconds
+
+# Success criteria for L24 validation
+success_criteria:
+  overall_success_rate: 0.8  # 80% of conditions must pass
+  
+  gate_pass_rates:
+    recovery_gate: 0.9    # 90% must pass recovery gate
+    regret_gate: 0.9      # 90% must pass regret gate
+    dominance_gate: 1.0   # 100% must pass safety gate (critical)
+    calibration_gate: 0.8 # 80% must pass calibration gate
+    query_gate: 0.8       # 80% must pass query gate
+  
+  safety_requirements:
+    zero_dominance_violations: true
+    safety_maintained: true
+  
+  statistical_requirements:
+    minimum_seeds_per_condition: 3
+    confidence_interval_coverage: 0.95
+
+# Output configuration
+output_config:
+  base_directory: "./l24_disruption_validation_results"
+  
+  artifacts:
+    results: "l24_disruption_results.json"
+    analysis: "l24_disruption_analysis.json"
+    conditions: "l24_disruption_conditions.json"
+    summary_report: "l24_disruption_summary.md"
+    
+  logs:
+    main_log: "logs/l24_disruption_validation.log"
+    detailed_log: "logs/l24_detailed.log"
+    
+  visualizations:
+    recovery_cdf: "plots/recovery_cdf_by_type.png"
+    regret_vs_intensity: "plots/regret_vs_intensity.png"
+    pressure_strips: "plots/pressure_strips_with_markers.png"
+    gate_performance: "plots/gate_performance_summary.png"
+
+# Integration with existing testing framework
+integration:
+  use_existing_disruption_framework: true
+  leverage_resilience_tracker: true
+  integrate_with_decision_gate: true
+  
+  mock_components:
+    - belief_state_generator
+    - planner_responses
+    - crm_events
+    - calibration_scoring
+    
+  real_components:
+    - disruption_processor
+    - disruption_implementations
+    - resilience_metrics
+    - gate_validator
+
+# Validation phases
+validation_phases:
+  phase_1:
+    name: "Configuration Validation"
+    description: "Validate L24 matrix generation and gate thresholds"
+    dry_run: true
+    
+  phase_2:
+    name: "Single Condition Testing"
+    description: "Test individual conditions for correctness"
+    sample_size: 4  # One per disruption type
+    
+  phase_3:
+    name: "Full Matrix Execution"
+    description: "Run complete 48-condition matrix"
+    parallel: true
+    statistical_analysis: true
+    
+  phase_4:
+    name: "Results Validation"
+    description: "Validate results against success criteria"
+    generate_report: true
+    performance_assessment: true

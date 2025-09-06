@@ -1,0 +1,6 @@
+[
+  {
+    "config": "HQlow_PTskeptical_SSdisabled_S42",
+    "solve_time_improvement": -0.1434255280346733,
+    "decoy_rejection_rate": 0.248525706768387,
+    "posterior_trust_monotonic": 

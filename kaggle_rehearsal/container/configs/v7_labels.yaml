@@ -1,0 +1,51 @@
+seed: 2025
+variant: V7_teacher
+
+# Teacher data generation for V7 two-step epistemics
+generation:
+  floors_per_template: 400  # 400 floors per template × 4 templates = 1600 floors
+  templates: ["numeric","symbolic","blocks","combo"]
+  noise_regime_mix: {"none":0.50,"mild":0.30,"heavy":0.20}  # Bias towards cleaner episodes for teaching
+  latent_shift_prob: 0.08  # Slightly lower to ensure clean epistemic trees
+
+policy:
+  # Ground truth teacher configuration for optimal epistemic sequences
+  lookahead: { enabled: true, depth: 2, branch_cap: 8, time_cap_ms: 20 }
+  epistemics:
+    enabled: true
+    scheduler: two_step_teacher  # Special teacher mode that generates all possible 2-step sequences
+    entropy_lock_tau: 0.05      # Very low threshold for more exploration
+    max_probes_per_floor: 4     # Allow up to 4 probes for complete tree enumeration
+    proposal:
+      k_per_state: 4            # Generate more proposals for comprehensive coverage
+      constraint_unlockers: true
+      decoy_filter: true
+      uncertainty_exploration: true
+      goal_sensitivity: true
+  robust_bayes:
+    enabled: true
+    real_update: "student_t"
+    categorical_temp: 0.7
+    real_var_infl: 1.5
+
+# Two-step VOI calculation parameters  
+two_step:
+  enabled: true
+  max_depth: 2                  # Enumerate up to 2-step epistemic trees
+  branch_limit: 8               # Maximum branches per tree node to keep tractable
+  discount_factor: 0.95         # Slight discounting for future steps
+  enumeration_timeout_ms: 100   # Timeout per tree enumeration to prevent explosion
+  
+# Output configuration for teacher data
+outputs:
+  labels_dir: data/epi_two_step/  # Directory for two-step epistemic labels
+  teacher_traces: data/epi_two_step/teacher_traces.jsonl
+  voi_comparisons: data/epi_two_step/voi_comparisons.jsonl
+  epistemic_trees: data/epi_two_step/epistemic_trees.jsonl
+  
+# Quality filters for training data
+quality_filters:
+  min_voi_difference: 0.01      # Minimum VOI^(2) - VOI^(1) to include example
+  max_entropy_threshold: 2.5    # Skip states with very high entropy (likely noise)
+  min_proposal_diversity: 2     # Require at least 2 distinct proposal types
+  require_valid_chains: true    # Only include examples where 2-step chains are valid

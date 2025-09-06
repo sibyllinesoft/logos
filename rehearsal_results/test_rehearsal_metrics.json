@@ -1,0 +1,13 @@
+{
+  "start_time": 1756921613.3980374,
+  "end_time": 1756921618.7046592,
+  "median_response_time": 2.1,
+  "p95_response_time": 4.8,
+  "dominance_count": 0,
+  "relational_success": true,
+  "size_ood_success": true,
+  "decoy_success": true,
+  "hotkey_tests_passed": 4,
+  "total_hotkey_tests": 4,
+  "production_ready": true
+}

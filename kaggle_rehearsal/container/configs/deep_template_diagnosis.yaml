@@ -1,0 +1,178 @@
+seed: 2025
+
+analysis_config:
+  templates_to_analyze: ["numeric", "symbolic", "blocks", "combo"]
+  
+  voi_analysis:
+    correlation_threshold: -0.3  # Below this is label corruption
+    consistency_threshold: 0.3   # Kendall tau threshold
+    success_rate_threshold: 0.3  # Template success rate threshold
+    
+  entropy_analysis:
+    convergence_threshold: 0.01  # Entropy stabilization threshold
+    monotonicity_max_violations: 3  # Max allowed entropy increases
+    min_information_gain: 0.1    # Minimum expected information gain
+    probe_dithering_threshold: 5 # Max violations before dithering detected
+    
+  scheduler_analysis:
+    correlation_threshold: 0.2   # Min correlation between predicted/actual
+    bias_threshold: 0.1          # Max allowed systematic bias
+    calibration_threshold: 0.3   # Min calibration quality
+    rmse_threshold: 0.2          # Max prediction error
+    
+  failure_classification:
+    critical_severity_threshold: 8    # Score above this is critical failure
+    major_severity_threshold: 5      # Score above this is major failure
+    moderate_severity_threshold: 3   # Score above this is moderate issue
+    
+inputs:
+  data_sources:
+    - "data/epistemic_traces/*.jsonl"
+    - "artifacts/diag/voi_consistency.json"
+    - "artifacts/audits/voi_label_audit.json"
+    - "artifacts/reports/voi_head_golden.json"
+    - "lrm_pipeline_demo_results.json"
+    - "artifacts/matrix_v5/*/results.json"
+    
+  template_definitions:
+    numeric:
+      domains: ["arith"]
+      latent_family: "Normal-IG"
+      expected_patterns: ["multiplicative_scaling", "continuous_optimization"]
+      complexity_factors: ["parameter_sensitivity", "noise_robustness"]
+      
+    symbolic:
+      domains: ["hanoi"]
+      latent_family: "Categorical"
+      expected_patterns: ["discrete_rules", "hierarchical_planning"]
+      complexity_factors: ["rule_consistency", "planning_depth"]
+      
+    blocks:
+      domains: ["blocks"]
+      latent_family: "Categorical"
+      expected_patterns: ["spatial_reasoning", "constraint_satisfaction"]
+      complexity_factors: ["spatial_consistency", "constraint_handling"]
+      
+    combo:
+      domains: ["arith", "hanoi", "blocks"]
+      latent_family: "Pair"
+      expected_patterns: ["multi_modal_reasoning", "domain_transfer"]
+      complexity_factors: ["cross_domain_consistency", "transfer_learning"]
+
+diagnosis_criteria:
+  voi_label_fidelity:
+    critical_indicators:
+      - correlation_with_values < -0.5
+      - template_success_rate < 0.2
+      - normalized_entropy > 0.95
+    major_indicators:
+      - correlation_with_values < -0.3
+      - template_success_rate < 0.3
+      - kendall_tau_mean < 0.1
+    moderate_indicators:
+      - correlation_with_values < 0.0
+      - template_monotone_ratio < 0.5
+      
+  entropy_dynamics:
+    critical_indicators:
+      - no_convergence_detected AND monotonicity_violations > 10
+      - final_entropy > initial_entropy
+      - information_gain_efficiency < 0.1
+    major_indicators:
+      - no_convergence_detected OR monotonicity_violations > 5
+      - probe_dithering_detected
+    moderate_indicators:
+      - monotonicity_violations > 2
+      - convergence_step > 10
+      
+  scheduler_proposals:
+    critical_indicators:
+      - correlation_coefficient < 0.1
+      - prediction_accuracy < 0.3
+      - calibration_quality < 0.2
+    major_indicators:
+      - correlation_coefficient < 0.2
+      - bias_magnitude > 0.15
+      - calibration_quality < 0.3
+    moderate_indicators:
+      - correlation_coefficient < 0.4
+      - bias_magnitude > 0.05
+      - systematic_errors present
+
+recovery_strategies:
+  by_failure_mode:
+    voi_label_corruption:
+      immediate:
+        - "Halt all training using corrupted labels"
+        - "Audit ground truth computation pipeline"
+        - "Validate risk calculation methodology"
+      short_term:
+        - "Recompute VOI labels with validated algorithm"
+        - "Implement label quality monitoring"
+        - "Add ground truth correlation checks"
+      long_term:
+        - "Redesign labeling system with built-in validation"
+        - "Implement automated quality gates"
+        
+    entropy_divergence:
+      immediate:
+        - "Implement probe selection stabilization"
+        - "Add entropy monitoring to training loop"
+      short_term:
+        - "Redesign probe selection mechanism"
+        - "Add convergence constraints"
+        - "Implement probe commitment strategies"
+      long_term:
+        - "Research entropy-regularized architectures"
+        - "Develop principled probe selection theory"
+        
+    scheduler_prediction_failure:
+      immediate:
+        - "Implement scheduler prediction validation"
+        - "Add bias detection and correction"
+      short_term:
+        - "Retrain with template-aware features"
+        - "Implement multi-head prediction architecture"
+        - "Add domain-specific calibration"
+      long_term:
+        - "Develop template-specific scheduler architectures"
+        - "Research uncertainty-aware prediction methods"
+
+outputs:
+  report_file: "artifacts/diag/deep_template_diagnosis.json"
+  visualization_dir: "artifacts/diag/template_diagnosis_plots/"
+  summary_file: "artifacts/diag/template_diagnosis_summary.txt"
+  
+  detailed_outputs:
+    per_template_analysis: true
+    cross_template_comparison: true
+    failure_mode_classification: true
+    recovery_strategy_mapping: true
+    architectural_recommendations: true
+    
+  visualization_config:
+    plot_entropy_trajectories: true
+    plot_correlation_matrices: true
+    plot_performance_heatmaps: true
+    plot_failure_mode_distribution: true
+    
+logging:
+  level: "INFO"
+  log_file: "logs/deep_template_diagnosis.log"
+  detailed_tracing: false
+  
+quality_gates:
+  minimum_data_coverage:
+    traces_per_template: 50
+    episodes_per_domain: 10
+    steps_per_episode: 3
+    
+  analysis_confidence:
+    min_sample_size: 30
+    statistical_significance: 0.05
+    bootstrap_samples: 1000
+    
+  reporting_standards:
+    include_confidence_intervals: true
+    include_statistical_tests: true
+    include_effect_sizes: true

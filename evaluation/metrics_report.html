@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ARC Evaluation Metrics Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .metric { margin: 10px 0; }
+        .section { margin: 30px 0; }
+        .critical { color: red; font-weight: bold; }
+        .warning { color: orange; font-weight: bold; }
+        .good { color: green; font-weight: bold; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>ARC Evaluation Metrics Report</h1>
+    <p>Generated: 2025-09-03T12:06:48.876459</p>
+    
+    <div class="section">
+        <h2>Summary</h2>
+        <div class="metric">Tasks Evaluated: 3</div>
+        <div class="metric">Mean Accuracy: 0.000 ± 0.000</div>
+        <div class="metric">Mean Attempts: 0.0 ± 0.0</div>
+        <div class="metric">Overall ECE: 0.0000</div>
+        <div class="metric">Overall Brier Score: 0.0000</div>
+        <div class="metric">Max Dominance: <span class="good">0.000000</span></div>
+    </div>
+    
+    <div class="section">
+        <h2>Cost Analysis</h2>
+        <div class="metric">Total Time: 2250 ms</div>
+        <div class="metric">Mean Time per Task: 750 ms</div>
+        <div class="metric">Total Monetary Cost: 2.25 units</div>
+        <div class="metric">Total Energy Cost: 0.2250 units</div>
+    </div>
+    
+    <div class="section">
+        <h2>Latency Distribution</h2>
+        <div class="metric">P50 Response Time: 750.2 ± 204.2 ms</div>
+        <div class="metric">P95 Response Time: 750.2 ± 204.2 ms</div>
+        <div class="metric">P99 Response Time: 750.2 ± 204.2 ms</div>
+    </div>
+    
+    <div class="section">
+        <h2>Quality Gates</h2>
+        <table>
+            <tr><th>Metric</th><th>Value</th><th>Threshold</th><th>Status</th></tr>
+            <tr><td>Max Dominance</td><td>0.000000</td><td>&lt; 0.001</td><td class="good">PASS</td></tr>
+            <tr><td>ECE</td><td>0.0000</td><td>&lt; 0.03</td><td class="good">PASS</td></tr>
+            <tr><td>Brier Score</td><td>0.0000</td><td>&lt; 0.12</td><td class="good">PASS</td></tr>
+        </table>
+    </div>
+    
+</body>
+</html>

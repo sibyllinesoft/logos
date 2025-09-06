@@ -1,0 +1,36 @@
+seed: 1337
+device: auto
+model:
+  name: LRM-300M
+  grammar_constrained: true
+  freeze_interfaces: true      # freezes E/D, oracle adapters
+data:
+  train_files:
+    - data/teacher_traces/hanoi_traces.jsonl
+    - data/teacher_traces/blocks_traces.jsonl
+    - data/teacher_traces/arith_traces.jsonl
+  splits:
+    train_ids: artifacts/splits/train_ids.txt
+    valid_ids: artifacts/splits/valid_ids.txt
+    test_ids:  artifacts/splits/test_ids.txt
+training:
+  batch_size: 4
+  max_steps: 50
+  lr: 3.0e-4
+  optimizer: adamw
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 5
+  eval_every: 10
+  save_every: 25
+losses:
+  action_ce_weight: 1.0
+  delta_risk_l1_weight: 0.3
+  invalid_ir_penalty: 5.0
+validation:
+  early_stop_patience: 5
+  metric: action_accuracy
+outputs:
+  ckpt_dir: artifacts/models/lrm_v2/
+  train_log: logs/lrm_train.log
+  metrics_file: artifacts/metrics/lrm_train.jsonl

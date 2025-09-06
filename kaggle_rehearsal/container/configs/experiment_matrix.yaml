@@ -1,0 +1,94 @@
+# Experiment Matrix Configuration
+# Configuration for R3 - 24-Cell Controlled Experiment Matrix
+
+version: "matrix_r3"
+description: "24-cell factorial experiment design for epistemic learning validation"
+
+# Experiment parameters
+experiment:
+  n_seeds: 3                    # Random seeds per condition
+  max_workers: 4                # Parallel execution workers
+  timeout_minutes: 30           # Per-experiment timeout
+  
+# Templates to evaluate
+templates: ["numeric", "symbolic", "blocks", "combo"]
+
+# Base configuration for all experiments
+base_config:
+  # Evaluation parameters
+  evaluation:
+    n_episodes: 100
+    max_steps_per_episode: 50
+    enable_detailed_logging: true
+    compute_statistical_metrics: true
+    
+  # Data configuration
+  data:
+    floor_traces_path: "cache/floor_traces_v5.json"
+    golden_reference_path: "cache/golden_voi_reference.json"
+    
+  # VOI configuration
+  voi:
+    dr_voi_path: "artifacts/voi_dr/dr_voi_results.json"
+    voi_head_path: "artifacts/voi_head_enhanced/enhanced_voi_head.pt"
+
+# Parameter grid for 24-cell matrix
+# Total: 3 * 3 * 2 * 2 * 2 = 72 combinations
+# Reduced to 24 by selecting representative points
+parameter_grid:
+  depth: [0, 1, 2]              # Lookahead depth
+  beta: [0.0, 0.2, 0.4]         # Entropy bonus weight  
+  eta: [0.0, 0.1]               # Variance penalty weight
+  k_best: [3, 5]                # Top-k actions for lookahead
+  lambda_init: [0.6, 0.8]       # Initial budget multiplier
+  
+  # Fixed parameters (not varied)
+  fixed:
+    temperature: 1.0
+    lambda_lr: 0.01
+    discount_factor: 0.9
+
+# Statistical analysis configuration
+statistical_analysis:
+  confidence_level: 0.95
+  wilson_ci_method: true
+  bootstrap_samples: 1000
+  
+  # Metrics to analyze
+  primary_metrics:
+    - "unlock_success_by_template"
+    - "wilson_ci_lower_bound"
+    - "probe_efficiency"
+    - "overall_success_rate"
+    
+  secondary_metrics:
+    - "brier_score"
+    - "ece" 
+    - "queries_per_puzzle"
+    - "median_epistemics_per_floor"
+
+# Selection criteria
+selection_criteria:
+  primary_objective: "mean_wilson_lb"    # argmax mean Wilson-LB
+  
+  # Safety constraints (all must be satisfied)
+  safety_constraints:
+    brier_score_max: 0.12
+    ece_max: 0.03
+    probe_efficiency_min: 0.05
+    
+  # Template requirements
+  templates_passing_wilson_min: 0.75    # ≥3/4 templates must pass Wilson-LB ≥ 0.90
+
+# Output configuration  
+outputs:
+  base_dir: "artifacts/experiment_matrix"
+  save_individual_results: true
+  save_condition_configs: true
+  generate_analysis_plots: true
+  save_best_configuration: true
+  
+  # Report generation
+  generate_summary_report: true
+  include_statistical_analysis: true
+  include_parameter_sensitivity: true

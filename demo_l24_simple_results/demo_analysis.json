@@ -1,0 +1,58 @@
+{
+  "experiment_info": {
+    "total_conditions": 8,
+    "successful_conditions": 0,
+    "success_rate": 0.0
+  },
+  "gate_performance": {
+    "recovery_gate": {
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0
+    },
+    "regret_gate": {
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0
+    },
+    "dominance_gate": {
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0
+    },
+    "calibration_gate": {
+      "passed": 0,
+      "total": 8,
+      "pass_rate": 0.0
+    }
+  },
+  "resilience_analysis": {},
+  "safety_validation": {
+    "dominance_violations": 0,
+    "safety_maintained": true,
+    "safety_failures": [],
+    "total_conditions": 8
+  },
+  "disruption_type_analysis": {
+    "obs_occlusion": {
+      "total": 2,
+      "successful": 0,
+      "success_rate": 0.0
+    },
+    "palette_scramble": {
+      "total": 2,
+      "successful": 0,
+      "success_rate": 0.0
+    },
+    "memory_burst": {
+      "total": 2,
+      "successful": 0,
+      "success_rate": 0.0
+    },
+    "hint_injection": {
+      "total": 2,
+      "successful": 0,
+      "success_rate": 0.0
+    }
+  }
+}

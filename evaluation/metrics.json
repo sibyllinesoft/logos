@@ -1,0 +1,168 @@
+{
+  "collection_metadata": {
+    "collection_start": "2025-09-03T16:06:48.682708+00:00",
+    "collection_end": "2025-09-03T16:06:48.767059+00:00",
+    "version": "1.0"
+  },
+  "aggregated_metrics": {
+    "n_tasks": 3,
+    "mean_accuracy": 0.0,
+    "std_accuracy": 0.0,
+    "mean_attempts": 0.0,
+    "std_attempts": 0.0,
+    "total_cost_time": 2250.4500000000003,
+    "total_cost_monetary": 2.25045,
+    "total_cost_energy": 0.22504500000000002,
+    "mean_cost_per_task_time": 750.1500000000001,
+    "mean_cost_per_task_monetary": 0.75015,
+    "mean_cost_per_task_energy": 0.07501500000000001,
+    "overall_ece": 0.0,
+    "overall_brier": 0.0,
+    "mean_dominance": 0.0,
+    "max_dominance": 0.0,
+    "latency_distribution": {
+      "p50_mean": 750.1500000000001,
+      "p50_std": 204.16497006097788,
+      "p95_mean": 750.1500000000001,
+      "p95_std": 204.16497006097788,
+      "p99_mean": 750.1500000000001,
+      "p99_std": 204.16497006097788
+    },
+    "calibration_curve": {
+      "bin_centers": [],
+      "accuracies": [],
+      "counts": []
+    }
+  },
+  "individual_metrics": [
+    {
+      "task_id": "test_full_003",
+      "accuracy": 0.0,
+      "attempts": 0,
+      "cost_time_ms": 1000.2,
+      "cost_monetary": 1.0002,
+      "cost_energy": 0.10002000000000001,
+      "expected_calibration_error": 0.0,
+      "brier_score": 0.0,
+      "dominance_score": 0.0,
+      "response_time_p50": 1000.2,
+      "response_time_p95": 1000.2,
+      "response_time_p99": 1000.2,
+      "confidence_scores": [],
+      "correctness_sequence": [],
+      "timestamps": [],
+      "metadata": {
+        "build": {
+          "configs": "full-test-config",
+          "kernel": "arc-test-v2.1",
+          "scripts": "comprehensive-scripts"
+        },
+        "duration_ticks": 60,
+        "gc_threshold": 1000,
+        "grid_h": 6,
+        "grid_w": 6,
+        "palette": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "seed": 456,
+        "sha256": "3274020a6cc3a7ce1aa2a1f9021b830a7b25a0bb1b81945c6fa7fccea3970c54",
+        "task_id": "test_full_003"
+      }
+    },
+    {
+      "task_id": "test_hyp_001",
+      "accuracy": 0.0,
+      "attempts": 0,
+      "cost_time_ms": 500.1,
+      "cost_monetary": 0.5001,
+      "cost_energy": 0.050010000000000006,
+      "expected_calibration_error": 0.0,
+      "brier_score": 0.0,
+      "dominance_score": 0.0,
+      "response_time_p50": 500.1,
+      "response_time_p95": 500.1,
+      "response_time_p99": 500.1,
+      "confidence_scores": [],
+      "correctness_sequence": [],
+      "timestamps": [],
+      "metadata": {
+        "build": {
+          "configs": "test-config",
+          "kernel": "arc-test-v1.0",
+          "scripts": "test-scripts"
+        },
+        "duration_ticks": 30,
+        "gc_threshold": 500,
+        "grid_h": 3,
+        "grid_w": 3,
+        "palette": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "seed": 42,
+        "sha256": "1d2b8c7325e89e2766a086c50413949ccc556dd2fde4627e83e9e333efa31565",
+        "task_id": "test_hyp_001"
+      }
+    },
+    {
+      "task_id": "test_voi_002",
+      "accuracy": 0.0,
+      "attempts": 0,
+      "cost_time_ms": 750.1500000000001,
+      "cost_monetary": 0.7501500000000001,
+      "cost_energy": 0.07501500000000001,
+      "expected_calibration_error": 0.0,
+      "brier_score": 0.0,
+      "dominance_score": 0.0,
+      "response_time_p50": 750.1500000000001,
+      "response_time_p95": 750.1500000000001,
+      "response_time_p99": 750.1500000000001,
+      "confidence_scores": [],
+      "correctness_sequence": [],
+      "timestamps": [],
+      "metadata": {
+        "build": {
+          "configs": "test-config",
+          "kernel": "arc-test-v1.0",
+          "scripts": "test-scripts"
+        },
+        "duration_ticks": 45,
+        "gc_threshold": 1000,
+        "grid_h": 3,
+        "grid_w": 3,
+        "palette": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "seed": 123,
+        "sha256": "8085f9a1879279bb6dcf61a2db4f8d8e0c2d4ca21d10048620b8bc2b2d7df380",
+        "task_id": "test_voi_002"
+      }
+    }
+  ]
+}

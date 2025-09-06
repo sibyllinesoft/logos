@@ -1,0 +1,366 @@
+# ARC Evaluation Configuration
+# Section B1: Task Suite Definition for Logo-Semantic Reasoning Model (LRM)
+#
+# This configuration defines three evaluation tracks:
+# 1. Mini-ARC (live): Real-time evaluation with 5x5 grids
+# 2. ARC-AGI-1 (recorded): Historical benchmark tasks
+# 3. Hold-out: Out-of-distribution variants for robustness testing
+
+version: "1.0"
+created: "2025-09-03"
+description: "ARC evaluation suite for testing relational reasoning, size generalization, and decoy resistance"
+
+# Global Configuration
+global:
+  max_attempts_per_task: 2
+  timeout_per_attempt: 10  # seconds
+  frontier_llm_baseline: "claude-3-5-sonnet"  # For failure rate comparison
+  target_failure_rate: 0.5  # 50% failure rate for frontier LLM at matched budget
+  
+# Mini-ARC Live Evaluation (6-8 tasks, 5x5 grids)
+mini_arc:
+  description: "Live evaluation with 5x5 grids, median <3s/attempt target"
+  grid_size: [5, 5]
+  target_median_time: 3.0  # seconds per attempt
+  max_attempts: 2
+  
+  tasks:
+    # Relational Mode Tasks (Multi-step transforms)
+    - id: "mini_001"
+      name: "pattern_completion_chain"
+      mode: "relational"
+      difficulty: "medium"
+      d_phi: 2  # Two-step transformation depth
+      m_phi: 3  # Three distinct pattern elements
+      description: "Complete pattern requiring two sequential transformations"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["multi_step", "pattern_chain", "sequential"]
+      
+    - id: "mini_002"
+      name: "spatial_relationship_inference"
+      mode: "relational"
+      difficulty: "hard" 
+      d_phi: 3  # Three-step reasoning depth
+      m_phi: 2  # Two primary spatial relationships
+      description: "Infer spatial relationships across multiple objects"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["spatial", "inference", "multi_object"]
+      
+    # Size OOD Mode Tasks (Generalization challenges)
+    - id: "mini_003"
+      name: "scale_invariant_pattern"
+      mode: "size_ood"
+      difficulty: "medium"
+      d_phi: 1  # Single transform but scale-sensitive
+      m_phi: 4  # Four scale-dependent elements
+      description: "Pattern that must generalize across different scales"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["scale", "generalization", "invariant"]
+      
+    - id: "mini_004"
+      name: "boundary_adaptation"
+      mode: "size_ood"
+      difficulty: "hard"
+      d_phi: 2  # Two-step with boundary constraints
+      m_phi: 3  # Three boundary-sensitive rules
+      description: "Adapt pattern to grid boundaries"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["boundary", "adaptation", "constraints"]
+      
+    # Decoy Mode Tasks (Distractor resistance)
+    - id: "mini_005"
+      name: "irrelevant_feature_filter"
+      mode: "decoy"
+      difficulty: "medium"
+      d_phi: 1  # Simple transform with distractors
+      m_phi: 5  # Five features, 3 irrelevant
+      description: "Filter out irrelevant features to find true pattern"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["filter", "distractors", "attention"]
+      
+    - id: "mini_006"
+      name: "pattern_vs_noise"
+      mode: "decoy"
+      difficulty: "hard"
+      d_phi: 2  # Two-step with noise elements
+      m_phi: 4  # Four signal elements amid noise
+      description: "Distinguish signal pattern from background noise"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["signal", "noise", "distinction"]
+
+    # Additional coverage tasks
+    - id: "mini_007"
+      name: "hybrid_relational_size"
+      mode: "relational"
+      difficulty: "hard"
+      d_phi: 3  # Complex multi-step
+      m_phi: 3  # Three interconnected elements
+      description: "Multi-step reasoning with size-dependent relationships"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["hybrid", "complex", "multi_step"]
+      
+    - id: "mini_008" 
+      name: "decoy_with_scale"
+      mode: "decoy"
+      difficulty: "hard"
+      d_phi: 2  # Two-step with scale distractors
+      m_phi: 6  # Six elements, 4 distractors
+      description: "Resist scale-based distractors"
+      grid_size: [5, 5]
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      tags: ["scale_decoy", "complex_distractors", "resistance"]
+
+# ARC-AGI-1 Historical Benchmark (6-8 tasks)
+arc_agi_1:
+  description: "Recorded tasks from ARC-AGI-1 covering all three modes"
+  source: "ARC-AGI-1 dataset"
+  max_attempts: 2
+  
+  tasks:
+    # Relational reasoning from ARC-AGI-1
+    - id: "arc_001"
+      original_id: "007bbfb7"  # Example ARC task ID
+      name: "object_transformation_sequence"
+      mode: "relational"
+      difficulty: "medium"
+      d_phi: 2
+      m_phi: 3
+      description: "Sequential object transformations"
+      grid_size: "variable"
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      
+    - id: "arc_002"
+      original_id: "00d62c1b"
+      name: "conditional_pattern_application" 
+      mode: "relational"
+      difficulty: "hard"
+      d_phi: 3
+      m_phi: 2
+      description: "Apply patterns conditionally based on context"
+      grid_size: "variable"
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      
+    # Size generalization from ARC-AGI-1
+    - id: "arc_003"
+      original_id: "025d127b"
+      name: "size_invariant_rule"
+      mode: "size_ood"
+      difficulty: "medium"
+      d_phi: 1
+      m_phi: 4
+      description: "Rule that applies regardless of grid size"
+      grid_size: "variable"
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      
+    - id: "arc_004"
+      original_id: "0520fde7"
+      name: "proportional_scaling"
+      mode: "size_ood"
+      difficulty: "hard"
+      d_phi: 2
+      m_phi: 3
+      description: "Patterns that scale proportionally"
+      grid_size: "variable"
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      
+    # Decoy resistance from ARC-AGI-1
+    - id: "arc_005"
+      original_id: "0a938d79"
+      name: "feature_selection"
+      mode: "decoy"
+      difficulty: "medium" 
+      d_phi: 1
+      m_phi: 5
+      description: "Select relevant features ignoring distractors"
+      grid_size: "variable"
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      
+    - id: "arc_006"
+      original_id: "0b148d64"
+      name: "pattern_amid_chaos"
+      mode: "decoy"
+      difficulty: "hard"
+      d_phi: 2
+      m_phi: 4
+      description: "Find pattern in chaotic background"
+      grid_size: "variable"
+      expected_lrm_success: true
+      expected_frontier_failure: true
+
+    # Additional coverage
+    - id: "arc_007"
+      original_id: "1a07d186"
+      name: "complex_relational_chain"
+      mode: "relational"
+      difficulty: "very_hard"
+      d_phi: 4
+      m_phi: 2
+      description: "Extended reasoning chain"
+      grid_size: "variable" 
+      expected_lrm_success: true
+      expected_frontier_failure: true
+      
+    - id: "arc_008"
+      original_id: "1b60fb0c"
+      name: "multi_scale_decoy"
+      mode: "decoy"
+      difficulty: "very_hard"
+      d_phi: 3
+      m_phi: 7
+      description: "Multi-scale distractors with complex pattern"
+      grid_size: "variable"
+      expected_lrm_success: true
+      expected_frontier_failure: true
+
+# Hold-out Lane (OOD variants, 2 per mode)
+holdout:
+  description: "Out-of-distribution variants for robustness testing"
+  seeds: [444, 555]  # Fixed seeds for reproducible OOD generation
+  max_attempts: 2
+  
+  variants:
+    # Relational OOD variants
+    relational_ood:
+      - id: "holdout_rel_001"
+        name: "size_up_relational"
+        base_mode: "relational"
+        variation: "size_increase"
+        difficulty: "hard"
+        d_phi: 2
+        m_phi: 3
+        description: "Relational task scaled to larger grid"
+        grid_size: [7, 7]  # Scaled up from 5x5
+        seed: 444
+        expected_lrm_degradation: "graceful"
+        
+      - id: "holdout_rel_002" 
+        name: "distractor_relational"
+        base_mode: "relational"
+        variation: "added_distractors"
+        difficulty: "very_hard"
+        d_phi: 2
+        m_phi: 5  # Added 2 distractor elements
+        description: "Relational task with irrelevant elements"
+        grid_size: [5, 5]
+        seed: 555
+        expected_lrm_degradation: "graceful"
+    
+    # Size OOD variants  
+    size_ood_variants:
+      - id: "holdout_size_001"
+        name: "extreme_downscale"
+        base_mode: "size_ood"
+        variation: "size_decrease"
+        difficulty: "hard"
+        d_phi: 1
+        m_phi: 4
+        description: "Size task on minimal 3x3 grid"
+        grid_size: [3, 3]  # Extreme downscale
+        seed: 444
+        expected_lrm_degradation: "moderate"
+        
+      - id: "holdout_size_002"
+        name: "extreme_upscale"
+        base_mode: "size_ood" 
+        variation: "size_increase"
+        difficulty: "very_hard"
+        d_phi: 2
+        m_phi: 4
+        description: "Size task on large 9x9 grid"
+        grid_size: [9, 9]  # Extreme upscale
+        seed: 555
+        expected_lrm_degradation: "moderate"
+    
+    # Decoy OOD variants
+    decoy_ood_variants:
+      - id: "holdout_decoy_001"
+        name: "dense_distractors"
+        base_mode: "decoy"
+        variation: "distractor_density"
+        difficulty: "very_hard"
+        d_phi: 1
+        m_phi: 8  # High distractor count
+        description: "Pattern hidden in dense distractor field"
+        grid_size: [5, 5]
+        seed: 444
+        expected_lrm_degradation: "significant"
+        
+      - id: "holdout_decoy_002"
+        name: "camouflaged_pattern"  
+        base_mode: "decoy"
+        variation: "pattern_camouflage"
+        difficulty: "very_hard"
+        d_phi: 2
+        m_phi: 6
+        description: "Pattern camouflaged to blend with distractors"
+        grid_size: [5, 5] 
+        seed: 555
+        expected_lrm_degradation: "significant"
+
+# Evaluation Metrics and Thresholds
+evaluation:
+  success_criteria:
+    lrm_pass_rate: 0.8  # 80% success rate for LRM
+    frontier_fail_rate: 0.5  # 50% failure rate for frontier LLM
+    median_time_mini_arc: 3.0  # seconds
+    max_attempts_all: 2
+    
+  performance_tracking:
+    metrics:
+      - "task_completion_rate"
+      - "average_attempts_per_success" 
+      - "median_time_per_attempt"
+      - "failure_mode_distribution"
+      - "ood_degradation_patterns"
+      
+  reporting:
+    format: "yaml"
+    include_traces: true
+    anonymize_failures: false
+    
+# Budget and Resource Limits
+budgets:
+  mini_arc:
+    max_time_per_task: 30  # seconds total
+    max_attempts: 2
+    
+  arc_agi_1:
+    max_time_per_task: 60  # seconds total  
+    max_attempts: 2
+    
+  holdout:
+    max_time_per_task: 45  # seconds total
+    max_attempts: 2
+
+# Quality Assurance
+qa:
+  validation_requirements:
+    - "All tasks verified solvable by LRM in ≤2 attempts"
+    - "Mini-ARC median time <3s confirmed in rehearsal"
+    - "Frontier LLM failure rate ≥50% on ≥50% of tasks"
+    - "Hold-out tasks show expected degradation patterns"
+    
+  rehearsal_protocol:
+    runs_required: 5
+    timing_validation: true
+    success_rate_validation: true

@@ -1,0 +1,7 @@
+[
+  {
+    "family_type": "spatial_transform",
+    "sample_count": 35,
+    "lcb_delta_u": 0.12108496602675652,
+    "recovery_p90": 2.28163437781573,
+    "dominance_violations": 

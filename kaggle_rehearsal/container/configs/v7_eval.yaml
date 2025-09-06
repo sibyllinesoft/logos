@@ -1,0 +1,103 @@
+seed: 2025
+variant: V7  # Will be set by matrix runner
+
+env:
+  floors: 400  # 100 floors per template × 4 templates
+  templates: ["numeric","symbolic","blocks","combo"]
+  puzzles_per_floor: [5,10]
+  noise_regime_eval_mix: {"none":0.34,"mild":0.33,"heavy":0.33}
+  latent_shift_prob: 0.10
+
+policy:
+  lookahead: { enabled: true, depth: 1, branch_cap: 16, time_cap_ms: 5 }  # Factor D will override depth
+  epistemics:
+    enabled: true
+    scheduler: v7_non_myopic      # V7-specific scheduler with 2-step VOI
+    entropy_lock_tau: 0.08        # Factor D: state-dependent or fixed  
+    max_probes_per_floor: 2       # Factor E: probe scheduling guard
+    chain_policy: none            # Factor C: none or macro (allow probe→probe)
+    timeout_law: fixed_floor      # Factor D: fixed_floor or state_dependent
+    voi_model: artifacts/models/lrm_v5/voi_head.pt  # Will be V7-specific
+    two_step_voi_model: artifacts/models/v7/two_step_voi.pt  # V7 2-step VOI surrogate
+    proposal:
+      k_per_state: 2             # Factor E: 2 or 4
+      constraint_unlockers: true
+      decoy_filter: true
+      uncertainty_exploration: true
+      goal_sensitivity: true
+  robust_bayes:
+    enabled: true
+    real_update: "student_t"
+    categorical_temp: 0.7         # Factor F: std or strong
+    real_var_infl: 1.5           # Factor F: std or strong
+
+# Cost utility function for V7 (extends V6)
+cost_utility:
+  time_weight: 1.0               # Factor A: c_t coefficient
+  energy_weight: 1.0             # Factor A: c_e coefficient  
+  dollar_weight: 1.0             # Factor A: c_$ coefficient
+  entropy_coefficient: 0.0       # Not used in V7 (set by factors if needed)
+  risk_aversion: 0.0             # Not used in V7 (set by factors if needed)
+
+# V7-specific configuration for non-myopic VOI
+v7_config:
+  two_step_voi:
+    enabled: true
+    surrogate_model: artifacts/models/v7/two_step_voi.pt
+    confidence_threshold: 0.7    # Minimum confidence to use 2-step prediction
+    fallback_to_myopic: true     # Fallback to VOI^(1) if 2-step fails
+    
+  chain_scheduling:
+    enabled: false               # Factor C: macro chain policy
+    macro_lock_timeout_ms: 500   # Maximum time to hold lock for chaining
+    entropy_chain_threshold: 0.4 # Minimum entropy to consider chaining
+    voi_improvement_threshold: 0.02  # Minimum VOI improvement to chain
+    
+  state_dependent_timeouts:
+    enabled: false               # Factor D: timeout law
+    base_timeout_ms: 200         # Base timeout
+    entropy_scaling: 0.5         # Scale with entropy: timeout = base * (1 + entropy * scaling)
+    risk_scaling: 0.3            # Scale with risk: additional timeout for high-risk states
+    max_timeout_ms: 500          # Maximum timeout regardless of scaling
+
+# Gates for V7 (stricter than V6)
+gates:
+  # V7-specific gates
+  reward_vs_v6_min_uplift: 0.03          # ≥3% utility improvement over V6 best
+  reward_ci_lb_min_uplift: 0.01          # CI lower bound ≥1% improvement
+  epistemic_chain_efficiency_min: 0.04   # avg ΔRisk/ms on second probe ≥0.04
+  over_probing_guard_max: 0.05           # post-unlock epistemics ≤5% of steps
+  
+  # Inherited from V6 (same thresholds)
+  overall_success_vs_v6_max_drop: 0.02  # Success drop ≤2% vs V6
+  overall_success_wilson_lb_min: 0.72   # Wilson 95% CI LB ≥0.72
+
+  # Calibration gates
+  brier_max: 0.12
+  ece_max: 0.03
+  
+  # Safety gates (zero tolerance)
+  budget_violation: 0.0
+  dominance_violation: 0.0
+  
+  # Latency gates (V7-specific)
+  p95_latency_max_ms: 300              # Base latency limit
+  p95_latency_depth2_max_ms: 325       # Higher limit for depth-2 if >5% uplift
+  p99_latency_max_ms: 500              # Maximum p99 latency
+  depth2_uplift_threshold: 0.05        # Required uplift for relaxed depth-2 latency
+
+# V6 baseline for comparison (will be loaded from V6 results)
+v6_baseline:
+  mean_utility: 2.145               # V6 best utility (placeholder)
+  overall_success: 0.758            # V6 success rate
+  mean_p95_latency: 285            # V6 latency
+
+outputs:
+  report_json: artifacts/reports/v7_eval.json
+  report_md: artifacts/reports/v7_eval.md  
+  step_metrics: artifacts/metrics/v7_steps.jsonl
+  floor_metrics: artifacts/metrics/v7_floors.jsonl
+  latency_metrics: artifacts/metrics/v7_latency.jsonl
+  # V7-specific outputs
+  chain_metrics: artifacts/metrics/v7_chains.jsonl
+  voi_comparison_metrics: artifacts/metrics/v7_voi_comparison.jsonl

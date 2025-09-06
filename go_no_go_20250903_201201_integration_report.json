@@ -1,0 +1,45 @@
+{
+  "demo_id": "go_no_go_20250903_201201",
+  "timestamp": "2025-09-03T20:33:12.758426",
+  "total_execution_time_seconds": 1270.616438627243,
+  "p0_success": false,
+  "p1_success": true,
+  "overall_success": false,
+  "p0_prize_rehearsal": {
+    "sha_commit": "17a2dfc55c30",
+    "pass_at_2": 0.0,
+    "gates_pass": false,
+    "container_validated": false,
+    "deep_link_replays": 6,
+    "submission_ready": false,
+    "execution_time": 1270.616438627243
+  },
+  "p1_family_expansion": {
+    "families_mined": 0,
+    "total_instances": 0,
+    "delta_uplift": 0.0,
+    "recovery_p90": 0.0,
+    "dominance_count": -1,
+    "gates_pass": true,
+    "execution_time": 0
+  },
+  "paper_lock_in_readiness": {
+    "prize_track_numbers_available": false,
+    "family_results_available": true,
+    "disruption_curves_generated": false,
+    "figures_exportable": true,
+    "artifact_bundle_complete": true
+  },
+  "output_locations": {
+    "p0_public_packet": "/media/nathan/Seagate Hub/Projects/logos/kaggle_rehearsal/public_packet",
+    "p1_workspace": "",
+    "base_path": "/media/nathan/Seagate Hub/Projects/logos"
+  },
+  "system_verification": {
+    "containerization_working": false,
+    "evaluation_routing_working": false,
+    "family_mining_working": false,
+    "l12_matrix_working": false,
+    "gate_validation_working": true
+  }
+}

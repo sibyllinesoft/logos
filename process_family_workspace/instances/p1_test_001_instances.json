@@ -1,0 +1,650 @@
+{
+  "parametric": [
+    {
+      "instance_id": "transformation_patterns_small_907c0bf8",
+      "family_type": "transformation_patterns",
+      "size": "small",
+      "parameters": {
+        "grid_size_0": 2,
+        "grid_values_0": [
+          0,
+          1
+        ],
+        "transformation_type": "scaling",
+        "transformation_amount": 0.3559687971245993
+      },
+      "complexity_estimate": 0.18,
+      "expected_difficulty": 0.4,
+      "generalization_scope": [
+        "visual_reasoning",
+        "spatial_transforms",
+        "pattern_matching"
+      ]
+    },
+    {
+      "instance_id": "transformation_patterns_medium_32d11203",
+      "family_type": "transformation_patterns",
+      "size": "medium",
+      "parameters": {
+        "grid_size_0": 2,
+        "grid_values_0": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "transformation_type": "reflection",
+        "transformation_amount": 0.2549314552035353
+      },
+      "complexity_estimate": 0.36,
+      "expected_difficulty": 0.7,
+      "generalization_scope": [
+        "visual_reasoning",
+        "spatial_transforms",
+        "pattern_matching"
+      ]
+    },
+    {
+      "instance_id": "transformation_patterns_large_244c6332",
+      "family_type": "transformation_patterns",
+      "size": "large",
+      "parameters": {
+        "grid_size_0": 8,
+        "grid_values_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "transformation_type": "reflection",
+        "transformation_amount": 0.36630345429378297
+      },
+      "complexity_estimate": 0.54,
+      "expected_difficulty": 1.0,
+      "generalization_scope": [
+        "visual_reasoning",
+        "spatial_transforms",
+        "pattern_matching"
+      ]
+    },
+    {
+      "instance_id": "compositional_rules_small_99914b93",
+      "family_type": "compositional_rules",
+      "size": "small",
+      "parameters": {},
+      "complexity_estimate": 0.288,
+      "expected_difficulty": 0.2,
+      "generalization_scope": [
+        "program_synthesis",
+        "rule_learning",
+        "hierarchical_reasoning"
+      ]
+    },
+    {
+      "instance_id": "compositional_rules_medium_99914b93",
+      "family_type": "compositional_rules",
+      "size": "medium",
+      "parameters": {},
+      "complexity_estimate": 0.576,
+      "expected_difficulty": 0.5,
+      "generalization_scope": [
+        "program_synthesis",
+        "rule_learning",
+        "hierarchical_reasoning"
+      ]
+    },
+    {
+      "instance_id": "compositional_rules_large_99914b93",
+      "family_type": "compositional_rules",
+      "size": "large",
+      "parameters": {},
+      "complexity_estimate": 0.8640000000000001,
+      "expected_difficulty": 0.8,
+      "generalization_scope": [
+        "program_synthesis",
+        "rule_learning",
+        "hierarchical_reasoning"
+      ]
+    },
+    {
+      "instance_id": "invariant_preservation_small_df44e7dd",
+      "family_type": "invariant_preservation",
+      "size": "small",
+      "parameters": {
+        "param_0": "generic_dict"
+      },
+      "complexity_estimate": 0.216,
+      "expected_difficulty": 0.25,
+      "generalization_scope": [
+        "constraint_satisfaction",
+        "property_preservation",
+        "logical_reasoning"
+      ]
+    },
+    {
+      "instance_id": "invariant_preservation_medium_df44e7dd",
+      "family_type": "invariant_preservation",
+      "size": "medium",
+      "parameters": {
+        "param_0": "generic_dict"
+      },
+      "complexity_estimate": 0.432,
+      "expected_difficulty": 0.55,
+      "generalization_scope": [
+        "constraint_satisfaction",
+        "property_preservation",
+        "logical_reasoning"
+      ]
+    },
+    {
+      "instance_id": "invariant_preservation_large_df44e7dd",
+      "family_type": "invariant_preservation",
+      "size": "large",
+      "parameters": {
+        "param_0": "generic_dict"
+      },
+      "complexity_estimate": 0.648,
+      "expected_difficulty": 0.8500000000000001,
+      "generalization_scope": [
+        "constraint_satisfaction",
+        "property_preservation",
+        "logical_reasoning"
+      ]
+    },
+    {
+      "instance_id": "symmetry_groups_small_4814d1a4",
+      "family_type": "symmetry_groups",
+      "size": "small",
+      "parameters": {
+        "grid_size_0": 2,
+        "grid_values_0": [
+          0,
+          1
+        ],
+        "symmetry_order": 2,
+        "symmetry_axis": "horizontal"
+      },
+      "complexity_estimate": 0.144,
+      "expected_difficulty": 0.4,
+      "generalization_scope": [
+        "geometric_reasoning",
+        "group_theory",
+        "pattern_symmetry"
+      ]
+    },
+    {
+      "instance_id": "symmetry_groups_medium_5a6257f4",
+      "family_type": "symmetry_groups",
+      "size": "medium",
+      "parameters": {
+        "grid_size_0": 4,
+        "grid_values_0": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "symmetry_order": 3,
+        "symmetry_axis": "diagonal"
+      },
+      "complexity_estimate": 0.288,
+      "expected_difficulty": 0.7,
+      "generalization_scope": [
+        "geometric_reasoning",
+        "group_theory",
+        "pattern_symmetry"
+      ]
+    },
+    {
+      "instance_id": "symmetry_groups_large_2c004597",
+      "family_type": "symmetry_groups",
+      "size": "large",
+      "parameters": {
+        "grid_size_0": 5,
+        "grid_values_0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "symmetry_order": 2,
+        "symmetry_axis": "vertical"
+      },
+      "complexity_estimate": 0.43200000000000005,
+      "expected_difficulty": 1.0,
+      "generalization_scope": [
+        "geometric_reasoning",
+        "group_theory",
+        "pattern_symmetry"
+      ]
+    }
+  ],
+  "disrupted": [
+    {
+      "disrupted_id": "transformation_patterns_small_907c0bf8_disrupted_none",
+      "base_instance_id": "transformation_patterns_small_907c0bf8",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "transformation_patterns_small_907c0bf8_disrupted_light",
+      "base_instance_id": "transformation_patterns_small_907c0bf8",
+      "disruption_level": "light",
+      "disruption_type": "additive_noise",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {
+        "modified_parameters": {
+          "grid_size_0": 2.0292723224992257,
+          "grid_values_0": [
+            0,
+            1
+          ],
+          "transformation_type": "scaling",
+          "transformation_amount": 0.3559687971245993
+        }
+      },
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "transformation_patterns_medium_32d11203_disrupted_none",
+      "base_instance_id": "transformation_patterns_medium_32d11203",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "transformation_patterns_medium_32d11203_disrupted_light",
+      "base_instance_id": "transformation_patterns_medium_32d11203",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "transformation_patterns_large_244c6332_disrupted_none",
+      "base_instance_id": "transformation_patterns_large_244c6332",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "transformation_patterns_large_244c6332_disrupted_light",
+      "base_instance_id": "transformation_patterns_large_244c6332",
+      "disruption_level": "light",
+      "disruption_type": "additive_noise",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 2,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "compositional_rules_small_99914b93_disrupted_none",
+      "base_instance_id": "compositional_rules_small_99914b93",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "compositional_rules_small_99914b93_disrupted_light",
+      "base_instance_id": "compositional_rules_small_99914b93",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "compositional_rules_medium_99914b93_disrupted_none",
+      "base_instance_id": "compositional_rules_medium_99914b93",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "compositional_rules_medium_99914b93_disrupted_light",
+      "base_instance_id": "compositional_rules_medium_99914b93",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 2,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "compositional_rules_large_99914b93_disrupted_none",
+      "base_instance_id": "compositional_rules_large_99914b93",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "compositional_rules_large_99914b93_disrupted_light",
+      "base_instance_id": "compositional_rules_large_99914b93",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 2,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "invariant_preservation_small_df44e7dd_disrupted_none",
+      "base_instance_id": "invariant_preservation_small_df44e7dd",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "invariant_preservation_small_df44e7dd_disrupted_light",
+      "base_instance_id": "invariant_preservation_small_df44e7dd",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "invariant_preservation_medium_df44e7dd_disrupted_none",
+      "base_instance_id": "invariant_preservation_medium_df44e7dd",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "invariant_preservation_medium_df44e7dd_disrupted_light",
+      "base_instance_id": "invariant_preservation_medium_df44e7dd",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "invariant_preservation_large_df44e7dd_disrupted_none",
+      "base_instance_id": "invariant_preservation_large_df44e7dd",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "invariant_preservation_large_df44e7dd_disrupted_light",
+      "base_instance_id": "invariant_preservation_large_df44e7dd",
+      "disruption_level": "light",
+      "disruption_type": "additive_noise",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 2,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "symmetry_groups_small_4814d1a4_disrupted_none",
+      "base_instance_id": "symmetry_groups_small_4814d1a4",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "symmetry_groups_small_4814d1a4_disrupted_light",
+      "base_instance_id": "symmetry_groups_small_4814d1a4",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "symmetry_groups_medium_5a6257f4_disrupted_none",
+      "base_instance_id": "symmetry_groups_medium_5a6257f4",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "symmetry_groups_medium_5a6257f4_disrupted_light",
+      "base_instance_id": "symmetry_groups_medium_5a6257f4",
+      "disruption_level": "light",
+      "disruption_type": "parameter_drift",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    },
+    {
+      "disrupted_id": "symmetry_groups_large_2c004597_disrupted_none",
+      "base_instance_id": "symmetry_groups_large_2c004597",
+      "disruption_level": "none",
+      "disruption_type": "identity",
+      "noise_parameters": {
+        "gaussian_std": 0.0,
+        "uniform_range": 0.0,
+        "salt_pepper_prob": 0.0,
+        "dropout_rate": 0.0
+      },
+      "structural_changes": {},
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 0,
+      "robustness_threshold": 0.95
+    },
+    {
+      "disrupted_id": "symmetry_groups_large_2c004597_disrupted_light",
+      "base_instance_id": "symmetry_groups_large_2c004597",
+      "disruption_level": "light",
+      "disruption_type": "minor_structural",
+      "noise_parameters": {
+        "gaussian_std": 0.1,
+        "uniform_range": 0.2,
+        "salt_pepper_prob": 0.010000000000000002,
+        "dropout_rate": 0.05
+      },
+      "structural_changes": {
+        "modified_parameters": {
+          "grid_size_0": 5,
+          "grid_values_0": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "symmetry_order": 2,
+          "symmetry_axis": "vertical"
+        }
+      },
+      "semantic_perturbations": {},
+      "expected_recovery_steps": 1,
+      "robustness_threshold": 0.8
+    }
+  ]
+}

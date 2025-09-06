@@ -1,0 +1,71 @@
+# ARC-AGI-2 Kaggle Competition Container
+# Optimized for Kaggle infrastructure and submission requirements
+
+FROM gcr.io/kaggle-gpu-images/python:latest
+
+# Metadata for Kaggle compatibility
+LABEL maintainer="ARC-AGI-2 Team"
+LABEL version="1.0"
+LABEL description="ARC-AGI-2 Prize Track Submission Container"
+LABEL kaggle.competition="arc-prize-2024"
+
+# Set environment variables for reproducible execution
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONHASHSEED=0 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    DEBIAN_FRONTEND=noninteractive \
+    KAGGLE_KERNEL_RUN_TYPE=Batch \
+    KAGGLE_NO_INTERNET=1 \
+    OMP_NUM_THREADS=2 \
+    MKL_NUM_THREADS=2 \
+    OPENBLAS_NUM_THREADS=2
+
+# Install minimal system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+# Set up Kaggle-compatible directory structure
+WORKDIR /kaggle/working
+RUN mkdir -p /kaggle/input /kaggle/working /tmp
+
+# Copy requirements first for better Docker layer caching
+COPY requirements.kaggle.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --user -r /tmp/requirements.txt
+
+# Create kaggle user (matches Kaggle's UID/GID)
+RUN useradd -m -u 1000 -g 100 kaggle
+RUN chown -R kaggle:users /kaggle
+USER kaggle
+
+# Copy source code with proper ownership
+COPY --chown=kaggle:users src/ /kaggle/working/src/
+COPY --chown=kaggle:users configs/ /kaggle/working/configs/
+COPY --chown=kaggle:users *.py /kaggle/working/
+
+# Set up Python path for imports
+ENV PYTHONPATH="/kaggle/working:/kaggle/working/src:$PYTHONPATH"
+
+# Verify installation
+RUN python -c "import numpy, pandas, json, sys; print(f'Python {sys.version[:5]} - Setup complete')"
+
+# Create submission directory
+RUN mkdir -p /kaggle/working/submission
+
+# Health check for container validation
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import sys; sys.exit(0)" || exit 1
+
+# Default entry point for ARC solving
+ENTRYPOINT ["python", "/kaggle/working/kaggle_arc_solver.py"]
+CMD ["--help"]
+
+# Resource limits documentation (enforced by Kaggle)
+# Memory: 16GB RAM maximum
+# CPU: 2 cores maximum  
+# GPU: 1x Tesla P100/T4 (if GPU enabled)
+# Disk: 73GB total space
+# Network: Completely disabled
+# Time: 9 hours maximum execution

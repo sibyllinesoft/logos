@@ -1,0 +1,95 @@
+# Enhanced Gatekeeper Configuration
+# Configuration for R4 - Production Gates with Comprehensive Validation
+
+version: "enhanced_r4"
+description: "Enhanced production gatekeeper with ablation studies and robustness testing"
+
+# Statistical validation gates
+statistical_gates:
+  wilson_lb_min: 0.90           # Wilson confidence interval lower bound
+  confidence_level: 0.95        # Confidence level for intervals
+  min_samples_per_template: 30  # Minimum samples for statistical validity
+
+# Performance gates
+performance_gates:
+  unlock_success_min: 0.90      # ≥90% unlock per template
+  probe_efficiency_min: 0.05    # ≥0.05 ΔRisk/ms probe efficiency  
+  overall_success_min: 0.74     # Overall success rate floor
+
+# Correlation gates (golden τ)
+correlation_gates:
+  tau_kendall_min: 0.5          # ≥0.5 Kendall's tau with true VOI
+  tau_significance_level: 0.05  # p-value threshold for significance
+
+# Calibration gates
+calibration_gates:
+  brier_max: 0.12               # ≤0.12 Brier score
+  ece_max: 0.03                 # ≤0.03 Expected Calibration Error
+  ci_95_coverage_range: [0.92, 0.98]  # 95% CI coverage range
+
+# Robustness gates
+robustness_gates:
+  max_seed_drift: 0.02          # ≤2% absolute unlock rate drift across seeds
+  min_seeds: 3                  # Minimum seeds for robustness testing
+  cv_threshold: 0.1             # Coefficient of variation threshold
+
+# Ablation study gates
+ablation_gates:
+  # Expected degradation when ablating beneficial components
+  ablation_thresholds:
+    no_entropy_bonus: 0.10      # Min degradation to prove entropy bonus value
+    no_variance_penalty: 0.05   # Min improvement to prove variance penalty value  
+    ips_vs_dr: 0.05            # Min improvement for DR over IPS
+    listwise_vs_pairwise: 0.03  # Min improvement for listwise over pairwise
+  
+  # Statistical significance requirements
+  significance_level: 0.05
+  min_effect_size: 0.02         # Minimum Cohen's d effect size
+
+# Invariant gates (zero tolerance)
+invariant_gates:
+  budget_violation_max: 0.0     # Zero budget violations allowed
+  dominance_violation_max: 0.0  # Zero dominance violations allowed
+
+# Template specifications
+templates: ["numeric", "symbolic", "blocks", "combo"]
+
+# Report structure requirements
+required_report_sections:
+  - "statistical_validation"
+  - "performance_metrics" 
+  - "correlation_analysis"
+  - "calibration_metrics"
+  - "robustness_testing"
+  - "ablation_studies"
+  - "invariant_validation"
+
+# Enhanced validation modes
+validation_modes:
+  strict_mode: true             # All gates must pass
+  allow_graceful_degradation: false  # No graceful failures in production
+  require_ablation_studies: true     # Ablation studies mandatory for R4
+
+# Logging and reporting
+logging:
+  log_level: "INFO"
+  detailed_gate_analysis: true
+  save_validation_artifacts: true
+  generate_gate_report: true
+
+# Success criteria summary for R4
+success_criteria:
+  golden_metrics:
+    tau_per_template_min: 0.6   # τ≥0.6 per template
+    probe_efficiency_min: 0.05  # Probe efficiency ≥0.05
+    calibration_within_gates: true  # All calibration gates pass
+    
+  stochastic_metrics:
+    wilson_lb_min: 0.90         # Wilson-LB ≥0.90 per template
+    entropy_curves_descend: true   # Entropy reduction over time
+    delta_risk_calibration_slope: [0.8, 1.2]  # ΔRisk calibration slope ~1.0
+    
+  robustness_metrics:
+    identical_pass_across_seeds: true  # Consistent results across seeds
+    seed_drift_max: 0.02        # ≤2% absolute drift
+    all_violations_zero: true    # Zero invariant violations

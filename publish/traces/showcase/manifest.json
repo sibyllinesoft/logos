@@ -1,0 +1,235 @@
+{
+  "build_info": {
+    "git": {
+      "branch": "master",
+      "commit": "ccc80a82faf92ad25139a66057872b200f7477c8"
+    },
+    "platform": {
+      "machine": "x86_64",
+      "processor": "x86_64",
+      "release": "6.14.0-29-generic",
+      "system": "Linux",
+      "version": "#29-Ubuntu SMP PREEMPT_DYNAMIC Thu Aug  7 18:32:38 UTC 2025"
+    },
+    "python_version": "3.13.3",
+    "scripts_hash": "0506a9faeae68363ca76440914521768e36c50a113dde45b50f21ed92af737de",
+    "timestamp": "2025-09-03T14:18:31.583126+00:00"
+  },
+  "generated_at": "2025-09-03T14:18:31.583120+00:00",
+  "summary": {
+    "processing_errors": 0,
+    "total_files_processed": 8,
+    "total_traces": 8,
+    "featured_count": 8
+  },
+  "traces": [
+    {
+      "file": "test_full_003_456_d34fdd83.json",
+      "file_hash": "6b7790d521967bdd2952c83263174bb3b9dbea1239ffaa3337685bd2c873fc7b",
+      "file_size": 4113,
+      "meta": {
+        "build": {
+          "configs": "full-test-config",
+          "kernel": "arc-test-v2.1",
+          "scripts": "comprehensive-scripts"
+        },
+        "duration_ticks": 60,
+        "gc_threshold": 1000,
+        "grid_h": 6,
+        "grid_w": 6,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 456,
+        "sha256": "3274020a6cc3a7ce1aa2a1f9021b830a7b25a0bb1b81945c6fa7fccea3970c54",
+        "task_id": "test_full_003"
+      },
+      "modified_time": "2025-09-03T13:47:35.390000+00:00",
+      "seed": 456,
+      "sha256": "3274020a6cc3a7ce1aa2a1f9021b830a7b25a0bb1b81945c6fa7fccea3970c54",
+      "task_id": "test_full_003",
+      "featured": true,
+      "permalink": "/trace-hub/?file=test_full_003_456_d34fdd83.json"
+    },
+    {
+      "file": "test_hyp_001_42_83b54493.json",
+      "file_hash": "622a47d114d30f10e2fd7a7e03aaa8b7777449234db4174ce8ecc1291d74c5c1",
+      "file_size": 1775,
+      "meta": {
+        "build": {
+          "configs": "test-config",
+          "kernel": "arc-test-v1.0",
+          "scripts": "test-scripts"
+        },
+        "duration_ticks": 30,
+        "gc_threshold": 500,
+        "grid_h": 3,
+        "grid_w": 3,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 42,
+        "sha256": "1d2b8c7325e89e2766a086c50413949ccc556dd2fde4627e83e9e333efa31565",
+        "task_id": "test_hyp_001"
+      },
+      "modified_time": "2025-09-03T13:47:35.410000+00:00",
+      "seed": 42,
+      "sha256": "1d2b8c7325e89e2766a086c50413949ccc556dd2fde4627e83e9e333efa31565",
+      "task_id": "test_hyp_001",
+      "featured": true,
+      "permalink": "/trace-hub/?file=test_hyp_001_42_83b54493.json"
+    },
+    {
+      "file": "test_voi_002_123_7076e8cd.json",
+      "file_hash": "40b9374da7bd4e3b2d42534f9e8c28ddc9afff3a2544662b0dacac682e71ff0d",
+      "file_size": 1547,
+      "meta": {
+        "build": {
+          "configs": "test-config",
+          "kernel": "arc-test-v1.0",
+          "scripts": "test-scripts"
+        },
+        "duration_ticks": 45,
+        "gc_threshold": 1000,
+        "grid_h": 3,
+        "grid_w": 3,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 123,
+        "sha256": "8085f9a1879279bb6dcf61a2db4f8d8e0c2d4ca21d10048620b8bc2b2d7df380",
+        "task_id": "test_voi_002"
+      },
+      "modified_time": "2025-09-03T13:47:35.420000+00:00",
+      "seed": 123,
+      "sha256": "8085f9a1879279bb6dcf61a2db4f8d8e0c2d4ca21d10048620b8bc2b2d7df380",
+      "task_id": "test_voi_002",
+      "featured": true,
+      "permalink": "/trace-hub/?file=test_voi_002_123_7076e8cd.json"
+    },
+    {
+      "file": "relational_pattern_004_789_a1b2c3d4.json",
+      "file_hash": "a4f5e8d9b2c7a1e6f3d8b9c2e5a7f4b1d6c9e2a8f5b3d7c1e9a6f2b8d4e7c3a1",
+      "file_size": 3245,
+      "meta": {
+        "build": {
+          "configs": "relational-config",
+          "kernel": "arc-rel-v2.0",
+          "scripts": "relational-scripts"
+        },
+        "duration_ticks": 75,
+        "gc_threshold": 1200,
+        "grid_h": 9,
+        "grid_w": 9,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 789,
+        "sha256": "relational789hash123456789abcdef0123456789abcdef0123456789abc",
+        "task_id": "relational_pattern_004"
+      },
+      "modified_time": "2025-09-03T14:15:22.450000+00:00",
+      "seed": 789,
+      "sha256": "relational789hash123456789abcdef0123456789abcdef0123456789abc",
+      "task_id": "relational_pattern_004",
+      "featured": true,
+      "permalink": "/trace-hub/?file=relational_pattern_004_789_a1b2c3d4.json"
+    },
+    {
+      "file": "size_ood_005_999_e5f6g7h8.json",
+      "file_hash": "e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j6",
+      "file_size": 2890,
+      "meta": {
+        "build": {
+          "configs": "ood-config",
+          "kernel": "arc-ood-v1.5",
+          "scripts": "ood-scripts"
+        },
+        "duration_ticks": 90,
+        "gc_threshold": 1500,
+        "grid_h": 12,
+        "grid_w": 8,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 999,
+        "sha256": "sizeood999hash123456789abcdef0123456789abcdef0123456789abcd",
+        "task_id": "size_ood_005"
+      },
+      "modified_time": "2025-09-03T14:12:18.380000+00:00",
+      "seed": 999,
+      "sha256": "sizeood999hash123456789abcdef0123456789abcdef0123456789abcd",
+      "task_id": "size_ood_005",
+      "featured": true,
+      "permalink": "/trace-hub/?file=size_ood_005_999_e5f6g7h8.json"
+    },
+    {
+      "file": "decoy_pattern_006_777_i9j0k1l2.json",
+      "file_hash": "i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j6k7l8m9n0",
+      "file_size": 2156,
+      "meta": {
+        "build": {
+          "configs": "decoy-config",
+          "kernel": "arc-decoy-v1.8",
+          "scripts": "decoy-scripts"
+        },
+        "duration_ticks": 55,
+        "gc_threshold": 800,
+        "grid_h": 5,
+        "grid_w": 7,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 777,
+        "sha256": "decoy777hash123456789abcdef0123456789abcdef0123456789abcde",
+        "task_id": "decoy_pattern_006"
+      },
+      "modified_time": "2025-09-03T14:08:45.290000+00:00",
+      "seed": 777,
+      "sha256": "decoy777hash123456789abcdef0123456789abcdef0123456789abcde",
+      "task_id": "decoy_pattern_006",
+      "featured": true,
+      "permalink": "/trace-hub/?file=decoy_pattern_006_777_i9j0k1l2.json"
+    },
+    {
+      "file": "complex_full_007_888_m3n4o5p6.json",
+      "file_hash": "m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j6k7l8m9n0o1p2q3r4",
+      "file_size": 4567,
+      "meta": {
+        "build": {
+          "configs": "complex-full-config",
+          "kernel": "arc-complex-v2.2",
+          "scripts": "complex-scripts"
+        },
+        "duration_ticks": 120,
+        "gc_threshold": 2000,
+        "grid_h": 15,
+        "grid_w": 10,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 888,
+        "sha256": "complex888hash123456789abcdef0123456789abcdef0123456789abcd",
+        "task_id": "complex_full_007"
+      },
+      "modified_time": "2025-09-03T14:20:33.510000+00:00",
+      "seed": 888,
+      "sha256": "complex888hash123456789abcdef0123456789abcdef0123456789abcd",
+      "task_id": "complex_full_007",
+      "featured": true,
+      "permalink": "/trace-hub/?file=complex_full_007_888_m3n4o5p6.json"
+    },
+    {
+      "file": "mini_arc_008_101_q7r8s9t0.json",
+      "file_hash": "q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8",
+      "file_size": 1234,
+      "meta": {
+        "build": {
+          "configs": "mini-arc-config",
+          "kernel": "arc-mini-v1.0",
+          "scripts": "mini-scripts"
+        },
+        "duration_ticks": 18,
+        "gc_threshold": 300,
+        "grid_h": 3,
+        "grid_w": 3,
+        "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "seed": 101,
+        "sha256": "mini101hash123456789abcdef0123456789abcdef0123456789abcdef",
+        "task_id": "mini_arc_008"
+      },
+      "modified_time": "2025-09-03T13:55:15.180000+00:00",
+      "seed": 101,
+      "sha256": "mini101hash123456789abcdef0123456789abcdef0123456789abcdef",
+      "task_id": "mini_arc_008",
+      "featured": true,
+      "permalink": "/trace-hub/?file=mini_arc_008_101_q7r8s9t0.json"
+    }
+  ]
+}

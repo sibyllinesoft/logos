@@ -1,0 +1,157 @@
+[
+  {
+    "timestamp": 1756921613.3980577,
+    "phase": "initialization",
+    "event_type": "initialization_started",
+    "data": {
+      "phase_index": 0
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921613.8988206,
+    "phase": "system_validation",
+    "event_type": "system validation_started",
+    "data": {
+      "phase_index": 1
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921614.3990912,
+    "phase": "category_testing",
+    "event_type": "category testing_started",
+    "data": {
+      "phase_index": 2
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921615.2000785,
+    "phase": "category_testing",
+    "event_type": "relational_test",
+    "data": {
+      "category": "relational",
+      "success": true
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921615.5005314,
+    "phase": "category_testing",
+    "event_type": "size_ood_test",
+    "data": {
+      "category": "size_ood",
+      "success": true
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921615.8009832,
+    "phase": "category_testing",
+    "event_type": "decoy_test",
+    "data": {
+      "category": "decoy",
+      "success": true
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921615.801001,
+    "phase": "failover_testing",
+    "event_type": "failover testing_started",
+    "data": {
+      "phase_index": 3
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921616.40186,
+    "phase": "failover_testing",
+    "event_type": "hotkey_start_pause",
+    "data": {
+      "hotkey": "Ctrl+Space",
+      "response_time": 0.10021829605102539
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921616.502046,
+    "phase": "failover_testing",
+    "event_type": "hotkey_emergency_failover",
+    "data": {
+      "hotkey": "Ctrl+F",
+      "response_time": 0.1001579761505127
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921616.6022968,
+    "phase": "failover_testing",
+    "event_type": "hotkey_kill_switch",
+    "data": {
+      "hotkey": "F1",
+      "response_time": 0.10022497177124023
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921616.7025614,
+    "phase": "failover_testing",
+    "event_type": "hotkey_manual_trigger",
+    "data": {
+      "hotkey": "Manual",
+      "response_time": 0.1002357006072998
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921616.7025762,
+    "phase": "performance_validation",
+    "event_type": "performance validation_started",
+    "data": {
+      "phase_index": 4
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921617.7036612,
+    "phase": "performance_validation",
+    "event_type": "performance_check",
+    "data": {
+      "metrics": {
+        "median_response": 2.1,
+        "p95_response": 4.8,
+        "dominance_count": 0
+      },
+      "targets": {
+        "median_response": 3.0,
+        "p95_response": 6.0,
+        "p99_response": 10.0,
+        "dominance_count": 0,
+        "ece_threshold": 0.05,
+        "forgetting_rate_threshold": 0.03,
+        "live_mode_minimum": 80.0
+      }
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921617.7036705,
+    "phase": "recording_completion",
+    "event_type": "recording completion_started",
+    "data": {
+      "phase_index": 5
+    },
+    "success": true
+  },
+  {
+    "timestamp": 1756921618.2040381,
+    "phase": "analysis",
+    "event_type": "analysis_started",
+    "data": {
+      "phase_index": 6
+    },
+    "success": true
+  }
+]

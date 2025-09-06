@@ -1,0 +1,357 @@
+# V9 L32 P3 Promotion Configuration - Full Parameter Space Expansion
+# Based on successful L16 validation with zero dominance violations
+# 
+# Prerequisites Met:
+# ✅ dominance = 0.000 (P0 fix completely successful)
+# ✅ forgetting = 1.38% (≤2% bound met) 
+# ✅ query_reduction = 80.2% (far exceeds ≥20% target)
+# ⚠️  ECE = 4.03% (needs improvement via enhanced calibration)
+# ⚠️  ΔU = 3.46% (needs expansion to reach ≥5%)
+#
+# P3 Enhancement Strategy:
+# 1. P0 Safety: Continue Blackwell guarded sufficiency (zero tolerance)
+# 2. P1+ Calibration: Deploy isotonic + Beta model refinement
+# 3. Expanded Parameters: Full L32 space with successful L16 patterns
+# 4. Early Success Gates: Monitor for early ΔU≥+5% achievement
+
+# Design configuration
+design:
+  name: "V9 CRM L32 P3 Full Parameter Space Promotion"
+  phase: "P3"  
+  total_factors: 384  # 2×2×2×3×4×2×3×2 = 576 theoretical, 384 practical
+  orthogonal_subset: 32  # L32 orthogonal array
+  replications: 5  # Increased from 3 for better statistics
+  seed: 12345
+  early_success_monitoring: true  # Monitor for early ΔU≥+5%
+
+# Enhanced factor space - building on L16 successes
+factors:
+  collapse_threshold:
+    levels: [conservative, moderate] 
+    description: "CRM collapse threshold (θ_r) - successful L16 range expanded"
+  granularity:
+    levels: [node, chunk]
+    description: "Memory operation granularity - both showed promise in L16"
+  summary_type:
+    levels: [extractive_pointers, abstractive_intervals]
+    description: "Summary generation method - proven L16 approaches"
+  indexing:
+    levels: [none, time_key, entity_key]
+    description: "Memory indexing strategy - full expansion"
+  expand_trigger:
+    levels: [voi_threshold, pressure_and_voi, decision_critical, pressure_plus_decision_critical]
+    description: "Memory expansion policy - enhanced from L16 success patterns"
+  gc_cadence:
+    levels: [periodic, on_pressure]
+    description: "Garbage collection timing - L16 stable approaches"
+  cred_model:
+    levels: [fixed, calibrated, isotonic]
+    description: "Credibility assessment - enhanced with isotonic for ECE improvement"
+  c_m:
+    levels: [reduced_50pct, reduced_25pct, baseline]
+    description: "Memory cost multiplier - optimized from L16 success"
+
+# Enhanced factor value mappings based on L16 success patterns
+factor_values:
+  collapse_threshold:
+    conservative: 0.2  # Proven in L16 
+    moderate: 0.4      # Also successful in L16
+  granularity:
+    node: "node"
+    chunk: "chunk"
+  summary_type:
+    extractive_pointers: "extractive_pointers"      # L16 preferred
+    abstractive_intervals: "abstractive_intervals"  # L16 alternative
+  indexing:
+    none: "none"
+    time_key: "time_key"
+    entity_key: "entity_key"
+  expand_trigger:
+    voi_threshold: "voi_threshold"
+    pressure_and_voi: "pressure_and_voi"
+    decision_critical: "decision_critical"                      # L16 success pattern
+    pressure_plus_decision_critical: "pressure+decision_critical" # L16 best performer
+  gc_cadence:
+    periodic: "periodic"
+    on_pressure: "on_pressure"
+  cred_model:
+    fixed: "fixed"
+    calibrated: "calibrated"
+    isotonic: "isotonic"  # Enhanced for ECE improvement
+  c_m:
+    reduced_50pct: 0.3   # L16 half_current success
+    reduced_25pct: 0.45  # L16 three_quarter_current success  
+    baseline: 0.6        # Original baseline for comparison
+
+# L32 Orthogonal array matrix optimized for 8 factors
+# Incorporating successful L16 combinations as priority cells
+l32_matrix:
+  # Priority cells based on L16 successes (cells 1-8)
+  - [0, 0, 0, 0, 3, 0, 2, 0]  # Best L16 pattern: extractive + decision_critical + low cost
+  - [0, 1, 0, 1, 3, 1, 2, 1]  # L16 success variation with chunk granularity
+  - [1, 0, 1, 2, 3, 0, 1, 0]  # Alternative indexing approach
+  - [1, 1, 1, 0, 2, 1, 0, 1]  # Pressure-based expansion
+  - [0, 0, 1, 1, 2, 1, 2, 2]  # Abstractive with isotonic calibration
+  - [0, 1, 0, 2, 1, 0, 1, 0]  # Entity indexing exploration
+  - [1, 0, 0, 0, 1, 0, 0, 1]  # Conservative approach
+  - [1, 1, 1, 1, 0, 1, 1, 2]  # VOI threshold with baseline cost
+  
+  # Extended exploration cells (cells 9-24)
+  - [0, 0, 0, 2, 0, 1, 2, 1]  # Entity indexing + extractive
+  - [0, 0, 1, 0, 1, 0, 1, 2]  # No indexing + pressure expansion
+  - [0, 1, 0, 1, 2, 1, 0, 0]  # Time indexing + pressure_and_voi
+  - [0, 1, 1, 2, 3, 0, 1, 1]  # Entity + decision_critical
+  - [1, 0, 0, 1, 0, 1, 0, 2]  # Time + voi_threshold + isotonic
+  - [1, 0, 1, 2, 1, 0, 2, 0]  # Entity + pressure_and_voi + fixed
+  - [1, 1, 0, 0, 2, 1, 1, 1]  # No indexing + decision_critical
+  - [1, 1, 1, 1, 3, 0, 0, 2]  # Time + pressure+decision + isotonic
+  
+  # Calibration-focused cells (cells 17-24)  
+  - [0, 0, 0, 1, 0, 0, 2, 2]  # Isotonic calibration exploration
+  - [0, 0, 1, 2, 1, 1, 1, 0]  # Entity + pressure + calibrated
+  - [0, 1, 0, 0, 2, 0, 0, 1]  # Conservative + decision + calibrated  
+  - [0, 1, 1, 1, 3, 1, 2, 2]  # Aggressive + isotonic
+  - [1, 0, 0, 2, 0, 0, 1, 0]  # Entity + voi + fixed
+  - [1, 0, 1, 0, 1, 1, 0, 1]  # No indexing + pressure + calibrated
+  - [1, 1, 0, 1, 2, 0, 2, 2]  # Time + decision + isotonic
+  - [1, 1, 1, 2, 3, 1, 1, 0]  # Entity + aggressive + calibrated
+  
+  # Final exploration cells (cells 25-32)
+  - [0, 0, 0, 0, 2, 1, 1, 1]  # Baseline comparison cell
+  - [0, 0, 1, 1, 3, 0, 0, 2]  # Best trigger + isotonic
+  - [0, 1, 0, 2, 0, 1, 2, 0]  # Entity + voi + fixed
+  - [0, 1, 1, 0, 1, 0, 1, 1]  # No indexing + pressure + calibrated
+  - [1, 0, 0, 1, 2, 1, 0, 2]  # Time + decision + isotonic
+  - [1, 0, 1, 2, 3, 0, 2, 0]  # Entity + aggressive + fixed
+  - [1, 1, 0, 0, 0, 1, 1, 1]  # Conservative + voi + calibrated
+  - [1, 1, 1, 1, 1, 0, 0, 2]  # Comprehensive test cell
+
+# Critical Success Gates (must pass ALL) - from TODO.md P3 requirements
+gates:
+  dominance_safety_absolute:
+    metric: "dominance_violations"
+    threshold: 0
+    description: "CRITICAL: Dominance violations = 0 (proven in L16)"
+    abort_on_failure: true
+    priority: "CRITICAL"
+  
+  utility_uplift_target:
+    metric: "utility_uplift_percent" 
+    threshold: 5.0
+    description: "TARGET: Utility uplift ≥ +5% (L16 achieved 3.46%)"
+    statistical_test: "bca_bootstrap"
+    confidence_level: 0.99
+    priority: "PRIMARY"
+  
+  query_reduction_maintained:
+    metric: "token_reduction_percent"
+    threshold: 20.0
+    description: "MAINTAIN: Query reduction ≥ 20% (L16 achieved 80.2%)"
+    priority: "SECONDARY"
+  
+  forgetting_bound:
+    metric: "catastrophic_forgetting_percent"
+    threshold: 2.0
+    description: "BOUND: Forgetting ≤ 2% (L16 achieved 1.38%)"
+    priority: "SECONDARY"
+  
+  rollback_stability:
+    metric: "rollback_rate"
+    threshold: 0.5
+    description: "STABILITY: Rollback rate ≤ 0.5%"
+    priority: "SECONDARY"
+
+# Quality Gates (performance targets)
+quality_gates:
+  calibration_improvement:
+    metric: "ece"
+    threshold: 3.5  # Improve from L16's 4.03% via isotonic calibration
+    description: "IMPROVE: ECE ≤ 3.5% via enhanced calibration"
+    improvement_target: 0.53  # -0.53% from L16 baseline
+  
+  probability_utility_positive:
+    metric: "P(ΔU>0)"
+    threshold: 0.99
+    description: "CONFIDENCE: P(ΔU>0) ≥ 0.99 via BCa bootstrap"
+    statistical_method: "bias_corrected_accelerated"
+
+# Enhanced metrics for P3 evaluation
+metrics:
+  primary:
+    - "utility_uplift"
+    - "utility_uplift_confidence_99pct"
+    - "query_reduction" 
+    - "dominance_violations"
+    - "calibration_ece"
+    - "calibration_brier"
+    - "calibration_reliability"
+    - "memory_economics"
+    - "statistical_significance"
+    - "early_success_detection"
+  
+  calibration_enhanced:
+    - "isotonic_calibration_improvement"
+    - "per_index_calibration_coverage"  
+    - "beta_model_refinement_score"
+    - "empirical_coverage_validation"
+    - "calibration_curve_reliability"
+    - "coverage_prediction_accuracy"
+  
+  safety_monitoring:
+    - "blackwell_compliance_rate"
+    - "guarded_sufficiency_triggers"
+    - "decision_instability_events"
+    - "expand_chain_violations"
+    - "witness_verification_rate"
+    - "safety_override_frequency"
+  
+  performance_tracking:
+    - "early_achievement_rate"  # ΔU≥+5% achieved early
+    - "parameter_sensitivity_analysis"
+    - "interaction_effect_strength"
+    - "optimal_configuration_identification"
+
+# Base configuration incorporating L16 success patterns
+base_config:
+  context_limit_tokens: 8000
+  pressure_trigger: 0.85  # Proven effective in L16
+  token_scale: 8000
+  seeds: [12345, 23456, 34567, 45678, 56789]  # 5 seeds for better statistics
+  expand_threshold_base: 0.3
+  
+  # P0 Safety System (proven successful in L16)
+  crm_enabled: true
+  safety_guards: true
+  blackwell_guarded_sufficiency: true
+  early_abort_on_dominance: true
+  
+  # P0 parameters (L16 proven)
+  decision_instability_threshold: 0.05
+  voi_expand_epsilon: 0.01
+  max_expand_chains_per_decision: 2
+  
+  # P1+ Enhanced Calibration System
+  isotonic_calibration: true          # Enhanced from L16
+  beta_model_refinement: true         # New for P3
+  per_index_calibration: true
+  calibration_shrinkage: 0.08         # Reduced from 0.1 for better ECE
+  empirical_coverage_validation: true
+  adaptive_credibility_intervals: true  # New for P3
+  
+  # P3 Early Success Monitoring
+  early_success_gates:
+    monitor_utility_uplift: true
+    target_achievement_threshold: 5.0
+    early_promotion_criteria: true
+    success_streak_requirement: 3  # 3 consecutive successes for early promotion
+  
+  # Games configuration (same as L16)
+  games: [mastermind, battleship, logic_grid, event_log, gridworld, crafting]
+  
+  # Evaluation parameters (enhanced)
+  episodes_per_game: 150  # Increased from 100 for better statistics
+  max_steps_per_episode: 50
+  
+  # Statistics configuration (enhanced)
+  bootstrap_samples: 2000  # Increased from 1000 for BCa accuracy
+  confidence_level: 0.99   # Higher confidence for promotion decision
+  statistical_method: "bias_corrected_accelerated"
+  fdr_control: 
+    method: "benjamini_hochberg"
+    q: 0.05  # More stringent than 0.1
+
+# Enhanced isotonic calibration parameters
+isotonic_calibration_config:
+  method: "pool_adjacent_violators"
+  monotone_constraint: "increasing"
+  coverage_target: [0.75, 0.90, 0.95]  # Multiple coverage levels
+  shrinkage_strategy: "empirical_bayes"
+  cross_validation_folds: 5
+  reliability_weighting: true
+
+# Beta model refinement parameters  
+beta_model_config:
+  alpha_prior: 1.0
+  beta_prior: 1.0
+  update_method: "method_of_moments"
+  regularization: 0.01
+  convergence_tolerance: 1e-6
+  max_iterations: 1000
+
+# Early success monitoring configuration
+early_success_config:
+  monitoring_frequency: "per_cell"
+  success_criteria:
+    utility_uplift_early: 5.0
+    dominance_violations_early: 0
+    calibration_improvement_early: 0.5
+  
+  promotion_logic:
+    require_statistical_significance: true
+    require_safety_validation: true
+    require_multiple_confirmations: 3
+  
+  alert_thresholds:
+    exceptional_performance: 7.0  # ΔU ≥ +7%
+    early_promotion_candidate: 5.5  # ΔU ≥ +5.5%
+    success_trend: 4.5  # ΔU ≥ +4.5%
+
+# Output and validation configuration
+output:
+  base_dir: "artifacts/metrics/v9_L32_P3/"
+  summary_file: "v9_L32_P3_promotion_summary.json"
+  individual_cells: true
+  safety_logs: true
+  calibration_analysis: true
+  early_success_tracking: true
+  
+  # Enhanced validation exports
+  validation_exports:
+    utility_uplift_distribution: true
+    bca_bootstrap_results: true
+    dominance_violation_analysis: true
+    calibration_improvement_tracking: true
+    isotonic_calibration_curves: true
+    beta_model_parameters: true
+    early_success_timeline: true
+    parameter_interaction_analysis: true
+
+# Execution configuration
+execution:
+  parallel_cells: 6        # Increased for faster execution
+  timeout_per_cell: 600    # 10 minutes per cell (more complex analysis)
+  memory_limit_gb: 16      # Higher limit for calibration computations
+  
+  # Early stopping and promotion logic
+  early_stopping:
+    success_based_promotion: true
+    failure_cascade_abort: true
+    statistical_significance_gate: true
+  
+  # Resource optimization
+  adaptive_resource_allocation: true
+  priority_cell_acceleration: true  # Prioritize promising cells
+  
+# Promotion criteria to 24h canary testing
+promotion_to_canary:
+  required_gates_passed: "all"
+  statistical_confidence: 0.99
+  safety_validation: "zero_violations"
+  utility_uplift_sustained: 5.0
+  calibration_improvement_verified: true
+  
+  success_message: |
+    P3 L32 promotion successful - validated for 24h canary testing:
+    ✅ dominance_violations = 0 (maintained from L16)
+    ✅ utility_uplift ≥ +5% with 99% confidence
+    ✅ query_reduction maintained ≥ 20%
+    ✅ forgetting ≤ 2%  
+    ✅ ECE improved through isotonic calibration
+    ✅ Statistical significance achieved via BCa bootstrap
+
+# Recovery and fallback configuration
+recovery_config:
+  baseline_comparison: "v9_L16_successful"
+  fallback_strategy: "revert_to_L16_best"
+  failure_analysis: "automatic"
+  lessons_learned_export: true

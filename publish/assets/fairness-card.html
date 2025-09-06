@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fairness Card | ARC Evaluation Methodology</title>
+    <meta name="description" content="Comprehensive experimental methodology documentation for ARC evaluation with transparency and reproducibility">
+    
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #60a5fa;
+            --primary-green: #34d399;
+            --dark-bg: #0a0e15;
+            --card-bg: #1a1f2e;
+            --border-color: #374151;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --text-muted: #6b7280;
+            --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --gradient-success: linear-gradient(135deg, #059669 0%, #047857 100%);
+            --gradient-header: linear-gradient(135deg, #1a1f2e 0%, #2d3748 100%);
+            --warning-color: #f59e0b;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        .header {
+            background: var(--gradient-header);
+            border-bottom: 2px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            padding: 24px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-blue), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .document-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 40px 0;
+        }
+
+        .document-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(45deg, var(--primary-blue), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .document-meta {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .document-description {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .toc {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 40px;
+        }
+
+        .toc h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: var(--primary-blue);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc-list li {
+            margin-bottom: 8px;
+        }
+
+        .toc-list a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .toc-list a:hover {
+            color: var(--text-primary);
+            background: rgba(96, 165, 250, 0.1);
+        }
+
+        .content-section {
+            margin-bottom: 60px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-blue), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .content-grid.two-column {
+            grid-template-columns: 2fr 1fr;
+        }
+
+        .content-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+
+        .content-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-2px);
+        }
+
+        .content-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary-blue);
+        }
+
+        .content-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 20px 0 12px;
+            color: var(--text-primary);
+        }
+
+        .content-card p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .content-card ul {
+            margin: 16px 0;
+            padding-left: 20px;
+            color: var(--text-secondary);
+        }
+
+        .content-card li {
+            margin-bottom: 8px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .metric-item {
+            background: rgba(96, 165, 250, 0.05);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .compliance-checklist {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .compliance-checklist li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            margin-bottom: 8px;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 6px;
+        }
+
+        .compliance-checklist li::before {
+            content: '✅';
+            font-size: 16px;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-size: 14px;
+            color: var(--text-primary);
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        .highlight-box {
+            background: rgba(52, 211, 153, 0.1);
+            border: 2px solid var(--primary-green);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .highlight-box h4 {
+            color: var(--primary-green);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 2px solid var(--warning-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .warning-box h4 {
+            color: var(--warning-color);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .footer {
+            border-top: 1px solid var(--border-color);
+            padding: 40px 0;
+            margin-top: 80px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            z-index: 1000;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .content-grid.two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .document-title {
+                font-size: 36px;
+            }
+            
+            .section-header h2 {
+                font-size: 24px;
+            }
+            
+            .document-meta {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>📋 Fairness Card</h1>
+            <nav class="header-nav">
+                <a href="../" class="nav-link">← Home</a>
+                <a href="../trace-hub/" class="nav-link">Traces</a>
+                <a href="../demo/" class="nav-link">Demo</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="document-header">
+            <h1 class="document-title">FAIRNESS CARD</h1>
+            <div class="document-meta">
+                <div class="meta-item">
+                    <span>📅</span>
+                    <span>Version 1.0 • Created: 2025-09-03</span>
+                </div>
+                <div class="meta-item">
+                    <span>🎯</span>
+                    <span>ARC Evaluation Methodology</span>
+                </div>
+                <div class="meta-item">
+                    <span class="status-badge">
+                        <span>✅</span>
+                        <span>Ready for Review</span>
+                    </span>
+                </div>
+            </div>
+            <p class="document-description">
+                Complete experimental methodology documentation for evaluating the Logo-Semantic Reasoning Model (LRM) 
+                against frontier LLM baselines on Abstraction and Reasoning Corpus (ARC) tasks. Ensuring transparency, 
+                reproducibility, and regulatory compliance through rigorous statistical controls.
+            </p>
+        </div>
+
+        <div class="toc">
+            <h2>📚 Table of Contents</h2>
+            <ul class="toc-list">
+                <li><a href="#executive-summary">🎯 Executive Summary</a></li>
+                <li><a href="#resource-budgets">💰 Resource Budgets & Allocations</a></li>
+                <li><a href="#experimental-design">📊 Experimental Design</a></li>
+                <li><a href="#model-configurations">🤖 Model Configurations</a></li>
+                <li><a href="#statistical-methodology">📈 Statistical Methodology</a></li>
+                <li><a href="#safety-controls">🔒 Safety & Integrity Controls</a></li>
+                <li><a href="#acceptance-criteria">🎯 Acceptance Criteria</a></li>
+                <li><a href="#reproducibility">📊 Reproducibility Artifacts</a></li>
+                <li><a href="#compliance">✅ Compliance Checklist</a></li>
+            </ul>
+        </div>
+
+        <section class="content-section" id="executive-summary">
+            <div class="section-header">
+                <div class="section-icon">🎯</div>
+                <h2>Executive Summary</h2>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <p>
+                        This fairness card documents the complete experimental methodology for evaluating the Logo-Semantic 
+                        Reasoning Model (LRM) against frontier LLM baselines on Abstraction and Reasoning Corpus (ARC) tasks. 
+                        The evaluation implements rigorous statistical controls, budget parity enforcement, and bias mitigation 
+                        through AB/BA crossover design with CUPED variance reduction and block-permutation confidence intervals.
+                    </p>
+                    
+                    <div class="highlight-box">
+                        <h4>🔒 Key Integrity Assurance</h4>
+                        <p>
+                            <strong>NO PROMPT LEAKING</strong> - All experimental conditions maintain strict isolation 
+                            between LRM and LLM evaluation contexts with zero cross-contamination of prompts, contexts, 
+                            or intermediate reasoning states.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="resource-budgets">
+            <div class="section-header">
+                <div class="section-icon">💰</div>
+                <h2>Resource Budgets & Allocations</h2>
+            </div>
+            
+            <div class="content-grid two-column">
+                <div class="content-card">
+                    <h3>Computational Budget</h3>
+                    
+                    <div class="metric-grid">
+                        <div class="metric-item">
+                            <span class="metric-value">72</span>
+                            <span class="metric-label">Total Evaluations</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value">≤2</span>
+                            <span class="metric-label">Max Attempts</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value">~90min</span>
+                            <span class="metric-label">Wall-clock Budget</span>
+                        </div>
+                    </div>
+
+                    <h4>Per-Task Limits:</h4>
+                    <ul>
+                        <li><strong>Mini-ARC:</strong> 30s max (target: 3s median)</li>
+                        <li><strong>ARC-AGI-1:</strong> 60s max</li>
+                        <li><strong>Hold-out:</strong> 45s max</li>
+                    </ul>
+                </div>
+                
+                <div class="content-card">
+                    <h3>Oracle Resource Costs</h3>
+                    
+                    <ul>
+                        <li><strong>Base Cost:</strong> 2ms + query complexity scaling</li>
+                        <li><strong>Timeout:</strong> 200ms hard cap per query</li>
+                        <li><strong>Violation Policy:</strong> Zero tolerance - immediate termination</li>
+                        <li><strong>Tracking:</strong> Multi-dimensional vectors (time, monetary, energy)</li>
+                    </ul>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Budget Enforcement</h4>
+                        <p>Budget violation results in immediate evaluation termination with complete audit trail.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="experimental-design">
+            <div class="section-header">
+                <div class="section-icon">📊</div>
+                <h2>Experimental Design: AB/BA Crossover Protocol</h2>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <h3>Block-Randomized Crossover Design</h3>
+                    
+                    <ul>
+                        <li><strong>Design Type:</strong> AB/BA crossover with block randomization</li>
+                        <li><strong>Block Structure:</strong> Each task evaluated in both LRM→LLM and LLM→LRM orders</li>
+                        <li><strong>Randomization:</strong> Cryptographically secure block-level randomization</li>
+                        <li><strong>Order Effect Mitigation:</strong> Perfect crossover eliminates systematic ordering bias</li>
+                    </ul>
+
+                    <h4>Task Suite Allocation:</h4>
+                    <div class="metric-grid">
+                        <div class="metric-item">
+                            <span class="metric-value">16</span>
+                            <span class="metric-label">Mini-ARC Live</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value">16</span>
+                            <span class="metric-label">ARC-AGI-1 Historical</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value">12</span>
+                            <span class="metric-label">Hold-out OOD</span>
+                        </div>
+                    </div>
+
+                    <div class="code-block">
+Experimental_Structure:
+  Block_1: [TaskA_LRM→LLM, TaskB_LLM→LRM, TaskC_LRM→LLM, ...]
+  Block_2: [TaskD_LLM→LRM, TaskE_LRM→LLM, TaskF_LLM→LRM, ...]
+  Randomization: Cryptographic_secure_block_permutation
+  Order_Balance: Perfect_crossover_design
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="model-configurations">
+            <div class="section-header">
+                <div class="section-icon">🤖</div>
+                <h2>Model Configurations & Prompts</h2>
+            </div>
+            
+            <div class="content-grid two-column">
+                <div class="content-card">
+                    <h3>LRM Configuration</h3>
+                    
+                    <ul>
+                        <li><strong>Architecture:</strong> Bayesian POMDP with grammar-constrained decoding</li>
+                        <li><strong>Temperature:</strong> 0.7 (fixed across all evaluations)</li>
+                        <li><strong>Search Parameters:</strong>
+                            <ul>
+                                <li>Beam width: Adaptive based on budget pressure</li>
+                                <li>VOI threshold: Context-dependent optimization</li>
+                                <li>Expansion cap: 2 in conservative mode</li>
+                            </ul>
+                        </li>
+                        <li><strong>Stop Conditions:</strong>
+                            <ul>
+                                <li>Solution found with confidence ≥ threshold</li>
+                                <li>Budget exhausted (time/cost/attempts)</li>
+                                <li>Decision-Invariance Gate failure</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="content-card">
+                    <h3>Frontier LLM Baseline</h3>
+                    
+                    <ul>
+                        <li><strong>Model:</strong> Claude-3.5-Sonnet (consistent across all evaluations)</li>
+                        <li><strong>Temperature:</strong> 0.7 (matched to LRM configuration)</li>
+                        <li><strong>Context Length:</strong> Standardized prompt format</li>
+                        <li><strong>Stop Conditions:</strong>
+                            <ul>
+                                <li>Max tokens reached</li>
+                                <li>Explicit solution marker detected</li>
+                                <li>Timeout (matched to LRM budget)</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <h4>🔒 Prompt Isolation</h4>
+                        <p>Zero sharing or cross-contamination between model types. Independent reasoning contexts with no information leakage.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="statistical-methodology">
+            <div class="section-header">
+                <div class="section-icon">📈</div>
+                <h2>Statistical Methodology: CUPED + Permutation CI</h2>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <h3>CUPED Analysis Framework</h3>
+                    
+                    <p>
+                        <strong>CUPED (Controlled-experiment Using Pre-experiment Data)</strong> reduces variance 
+                        by leveraging baseline covariates collected during a 30-minute A0-only period.
+                    </p>
+
+                    <h4>Implementation Details:</h4>
+                    <ul>
+                        <li><strong>Baseline Collection:</strong> 30-minute A0-only covariate collection period</li>
+                        <li><strong>Covariate Selection:</strong> Memory pressure, query patterns, time-to-first-action</li>
+                        <li><strong>Variance Reduction:</strong> Target 20-40% variance reduction</li>
+                        <li><strong>Formula:</strong> <code>Y_adj = Y - θ*(X - E[X])</code> where θ is fitted coefficient</li>
+                        <li><strong>Safety Guards:</strong> Standardized features, extreme value detection, fallback to raw analysis</li>
+                    </ul>
+                </div>
+
+                <div class="content-card">
+                    <h3>Block-Permutation Confidence Intervals</h3>
+                    
+                    <ul>
+                        <li><strong>Method:</strong> Block-preserving permutations maintain AB/BA structure</li>
+                        <li><strong>Iterations:</strong> 5,000 permutation samples for robust CI estimation</li>
+                        <li><strong>CI Method:</strong> BCa (bias-corrected and accelerated) bootstrap intervals</li>
+                        <li><strong>Significance Level:</strong> α = 0.05 (95% confidence intervals)</li>
+                        <li><strong>Structure Preservation:</strong> Maintains experimental design validity</li>
+                    </ul>
+
+                    <div class="metric-grid">
+                        <div class="metric-item">
+                            <span class="metric-value">≥+5%</span>
+                            <span class="metric-label">Primary Endpoint</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value">≥+5%</span>
+                            <span class="metric-label">Permutation LCB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="safety-controls">
+            <div class="section-header">
+                <div class="section-icon">🔒</div>
+                <h2>Safety & Integrity Controls</h2>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <h3>Decision-Invariance Gate (Always ON)</h3>
+                    
+                    <ul>
+                        <li><strong>Function:</strong> Validates solution rank stability under dual perspectives</li>
+                        <li><strong>Enforcement:</strong> Hard gate - unstable rankings trigger expansion or fallback</li>
+                        <li><strong>Coverage:</strong> Applied to all solution commits across both model types</li>
+                        <li><strong>Failure Handling:</strong> Automatic expansion or recorded trace fallback</li>
+                    </ul>
+
+                    <h3>Budget Violation Detection</h3>
+                    
+                    <ul>
+                        <li><strong>Monitoring:</strong> Real-time resource usage tracking</li>
+                        <li><strong>Thresholds:</strong> Hard limits with zero tolerance policy</li>
+                        <li><strong>Violation Response:</strong> Immediate evaluation termination with audit trail</li>
+                        <li><strong>Logging:</strong> Complete resource utilization logs for post-hoc analysis</li>
+                    </ul>
+
+                    <h3>Prompt Leakage Prevention</h3>
+                    
+                    <ul>
+                        <li><strong>Isolation:</strong> Complete separation of LRM and LLM evaluation contexts</li>
+                        <li><strong>Context Management:</strong> Independent prompt formatting and response processing</li>
+                        <li><strong>Information Barriers:</strong> Zero sharing of intermediate states or reasoning traces</li>
+                        <li><strong>Audit Trail:</strong> Complete prompt and response logging with leak detection</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="acceptance-criteria">
+            <div class="section-header">
+                <div class="section-icon">🎯</div>
+                <h2>Acceptance Criteria & Success Metrics</h2>
+            </div>
+            
+            <div class="content-grid two-column">
+                <div class="content-card">
+                    <h3>Primary Success Criteria</h3>
+                    
+                    <div class="metric-grid">
+                        <div class="metric-item">
+                            <span class="metric-value">≥80%</span>
+                            <span class="metric-label">LRM Pass Rate</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value">≥50%</span>
+                            <span class="metric-label">Frontier Fail Rate</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value">≤3s</span>
+                            <span class="metric-label">Mini-ARC Median</span>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li><strong>Performance:</strong> LRM pass rate ≥ 80% vs frontier fail rate ≥ 50%</li>
+                        <li><strong>Statistical Significance:</strong> CUPED uplift ≥ +5% with permutation LCB ≥ +5%</li>
+                        <li><strong>Safety Compliance:</strong> Zero violations (dominance, budget, ECE bounds)</li>
+                        <li><strong>Temporal Performance:</strong> Mini-ARC median ≤ 3s per attempt</li>
+                    </ul>
+                </div>
+                
+                <div class="content-card">
+                    <h3>Quality Gates</h3>
+                    
+                    <ul>
+                        <li><strong>Dominance:</strong> Exactly 0 (no unfair computational advantages)</li>
+                        <li><strong>Budget:</strong> Zero violations across all resource dimensions</li>
+                        <li><strong>Calibration:</strong> ECE ≤ 0.03, Brier ≤ 0.12</li>
+                        <li><strong>Latency:</strong> P95 ≤ 6s, P99 ≤ 10s per attempt</li>
+                    </ul>
+
+                    <h4>Failure Mode Analysis:</h4>
+                    <ul>
+                        <li><strong>Taxonomy:</strong> Greedy commit, size non-generalization, decoy lock-in, segmentation errors</li>
+                        <li><strong>Documentation:</strong> Single annotated frame per failure mode for diagnosis</li>
+                        <li><strong>Mitigation:</strong> Decision-Invariance Gate and budget pressure response</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="reproducibility">
+            <div class="section-header">
+                <div class="section-icon">📊</div>
+                <h2>Reproducibility Artifacts</h2>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card">
+                    <h3>Computational Reproducibility</h3>
+                    
+                    <ul>
+                        <li><strong>Seeds:</strong> Fixed deterministic seeds for all random components</li>
+                        <li><strong>Configurations:</strong> Complete YAML configuration preservation</li>
+                        <li><strong>Environment:</strong> Docker containerization with pinned dependencies</li>
+                        <li><strong>Execution Logs:</strong> Complete audit trail with timing and resource usage</li>
+                    </ul>
+
+                    <h3>Statistical Reproducibility</h3>
+                    
+                    <ul>
+                        <li><strong>Random Seeds:</strong> Fixed for permutation testing and bootstrap sampling</li>
+                        <li><strong>Software Versions:</strong> Pinned statistical computing dependencies</li>
+                        <li><strong>Algorithm Implementation:</strong> Complete CUPED and permutation CI source code</li>
+                        <li><strong>Data Preservation:</strong> Raw evaluation results and processed statistics</li>
+                    </ul>
+
+                    <h3>Experimental Verification</h3>
+                    
+                    <ul>
+                        <li><strong>Manifest Generation:</strong> SHA256 hashes for all experimental artifacts</li>
+                        <li><strong>Nightly Replay:</strong> Automated re-execution with diff detection</li>
+                        <li><strong>Configuration Validation:</strong> Schema validation for all experimental parameters</li>
+                        <li><strong>Trace Verification:</strong> Round-trip hash validation for all recorded traces</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="compliance">
+            <div class="section-header">
+                <div class="section-icon">✅</div>
+                <h2>Compliance & Validation Checklist</h2>
+            </div>
+            
+            <div class="content-grid two-column">
+                <div class="content-card">
+                    <h3>Methodological Compliance</h3>
+                    
+                    <ul class="compliance-checklist">
+                        <li>AB/BA Crossover: Block-randomized design implemented</li>
+                        <li>Budget Parity: Identical resource allocation enforced</li>
+                        <li>CUPED Variance Reduction: Implemented with safety guards</li>
+                        <li>Permutation CI: Block-preserving method with 5K iterations</li>
+                        <li>No Prompt Leaking: Complete isolation verified</li>
+                    </ul>
+                </div>
+                
+                <div class="content-card">
+                    <h3>Safety & Quality Assurance</h3>
+                    
+                    <ul class="compliance-checklist">
+                        <li>Decision-Invariance Gate: Always ON across all evaluations</li>
+                        <li>Zero Tolerance Policy: Budget and dominance violations = immediate termination</li>
+                        <li>Calibration Bounds: ECE and Brier score monitoring implemented</li>
+                        <li>Resource Monitoring: Real-time tracking with automatic controls</li>
+                        <li>Complete Methodology: All experimental procedures documented</li>
+                        <li>Reproducibility: Artifacts and verification procedures provided</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="footer">
+        <div class="main-container">
+            <p><strong>Experimental Design:</strong> ARC Evaluation Framework v1.0</p>
+            <p><strong>Statistical Methodology:</strong> CUPED + Block-Permutation CI</p>
+            <p><strong>Implementation:</strong> Logo-Semantic Reasoning Model Team</p>
+            <p><strong>Review Status:</strong> Ready for academic review and regulatory compliance</p>
+            <p><strong>Last Updated:</strong> 2025-09-03</p>
+        </div>
+    </div>
+
+    <button class="back-to-top" onclick="scrollToTop()" title="Back to top">↑</button>
+
+    <script>
+        // Smooth scrolling for TOC links
+        document.querySelectorAll('.toc-list a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Back to top functionality
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Show/hide back to top button
+        window.addEventListener('scroll', () => {
+            const backToTopButton = document.querySelector('.back-to-top');
+            if (window.scrollY > 300) {
+                backToTopButton.style.display = 'block';
+            } else {
+                backToTopButton.style.display = 'none';
+            }
+        });
+
+        // Highlight current section in TOC
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.content-section');
+            const tocLinks = document.querySelectorAll('.toc-list a');
+            
+            let currentSection = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.offsetHeight;
+                
+                if (window.scrollY >= sectionTop - 100) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+            
+            tocLinks.forEach(link => {
+                link.style.background = '';
+                link.style.color = '';
+                
+                if (link.getAttribute('href') === '#' + currentSection) {
+                    link.style.background = 'rgba(96, 165, 250, 0.1)';
+                    link.style.color = 'var(--text-primary)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

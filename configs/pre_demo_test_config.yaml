@@ -1,0 +1,194 @@
+# Pre-Demo Test Configuration
+# Configuration file for the determinism and reliability testing framework
+
+# Global test settings
+global:
+  timeout_ms: 300000  # 5 minutes overall timeout
+  artifacts_retention_days: 30
+  parallel_execution: false  # Run tests sequentially for now
+  fail_fast: false  # Continue testing even after failures
+
+# Individual test configurations
+tests:
+  trace_replay_hash_match:
+    enabled: true
+    timeout_ms: 60000  # 60 seconds for replay operations
+    severity: critical
+    parameters:
+      trace_samples: 3  # Number of traces to test
+      hash_algorithm: "sha256"
+      max_trace_size_mb: 100
+      validate_timestamps: true
+      validate_determinism: true
+    test_traces:
+      - "traces/test/valid_trace.json"
+      - "traces/showcase/test_full_003_456_d34fdd83.json"
+      - "traces/showcase/test_hyp_001_42_83b54493.json"
+
+  kill_switch_drill:
+    enabled: true
+    timeout_ms: 10000  # 10 seconds for kill switch operations
+    severity: critical
+    parameters:
+      response_time_sla_ms: 1000  # <1s response time requirement
+      test_manual_trigger: true
+      test_automatic_triggers: true
+      test_system_recovery: true
+      simulate_violations: true
+    drill_scenarios:
+      - name: "manual_override"
+        description: "Manual kill-switch activation"
+        expected_response_ms: 500
+      - name: "dominance_violation"
+        description: "Automatic trigger on dominance violation"
+        expected_response_ms: 800
+      - name: "uplift_regression"
+        description: "Automatic trigger on performance regression"
+        expected_response_ms: 700
+      - name: "cpu_budget_exceeded"
+        description: "Automatic trigger on resource exhaustion"
+        expected_response_ms: 900
+
+  calibrator_binding_asserts:
+    enabled: true
+    timeout_ms: 30000  # 30 seconds for calibration tests
+    severity: high
+    parameters:
+      accuracy_threshold: 0.8  # 80% accuracy required
+      drift_threshold: 0.05    # 5% drift tolerance
+      test_binding: true
+      test_accuracy: true
+      test_drift: true
+    calibration_baselines:
+      confidence_calibrator:
+        mean: 0.5
+        std: 0.25
+        acceptable_drift: 0.03
+      uncertainty_calibrator:
+        mean: 0.3
+        std: 0.15
+        acceptable_drift: 0.02
+      epistemic_calibrator:
+        mean: 0.4
+        std: 0.20
+        acceptable_drift: 0.04
+
+  invariance_gate_unit_suite:
+    enabled: true
+    timeout_ms: 30000  # 30 seconds for gate tests
+    severity: high
+    parameters:
+      success_rate_threshold: 0.9  # 90% test pass rate required
+      test_basic_functionality: true
+      test_rank_stability: true
+      test_expansion_logic: true
+      test_fallback_behavior: true
+      test_edge_cases: true
+    gate_parameters:
+      expand_cap: 2
+      top_k: 3
+      delta_threshold: 0.00001  # Strict delta for testing
+      conservative_mode: true
+
+# System integration settings
+integration:
+  mock_components:
+    - "replay_system"      # Mock when not available
+    - "calibration_system" # Mock when not available
+  real_components:
+    - "deployment_controls"  # Use real kill-switch system
+    - "decision_gate"        # Use real invariance gate
+
+# Reporting configuration
+reporting:
+  generate_json_report: true
+  generate_html_report: false  # TODO: Implement HTML reporting
+  include_detailed_logs: true
+  include_performance_metrics: true
+  include_system_info: true
+  
+  alert_thresholds:
+    critical_failure_limit: 0  # No critical failures allowed
+    total_failure_limit: 2     # Max 2 non-critical failures
+    execution_time_limit_ms: 600000  # 10 minutes max execution
+
+# Artifacts and storage
+artifacts:
+  base_directory: "artifacts/pre_demo_tests"
+  compress_old_artifacts: true
+  max_artifact_size_mb: 500
+  
+  retention_policy:
+    test_reports: 90  # days
+    trace_files: 30   # days
+    log_files: 14     # days
+    performance_data: 7  # days
+
+# Environment-specific overrides
+environments:
+  development:
+    global:
+      timeout_ms: 600000  # Longer timeout for development
+    tests:
+      trace_replay_hash_match:
+        parameters:
+          trace_samples: 1  # Fewer samples for faster dev testing
+    
+  ci:
+    global:
+      fail_fast: true
+      parallel_execution: false
+    reporting:
+      generate_html_report: false
+      include_detailed_logs: false
+    artifacts:
+      retention_policy:
+        test_reports: 7
+        trace_files: 3
+        log_files: 1
+    
+  production:
+    global:
+      timeout_ms: 180000  # 3 minutes max for production validation
+    tests:
+      trace_replay_hash_match:
+        parameters:
+          trace_samples: 5  # More samples for production confidence
+    integration:
+      mock_components: []  # Use all real components in production
+
+# Demo readiness criteria
+demo_readiness:
+  blocking_conditions:
+    - critical_test_failures
+    - kill_switch_not_responsive
+    - trace_replay_determinism_failure
+    - calibrator_drift_excessive
+  
+  warning_conditions:
+    - high_severity_failures
+    - performance_degradation
+    - system_recovery_slow
+  
+  success_criteria:
+    - all_tests_pass
+    - response_times_within_sla
+    - system_deterministic
+    - calibrators_stable
+
+# Monitoring and observability
+monitoring:
+  enable_telemetry: true
+  telemetry_endpoint: null  # Optional telemetry destination
+  
+  metrics:
+    - test_execution_time
+    - test_success_rate
+    - system_response_time
+    - resource_utilization
+    - error_rates
+  
+  alerts:
+    - critical_test_failure
+    - response_time_sla_violation
+    - system_recovery_failure

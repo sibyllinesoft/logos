@@ -1,0 +1,35 @@
+{
+  "replay_id": "deep_link_06",
+  "task_id": "kaggle_task_005",
+  "replay_url": "replay/index.html?task=kaggle_task_005&session=1756945992_5",
+  "trace_data": {
+    "attempts": 2,
+    "solutions": [
+      [
+        []
+      ],
+      [
+        []
+      ]
+    ],
+    "success_pattern": [
+      false,
+      false
+    ],
+    "confidence_scores": [
+      0.0,
+      0.0
+    ],
+    "execution_times": [
+      0.0,
+      0.0
+    ],
+    "costs": [
+      1.0,
+      1.0
+    ]
+  },
+  "replay_category": "no_success",
+  "public_viewable": true,
+  "timestamp": 1756945992.728434
+}

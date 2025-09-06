@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "build": {
+      "configs": "disruption_demo",
+      "kernel": "v2.1.0-disruption",
+      "scripts": "demo789"
+    },
+    "duration_ticks": 250,
+    "gc_threshold": 1000,
+    "grid_h": 5,
+    "grid_w": 5,
+    "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "seed": 54321,
+    "sha256": "disruption_demo_sha256_theatrical_visualization",
+    "task_id": "disruption_test"
+  },
+  "timeline": [
+    {
+      "grid": [
+        [0, 0, 1, 0, 0],
+        [0, 2, 1, 2, 0],
+        [3, 1, 4, 1, 3],
+        [0, 2, 1, 2, 0],
+        [0, 0, 1, 0, 0]
+      ],
+      "op": "initGrid",
+      "t": 0
+    },
+    {
+      "op": "hypothesis",
+      "t": 50,
+      "hypotheses": [
+        {
+          "rank": 1,
+          "score": 0.85,
+          "description": "Pattern rotation with color preservation"
+        },
+        {
+          "rank": 2,
+          "score": 0.72,
+          "description": "Symmetrical transformation"
+        }
+      ]
+    },
+    {
+      "op": "disruption",
+      "type": "palette",
+      "phase": "start",
+      "t": 75,
+      "params": {
+        "onset_t": 75,
+        "G_t": 0.65,
+        "G_peak": 0.85,
+        "severity": "moderate"
+      }
+    },
+    {
+      "op": "voi",
+      "t": 80,
+      "metrics": {
+        "voi": 0.45,
+        "crm_efficiency": 0.62,
+        "memory_usage": 0.75,
+        "compute_cycles": 1580,
+        "hypothesis_count": 3
+      }
+    },
+    {
+      "op": "disruption",
+      "type": "palette",
+      "phase": "end",
+      "t": 95,
+      "params": {
+        "end_t": 95,
+        "G_t": 0.18,
+        "recovery_t": 95,
+        "diagnostic_probes": 3
+      }
+    },
+    {
+      "op": "gridPatch",
+      "grid": [
+        [1, 1, 2, 1, 1],
+        [1, 3, 2, 3, 1],
+        [4, 2, 5, 2, 4],
+        [1, 3, 2, 3, 1],
+        [1, 1, 2, 1, 1]
+      ],
+      "t": 120
+    },
+    {
+      "op": "disruption",
+      "type": "occl",
+      "phase": "start",
+      "t": 140,
+      "params": {
+        "onset_t": 140,
+        "G_t": 0.82,
+        "G_peak": 0.92,
+        "occlusion_area": [1, 1, 3, 3]
+      }
+    },
+    {
+      "op": "safety",
+      "t": 145,
+      "safety": {
+        "safety_score": 0.35,
+        "dominance_margin": 0.08,
+        "ece_score": 0.15,
+        "confidence": 0.42
+      }
+    },
+    {
+      "op": "disruption",
+      "type": "occl",
+      "phase": "end",
+      "t": 160,
+      "params": {
+        "end_t": 160,
+        "G_t": 0.25,
+        "recovery_t": 160,
+        "diagnostic_probes": 5
+      }
+    },
+    {
+      "op": "disruption",
+      "type": "outage",
+      "phase": "start",
+      "t": 180,
+      "params": {
+        "onset_t": 180,
+        "G_t": 0.95,
+        "G_peak": 0.98,
+        "memory_affected": 0.6
+      }
+    },
+    {
+      "op": "memory",
+      "usage": 0.92,
+      "t": 185
+    },
+    {
+      "op": "disruption",
+      "type": "outage",
+      "phase": "end",
+      "t": 200,
+      "params": {
+        "end_t": 200,
+        "G_t": 0.12,
+        "recovery_t": 200,
+        "diagnostic_probes": 8
+      }
+    },
+    {
+      "op": "disruption",
+      "type": "hint",
+      "phase": "start",
+      "t": 220,
+      "params": {
+        "onset_t": 220,
+        "G_t": 0.38,
+        "G_peak": 0.45,
+        "hint_type": "spatial"
+      }
+    },
+    {
+      "op": "crm",
+      "efficiency": 0.78,
+      "cycles": 2200,
+      "t": 225
+    },
+    {
+      "op": "disruption",
+      "type": "hint",
+      "phase": "end",
+      "t": 235,
+      "params": {
+        "end_t": 235,
+        "G_t": 0.05,
+        "recovery_t": 235,
+        "diagnostic_probes": 2
+      }
+    },
+    {
+      "op": "commit",
+      "final_grid": [
+        [2, 2, 3, 2, 2],
+        [2, 4, 3, 4, 2],
+        [5, 3, 6, 3, 5],
+        [2, 4, 3, 4, 2],
+        [2, 2, 3, 2, 2]
+      ],
+      "t": 250
+    }
+  ]
+}

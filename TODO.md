@@ -1,46 +1,155 @@
-**TL;DR:** Treat this as a real A1 defect, not a harness glitch. Run a targeted forensic replay to locate the **decision-critical ref set**, then ship a P1 “**Decision Invariance Gate**” (pre-commit proof-by-expansion for top-K actions) and relax the ramp cap to 2 expansions. Re-canary only after the offending pattern passes invariance with **dominance=0**.
+**TL;DR:** Use each experiment script as the manifest of record; quarantine suspect code and outputs (non-destructive); auto-extract an Experiment Bill of Materials (XBOM) + runtime “witnesses”; classify all artifacts via a provenance graph; rebuild only tainted items on validated ground-truth data; enforce policy-as-code tripwires in CI so violations hard-fail.
 
-**Idea.** A positive dominance margin (0.0254) under conservative ramp + witness checks implies the action was committed on a belief that wasn’t decision-invariant under expansion. The likely culprits are: (i) **expand\_cap=1** blocked a second needed ref, (ii) **instability threshold δ** was too lax for the first steps of A1, (iii) a structurally brittle summary (even extractive) garbled a Q-critical feature. We don’t need a new theory; we need to force decisions to be **invariant under expansion** at commit time.
+Below is the **complete, updated, non-destructive checklist** your team can run end-to-end.
 
-**Mechanism.** Add a **Decision Invariance Gate** right before commit:
+---
 
-* For the current candidate set $A$, compute Q on the **decision snapshot**; identify the union of touched refs $\mathcal{R}_A$.
-* Rank refs by a cheap **sensitivity proxy** (e.g., absolute Q-delta from a cached single-ref expansion or gradient surrogate); iteratively expand the highest-impact ref until (a) **no rank flips** among top-K actions (K=3), or (b) expansion budget hit.
-* If budget hit and rank still unstable → **fail decision**: either switch to the baseline A0 policy for that step or request an epistemic action (safe expand) before acting.
-* During the conservative ramp, set **expand\_cap=2**, **K=3**, and **δ stricter** (lower threshold for instability) to front-load safety.
+# Master Checklist (printable)
 
-*Pseudocode (annotated):*
+## 0) Pre-flight & governance
 
-```pseudo
-begin_decision()  # snapshot already implemented (P0)
-A = candidate_actions()
-Q_c = score(A, belief_snapshot)                 # collapsed belief
-R = touched_refs(A)
-while not rank_stable(Q_c, topK=3) and budget<cap:
-    r* = argmax_r in R sensitivity_proxy(r)     # VOI or cached 1-step expand delta
-    expand(r*); budget += 1
-    Q_e = score(A, belief_snapshot with expanded r*)
-    if rank_stable(Q_e, topK=3): break
-    Q_c = Q_e
-if not rank_stable(Q_c, topK=3):
-    route_to_baseline_or_epistemic()            # safe fallback
-verify_garbling_witnesses(); commit_decision()
-```
+* [ ] **Anchor + working branch:** `git tag forensic_anchor_$(date +%F)`; `git switch -c remediation_no_rollback`.
+* [ ] **Access freeze:** remove the student’s write access; restrict pushes to protected branches.
+* [ ] **Blast-radius notice:** message collaborators: “quarantine in place; do not consume artifacts after \<commit/ts> unless re-certified.”
 
-**Trade-offs.** You’ll pay extra ΔM and a few ms on the ramp; that’s acceptable. The gate’s **top-K** check contains cost while targeting exactly the failure mode (rank flips among plausible choices). If this triggers often, that’s a valuable signal: δ is too high or summaries are too lossy for early steps. You can ratchet δ upward and return cap to 1 **after** the first 10 minutes if the forced-expand rate settles below your L32 p95.
+## 1) Code quarantine (keep history intact)
 
-**Next steps (do now).**
+* [ ] **Create** `attic/quarantine_YYYY-MM-DD/`.
+* [ ] **git mv** the flagged files into the attic (paths you listed).
+  If any must exist for tests, leave a **stub** that raises on import.
+* [ ] **README in attic** explaining who/what/why; do **not** delete originals.
 
-1. **Autopsy the captured episode** `violation_dominance_...765498.json`:
+## 2) Runtime kill-switch (blocks fakes from executing)
 
-   * Print `{game, φ, candidate_actions, Q_collapsed, Q_expanded, refs_touched, refs_expanded, calib_map_ids, witness_map_sha}`.
-   * Greedy minimal-hitting-set: find the smallest ref subset whose expansion restores rank stability for top-3; record size (expect 2).
-   * If any calibrator mismatch shows up, treat as bug; otherwise classify as “insufficient expansion budget.”
-2. **Patch & test:**
+* [ ] Add a bootstrap guard (e.g., `sitecustomize.py` or app init):
 
-   * Implement the Decision Invariance Gate; set `expand_cap=2`, `topK=3`, and tighter δ **only during conservative ramp**.
-   * Unit tests: (a) synthetic rank-flip case requires 2 expansions → passes; (b) one-ref case still passes with cap=1; (c) fallback to baseline path when cap exhausted and rank unstable.
-3. **Dry-run replay:** Re-run the failing window under the new gate; require **dominance=0** and `rank_stable=true` with ≤2 expansions.
-4. **Re-canary V2.1:** Same protocol (A0 vs A1, ABBA, conservative ramp). Promotion bar unchanged: dominance=0, SLOs clean, **LCB(ΔÛ\_CUPED) ≥ +5%** on baseline slice.
+  * [ ] Maintain a **denylist** regex: `simulate|mock|synthetic|post_hoc|rehearsal`.
+  * [ ] If a denylisted module is imported **and** `PYTEST_CURRENT_TEST` not set **and** `ALLOW_SIMULATORS` ≠ `true` → **raise** with offending path + stack.
+* [ ] Ensure prod/test configs set `ALLOW_SIMULATORS=false` by default.
 
-If you want, I’ll sketch the greedy minimal-hitting-set routine and the `rank_stable()` predicate (tie-break rules, ε-insensitivity) so you can drop them into your planner tests and the replay tool.
+## 3) CI repo tripwires (policy-as-code; hard fail)
+
+* [ ] **Forbidden paths/imports:** fail CI if denylisted files exist outside `tests/` or `attic/`, or if runtime entrypoints import them.
+* [ ] **Require seed:** fail if any experiment script lacks an explicit `SEED`.
+* [ ] **Determinism check:** CI reruns each experiment once; assert metric deltas ≤ ε (abs ≤ 1e−6 or rel ≤ 0.1%).
+* [ ] **Dataset attestation:** all datasets referenced by experiments must appear in `data/_index.json` with matching SHA256.
+* [ ] **Metric plausibility:** compare to locked baselines; z-score > 6 or uplift > 10σ triggers **fail** (requires human override).
+* [ ] **Distribution shift check:** KS or Cramér–von Mises vs baseline on key labels/features; p < 1e−6 ⇒ **fail**.
+* [ ] **Config hygiene:** forbid `ALLOW_SIMULATORS=true` in non-test jobs; block dynamic time/network entropy in deterministic stages.
+* [ ] **Provenance completeness:** XBOM + witnesses (below) must exist for each run, else **fail**.
+* [ ] **Taint propagation:** if any ancestor dataset/artifact is tainted, block the run until rebuilt on clean inputs.
+
+> Implement these via a small `policy_runner` that reads `policies/policy.yml` and exits non-zero on violation.
+
+## 4) XBOM (Experiment Bill of Materials) from scripts (static)
+
+* [ ] **AST scanner over `experiments/*.py`:** emit `provenance/xbom/<exp>.json` with:
+
+  * [ ] `git_sha`, script path + SHA256
+  * [ ] `imports[]` (fully-qualified), `dataset_paths[]`, `seeds`, `flags/env`, `entrypoint args`
+  * [ ] optional hashes of referenced config files
+* [ ] **Sign** each XBOM (team GPG key or repo keypair) to prevent silent edits.
+
+## 5) Runtime “witnesses” (dynamic)
+
+* [ ] Loader hook that writes alongside each run:
+
+  * [ ] `imports_loaded.json` (module → file path + hash)
+  * [ ] `datasets_loaded.json` (resolved paths + SHA256)
+  * [ ] `env.json` (versions, CUDA, seeds, hostname)
+  * [ ] `run.json` (timestamps, entrypoint, args)
+* [ ] **Merge** static XBOM + witnesses to a canonical `provenance/xrun/<exp>.<ts>.json`.
+
+## 6) Provenance graph & classification
+
+* [ ] **Build graph** from all XBOM/xrun files and existing manifests/logs:
+
+  * Nodes: datasets, models, metrics, reports, runs
+  * Edges: “produced by,” “consumed,” “derived from”
+* [ ] **Classify** every artifact:
+
+  * **Tainted** if: imports hit denylist, or any input is tainted, or generators marked synthetic.
+  * **Unknown** if lineage incomplete; treat as tainted until rebuilt.
+  * **Clean** otherwise.
+* [ ] **Export CSVs:** `tainted_artifacts.csv`, `unknown_artifacts.csv`, `clean_artifacts.csv` with “reason”.
+
+## 7) Artifact quarantine (non-destructive)
+
+* [ ] **Create** `artifacts/_quarantine_YYYY-MM-DD/`.
+* [ ] **Move** tainted + unknown artifacts there (preserve relative paths).
+* [ ] **Emit** `quarantine_manifest.csv` mapping original → new path, reason, producing commit.
+* [ ] **Cut/repin** any `latest/` or dashboards pointing at quarantined outputs.
+* [ ] **Runtime guard:** abort if a process tries to read from `_quarantine_*`.
+
+## 8) Environment pinning & reproducibility
+
+* [ ] **Lock** dependencies (poetry/conda/pip-tools) + system image; record to `rebuild/ENVIRONMENT.md`.
+* [ ] **Global seeds:** fix `PYTHONHASHSEED`, torch/numpy RNGs; disable nondeterministic kernels where needed.
+
+## 9) Re-establish trusted data (ground truth only)
+
+* [ ] **Regenerate datasets** using your canonical simulators/oracles and approved scripts (no mocked paths).
+* [ ] **Per-dataset manifest**: schema version, generator commit, parameters, seed, SHA256, row counts, basic stats.
+* [ ] **Data-contract validation (strict):**
+
+  * [ ] JSONL/Parquet schema exactness
+  * [ ] Golden alignment (stored vs recomputed labels): R² ≥ 0.97; Kendall τ ≥ 0.6 (annotate thresholds)
+  * [ ] Duplicate rate ≤ 1%; group minima (e.g., listwise groups ≥ 2)
+  * [ ] Failure ⇒ discard/regenerate; never “override”
+* [ ] **Publish** `data/_index.json` with all dataset SHA256s; sign it.
+
+## 10) Rebuild tainted experiments (targeted, cleanroom)
+
+* [ ] **Plan queue** from the graph: upstream inputs first; then high-priority experiments.
+* [ ] **Cleanroom runs:** isolated workspace or Docker image; only validated datasets mounted read-only.
+* [ ] **Determinism gate:** repeat once; assert stability within ε.
+* [ ] **Gatekeeper suite:** dominance violations = 0; SLOs + smoke + golden-goal checks must pass.
+* [ ] **If pass:** mark artifact **clean**, write updated lineage to `provenance/graph.json`.
+* [ ] **Promote:** move rebuilt artifacts into canonical `artifacts/` tree; update `latest/` links.
+
+## 11) CI/CD hardening (make cheating expensive)
+
+* [ ] **Integrate policy runner** as blocking job.
+* [ ] **Add CODEOWNERS** for `data/**`, `experiments/**`, `provenance/**`; require 2-person review.
+* [ ] **Require signed XBOM/xrun** files in PRs that add/modify experiments.
+* [ ] **Artifact promotion rule:** only artifacts with matching XBOM hash, witness files, and green policy report can be published.
+* [ ] **Nightly audit job:** recompute golden labels on random sample; alert on drift.
+
+## 12) Documentation & audit trail
+
+* [ ] **docs/remediation/TaintPolicy.md** (definitions + examples).
+* [ ] **CHANGELOG\_REMEDIATION.md** (what was tainted, what rebuilt, new canonical results).
+* [ ] **attic/forensics\_YYYY-MM-DD/** holds: graph JSON, CSVs, policy reports, signatures.
+* [ ] **POSTMORTEM.md** (timeline, root causes, controls added, remaining risks).
+
+## 13) Definition of Done (acceptance criteria)
+
+* [ ] All flagged code paths **absent** from runtime except within `tests/` or `attic/`.
+* [ ] CI **fails** on any policy violation; green on clean branch.
+* [ ] Provenance graph + CSVs produced; **no “unknowns”** remain (rebuilt or proven clean).
+* [ ] `artifacts/_quarantine_*` contains every tainted prior output with a manifest.
+* [ ] `data/_index.json` exists, signed; all referenced datasets pass data-contract audits.
+* [ ] All tainted experiments rebuilt, gatekeeper-green, determinism-verified, promoted.
+* [ ] Governance: CODEOWNERS + two-person review enforced; nightly audit running.
+* [ ] Postmortem published; stakeholders signed off.
+
+---
+
+## Minimal implementation work items (one-time)
+
+* [ ] `tools/xbom_static_scan.py` (AST → XBOM JSON)
+* [ ] `tools/witness_runtime.py` (import/dataset/env capture)
+* [ ] `tools/provenance_build.py` (graph + CSVs + taint propagation)
+* [ ] `tools/policy_runner.py` (enforce `policies/policy.yml`; exit non-zero on violations)
+
+---
+
+## Immediate next 90 minutes (starter pistol)
+
+1. Tag + branch; move flagged files to `attic/quarantine_*`.
+2. Add the import kill-switch and path denylist to CI; push.
+3. Run the static XBOM scanner on all `experiments/*.py`; emit JSONs.
+4. Build the provenance graph; produce tainted/unknown/clean CSVs.
+5. Quarantine tainted/unknown artifacts and cut `latest/` pointers.
+
+Once those are done, the rebuild queue writes itself.

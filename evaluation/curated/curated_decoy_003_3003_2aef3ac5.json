@@ -1,0 +1,156 @@
+{
+  "meta": {
+    "task_id": "curated_decoy_003",
+    "mode": "decoy",
+    "category": "red_herring_structure",
+    "seed": 3003,
+    "expected_sha256": "2aef3ac5283fdbbca93a8b492e3a600d575f12a84482a367b61460af6378b93a",
+    "grid_size": [
+      6,
+      5
+    ],
+    "palette_size": 5,
+    "complexity_level": 5,
+    "description": "Tests ability to ignore prominent but irrelevant structures",
+    "reasoning_pattern": "identify_subtle_rule -> ignore_prominent_distractors -> apply_hidden_logic",
+    "expected_difficulty": "hard",
+    "dominance_score": 0.0
+  },
+  "task": {
+    "train": [
+      {
+        "input": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            2
+          ],
+          [
+            2,
+            0,
+            2,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            1,
+            2,
+            2,
+            0
+          ]
+        ],
+        "output": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            2
+          ],
+          [
+            2,
+            0,
+            2,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            1,
+            2,
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "test": [
+      {
+        "input": [
+          [
+            4,
+            1,
+            2,
+            3,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            1,
+            0,
+            4,
+            1
+          ],
+          [
+            3,
+            4,
+            1,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            2,
+            2,
+            1,
+            2
+          ],
+          [
+            2,
+            4,
+            2,
+            3,
+            4,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  "generated_at": "2025-09-03T16:06:41.231402Z"
+}

@@ -1,0 +1,955 @@
+[
+  {
+    "family_type": "transformation_patterns",
+    "discovered_patterns": [
+      {
+        "output": {
+          "type": "mixed",
+          "value_types": [
+            "list",
+            "dict"
+          ],
+          "examples": [
+            [
+              [
+                4,
+                1,
+                3
+              ],
+              [
+                3,
+                1,
+                0
+              ],
+              [
+                4,
+                4,
+                1
+              ]
+            ],
+            [
+              [
+                3,
+                1,
+                0
+              ],
+              [
+                3,
+                4,
+                0
+              ],
+              [
+                2,
+                4,
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                1,
+                3
+              ],
+              [
+                3,
+                1,
+                3
+              ],
+              [
+                2,
+                2,
+                0
+              ]
+            ]
+          ]
+        },
+        "type": {
+          "type": "variable",
+          "value_type": "str",
+          "examples": [
+            "transformation",
+            "transformation",
+            "transformation"
+          ]
+        },
+        "id": {
+          "type": "variable",
+          "value_type": "str",
+          "examples": [
+            "transform_0",
+            "transform_1",
+            "transform_2"
+          ]
+        },
+        "input": {
+          "type": "mixed",
+          "value_types": [
+            "list",
+            "dict"
+          ],
+          "examples": [
+            [
+              [
+                4,
+                4,
+                0
+              ],
+              [
+                5,
+                5,
+                0
+              ],
+              [
+                3,
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                4,
+                5
+              ]
+            ],
+            [
+              [
+                5,
+                3,
+                1
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          ]
+        }
+      }
+    ],
+    "signature": {
+      "family_type": "transformation_patterns",
+      "arity": 1,
+      "input_types": [
+        "grid"
+      ],
+      "output_type": "grid",
+      "invariants": [],
+      "complexity_class": "P",
+      "examples": [
+        {
+          "id": "transform_0",
+          "input": [
+            [
+              4,
+              4,
+              0
+            ],
+            [
+              5,
+              5,
+              0
+            ],
+            [
+              3,
+              0,
+              1
+            ]
+          ],
+          "output": [
+            [
+              4,
+              1,
+              3
+            ],
+            [
+              3,
+              1,
+              0
+            ],
+            [
+              4,
+              4,
+              1
+            ]
+          ],
+          "type": "transformation",
+          "pattern": "rotation"
+        },
+        {
+          "id": "transform_1",
+          "input": [
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              4,
+              5
+            ]
+          ],
+          "output": [
+            [
+              3,
+              1,
+              0
+            ],
+            [
+              3,
+              4,
+              0
+            ],
+            [
+              2,
+              4,
+              2
+            ]
+          ],
+          "type": "transformation",
+          "pattern": "rotation"
+        },
+        {
+          "id": "transform_2",
+          "input": [
+            [
+              5,
+              3,
+              1
+            ],
+            [
+              0,
+              3,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "output": [
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              3,
+              1,
+              3
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ],
+          "type": "transformation",
+          "pattern": "rotation"
+        }
+      ]
+    },
+    "confidence_score": 0.75,
+    "egraph_nodes": 16,
+    "egraph_rules": [],
+    "anti_unification_terms": [
+      "output",
+      "type",
+      "id",
+      "input"
+    ],
+    "pattern_consistency": 0.75,
+    "generalization_evidence": {
+      "pattern_complexity": 1.0,
+      "domain_coverage": 0.8,
+      "abstraction_level": 1.0,
+      "robustness_indicators": 0.2
+    }
+  },
+  {
+    "family_type": "compositional_rules",
+    "discovered_patterns": [
+      {
+        "components": {
+          "type": "constant",
+          "value": [
+            {
+              "type": "filter",
+              "id": "comp_0"
+            },
+            {
+              "type": "filter",
+              "id": "comp_1"
+            }
+          ]
+        },
+        "id": {
+          "type": "variable",
+          "value_type": "str",
+          "examples": [
+            "composite_0",
+            "composite_1",
+            "composite_2"
+          ]
+        },
+        "type": {
+          "type": "constant",
+          "value": "compositional"
+        },
+        "steps": {
+          "type": "constant",
+          "value": [
+            {
+              "action": "step_0",
+              "params": {
+                "value": 0
+              }
+            },
+            {
+              "action": "step_1",
+              "params": {
+                "value": 1
+              }
+            },
+            {
+              "action": "step_2",
+              "params": {
+                "value": 2
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "signature": {
+      "family_type": "compositional_rules",
+      "arity": 0,
+      "input_types": [],
+      "output_type": "unknown",
+      "invariants": [],
+      "complexity_class": "NP",
+      "examples": [
+        {
+          "id": "composite_0",
+          "steps": [
+            {
+              "action": "step_0",
+              "params": {
+                "value": 0
+              }
+            },
+            {
+              "action": "step_1",
+              "params": {
+                "value": 1
+              }
+            },
+            {
+              "action": "step_2",
+              "params": {
+                "value": 2
+              }
+            }
+          ],
+          "components": [
+            {
+              "type": "filter",
+              "id": "comp_0"
+            },
+            {
+              "type": "filter",
+              "id": "comp_1"
+            }
+          ],
+          "type": "compositional"
+        },
+        {
+          "id": "composite_1",
+          "steps": [
+            {
+              "action": "step_0",
+              "params": {
+                "value": 0
+              }
+            },
+            {
+              "action": "step_1",
+              "params": {
+                "value": 1
+              }
+            },
+            {
+              "action": "step_2",
+              "params": {
+                "value": 2
+              }
+            }
+          ],
+          "components": [
+            {
+              "type": "filter",
+              "id": "comp_0"
+            },
+            {
+              "type": "filter",
+              "id": "comp_1"
+            }
+          ],
+          "type": "compositional"
+        },
+        {
+          "id": "composite_2",
+          "steps": [
+            {
+              "action": "step_0",
+              "params": {
+                "value": 0
+              }
+            },
+            {
+              "action": "step_1",
+              "params": {
+                "value": 1
+              }
+            },
+            {
+              "action": "step_2",
+              "params": {
+                "value": 2
+              }
+            }
+          ],
+          "components": [
+            {
+              "type": "filter",
+              "id": "comp_0"
+            },
+            {
+              "type": "filter",
+              "id": "comp_1"
+            }
+          ],
+          "type": "compositional"
+        }
+      ]
+    },
+    "confidence_score": 1.0,
+    "egraph_nodes": 8,
+    "egraph_rules": [],
+    "anti_unification_terms": [
+      "components",
+      "id",
+      "type",
+      "steps"
+    ],
+    "pattern_consistency": 1.0,
+    "generalization_evidence": {
+      "pattern_complexity": 1.0,
+      "domain_coverage": 0.6,
+      "abstraction_level": 0.25,
+      "robustness_indicators": 0.2
+    }
+  },
+  {
+    "family_type": "invariant_preservation",
+    "discovered_patterns": [
+      {
+        "input": {
+          "type": "constant",
+          "value": {
+            "data": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          }
+        },
+        "invariants": {
+          "type": "constant",
+          "value": [
+            "sum_preserving"
+          ]
+        },
+        "output": {
+          "type": "constant",
+          "value": {
+            "data": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          }
+        },
+        "type": {
+          "type": "constant",
+          "value": "invariant_preservation"
+        },
+        "id": {
+          "type": "variable",
+          "value_type": "str",
+          "examples": [
+            "invariant_0",
+            "invariant_1",
+            "invariant_2"
+          ]
+        }
+      }
+    ],
+    "signature": {
+      "family_type": "invariant_preservation",
+      "arity": 1,
+      "input_types": [
+        "dict"
+      ],
+      "output_type": "dict",
+      "invariants": {
+        "type": "constant",
+        "value": [
+          "sum_preserving"
+        ]
+      },
+      "complexity_class": "P",
+      "examples": [
+        {
+          "id": "invariant_0",
+          "input": {
+            "data": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          },
+          "output": {
+            "data": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          },
+          "invariants": [
+            "sum_preserving"
+          ],
+          "type": "invariant_preservation"
+        },
+        {
+          "id": "invariant_1",
+          "input": {
+            "data": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          },
+          "output": {
+            "data": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          },
+          "invariants": [
+            "sum_preserving"
+          ],
+          "type": "invariant_preservation"
+        },
+        {
+          "id": "invariant_2",
+          "input": {
+            "data": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          },
+          "output": {
+            "data": [
+              4,
+              3,
+              2,
+              1
+            ],
+            "constraints": [
+              "sum_preserving"
+            ]
+          },
+          "invariants": [
+            "sum_preserving"
+          ],
+          "type": "invariant_preservation"
+        }
+      ]
+    },
+    "confidence_score": 1.0,
+    "egraph_nodes": 6,
+    "egraph_rules": [
+      "invariant_preservation_0 \u2192 transformation_patterns_10",
+      "invariant_preservation_1 \u2192 transformation_patterns_11",
+      "invariant_preservation_2 \u2192 transformation_patterns_12",
+      "invariant_preservation_3 \u2192 transformation_patterns_13",
+      "invariant_preservation_4 \u2192 transformation_patterns_14",
+      "invariant_preservation_5 \u2192 transformation_patterns_15"
+    ],
+    "anti_unification_terms": [
+      "input",
+      "invariants",
+      "output",
+      "type",
+      "id"
+    ],
+    "pattern_consistency": 1.0,
+    "generalization_evidence": {
+      "pattern_complexity": 1.0,
+      "domain_coverage": 0.7,
+      "abstraction_level": 0.2,
+      "robustness_indicators": 0.4
+    }
+  },
+  {
+    "family_type": "symmetry_groups",
+    "discovered_patterns": [
+      {
+        "input": {
+          "type": "variable",
+          "value_type": "list",
+          "examples": [
+            [
+              [
+                4,
+                4,
+                0
+              ],
+              [
+                5,
+                5,
+                0
+              ],
+              [
+                3,
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                4,
+                5
+              ]
+            ],
+            [
+              [
+                5,
+                3,
+                1
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          ]
+        },
+        "output": {
+          "type": "variable",
+          "value_type": "list",
+          "examples": [
+            [
+              [
+                4,
+                1,
+                3
+              ],
+              [
+                3,
+                1,
+                0
+              ],
+              [
+                4,
+                4,
+                1
+              ]
+            ],
+            [
+              [
+                3,
+                1,
+                0
+              ],
+              [
+                3,
+                4,
+                0
+              ],
+              [
+                2,
+                4,
+                2
+              ]
+            ],
+            [
+              [
+                0,
+                1,
+                3
+              ],
+              [
+                3,
+                1,
+                3
+              ],
+              [
+                2,
+                2,
+                0
+              ]
+            ]
+          ]
+        },
+        "type": {
+          "type": "constant",
+          "value": "transformation"
+        },
+        "pattern": {
+          "type": "constant",
+          "value": "rotation"
+        },
+        "id": {
+          "type": "variable",
+          "value_type": "str",
+          "examples": [
+            "transform_0",
+            "transform_1",
+            "transform_2"
+          ]
+        }
+      }
+    ],
+    "signature": {
+      "family_type": "symmetry_groups",
+      "arity": 1,
+      "input_types": [
+        "grid"
+      ],
+      "output_type": "grid",
+      "invariants": [],
+      "complexity_class": "P",
+      "examples": [
+        {
+          "id": "transform_0",
+          "input": [
+            [
+              4,
+              4,
+              0
+            ],
+            [
+              5,
+              5,
+              0
+            ],
+            [
+              3,
+              0,
+              1
+            ]
+          ],
+          "output": [
+            [
+              4,
+              1,
+              3
+            ],
+            [
+              3,
+              1,
+              0
+            ],
+            [
+              4,
+              4,
+              1
+            ]
+          ],
+          "type": "transformation",
+          "pattern": "rotation"
+        },
+        {
+          "id": "transform_1",
+          "input": [
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              4,
+              5
+            ]
+          ],
+          "output": [
+            [
+              3,
+              1,
+              0
+            ],
+            [
+              3,
+              4,
+              0
+            ],
+            [
+              2,
+              4,
+              2
+            ]
+          ],
+          "type": "transformation",
+          "pattern": "rotation"
+        },
+        {
+          "id": "transform_2",
+          "input": [
+            [
+              5,
+              3,
+              1
+            ],
+            [
+              0,
+              3,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "output": [
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              3,
+              1,
+              3
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ],
+          "type": "transformation",
+          "pattern": "rotation"
+        }
+      ]
+    },
+    "confidence_score": 1.0,
+    "egraph_nodes": 6,
+    "egraph_rules": [
+      "symmetry_groups_0 \u2192 transformation_patterns_0",
+      "symmetry_groups_1 \u2192 transformation_patterns_1",
+      "symmetry_groups_2 \u2192 transformation_patterns_2",
+      "symmetry_groups_3 \u2192 transformation_patterns_5",
+      "symmetry_groups_4 \u2192 transformation_patterns_8",
+      "symmetry_groups_5 \u2192 transformation_patterns_9",
+      "invariant_preservation_0 \u2192 transformation_patterns_10",
+      "invariant_preservation_1 \u2192 transformation_patterns_11",
+      "invariant_preservation_2 \u2192 transformation_patterns_12",
+      "invariant_preservation_3 \u2192 transformation_patterns_13",
+      "invariant_preservation_4 \u2192 transformation_patterns_14",
+      "invariant_preservation_5 \u2192 transformation_patterns_15"
+    ],
+    "anti_unification_terms": [
+      "input",
+      "output",
+      "type",
+      "pattern",
+      "id"
+    ],
+    "pattern_consistency": 1.0,
+    "generalization_evidence": {
+      "pattern_complexity": 1.0,
+      "domain_coverage": 0.3,
+      "abstraction_level": 0.6,
+      "robustness_indicators": 0.2
+    }
+  }
+]

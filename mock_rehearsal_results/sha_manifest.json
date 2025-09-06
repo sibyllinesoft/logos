@@ -1,0 +1,18 @@
+{
+  "commit_sha": "17a2dfc5",
+  "timestamp": "2025-09-03T20:03:19.688100",
+  "demo_id": "prize_rehearsal_20250903_200319",
+  "pass_at_2": 0.84,
+  "runtime_seconds": 521.4894325259581,
+  "runtime_budget_pct": 1.6095352855739449,
+  "cost_usd": 1.6430647614388663,
+  "gates_status": {
+    "pass_at_2_gate": true,
+    "runtime_gate": true,
+    "dominance_gate": true,
+    "cost_gate": true
+  },
+  "submission_ready": true,
+  "task_count": 25,
+  "successful_tasks": 21
+}

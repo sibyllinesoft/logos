@@ -1,0 +1,50 @@
+# VOI Labels Doubly-Robust Configuration
+# Configuration for R1 - Doubly-Robust VOI Computation
+
+version: "dr_r1"
+description: "Doubly-robust off-policy VOI estimation with comprehensive filtering"
+
+# Filtering parameters
+filtering:
+  min_ess: 20                    # Minimum effective sample size
+  max_ambiguity: 0.02           # Maximum importance weight coefficient of variation
+  winsorize_percentile: 0.01    # Winsorization percentile for outcome tails
+  min_observations: 1000        # Minimum observations per state group
+
+# Doubly-robust estimation
+estimation:
+  enable_importance_sampling: true
+  enable_outcome_model: true
+  bias_correction: true
+  
+  # Outcome model parameters
+  outcome_model:
+    type: "mlp_regressor"
+    hidden_layers: [64, 32]
+    activation: "relu"
+    solver: "adam"
+    alpha: 0.001
+    max_iter: 1000
+    early_stopping: true
+    validation_fraction: 0.2
+    random_state: 42
+
+# Validation parameters
+validation:
+  monte_carlo_reference: "artifacts/monte_carlo_voi.json"
+  compute_calibration: true
+  calibration_bins: 10
+
+# Acceptance criteria
+acceptance_criteria:
+  tau_kendall_min: 0.6          # Kendall's tau with exact ΔRisk
+  rmse_baseline_ratio_max: 1.0  # RMSE vs baseline (≤ baseline)
+  ece_max: 0.03                 # Expected Calibration Error
+  min_coverage: 0.85            # Minimum state coverage
+
+# Output configuration
+outputs:
+  save_diagnostics: true
+  save_per_state_estimates: true
+  save_importance_weights: true
+  generate_plots: true

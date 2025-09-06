@@ -1,0 +1,298 @@
+{
+  "meta": {
+    "build": {
+      "configs": "full-test-config",
+      "kernel": "arc-test-v2.1",
+      "scripts": "comprehensive-scripts"
+    },
+    "duration_ticks": 60,
+    "gc_threshold": 1000,
+    "grid_h": 6,
+    "grid_w": 6,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "seed": 456,
+    "sha256": "3274020a6cc3a7ce1aa2a1f9021b830a7b25a0bb1b81945c6fa7fccea3970c54",
+    "task_id": "test_full_003"
+  },
+  "timeline": [
+    {
+      "grid": [
+        [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          2,
+          2,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          3,
+          3,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          3,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          2,
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      "op": "initGrid",
+      "t": 0
+    },
+    {
+      "op": "hypothesis",
+      "t": 5,
+      "topk": [
+        {
+          "cred": 0.9,
+          "mdl": 1.8,
+          "prog": "rotate_180"
+        },
+        {
+          "cred": 0.7,
+          "mdl": 2.2,
+          "prog": "flip_vertical"
+        },
+        {
+          "cred": 0.4,
+          "mdl": 2.8,
+          "prog": "mirror_diagonal"
+        }
+      ]
+    },
+    {
+      "bars": [
+        [
+          "symmetry_analysis",
+          0.8
+        ],
+        [
+          "rotation_detection",
+          0.6
+        ],
+        [
+          "edge_patterns",
+          0.4
+        ],
+        [
+          "color_distribution",
+          0.2
+        ]
+      ],
+      "op": "voi",
+      "t": 15
+    },
+    {
+      "event": "expand",
+      "op": "crm",
+      "reason": "low_confidence_threshold",
+      "ref": "hypothesis_set_1",
+      "t": 25
+    },
+    {
+      "forced_expand_rate": 0.25,
+      "op": "memory",
+      "pressure": 0.65,
+      "t": 30
+    },
+    {
+      "op": "gridPatch",
+      "patch": [
+        [
+          0,
+          0,
+          3
+        ],
+        [
+          5,
+          5,
+          3
+        ],
+        [
+          2,
+          3,
+          0
+        ],
+        [
+          3,
+          2,
+          0
+        ]
+      ],
+      "t": 40
+    },
+    {
+      "dominance_margin": 0.22,
+      "ece_bin": [
+        0.08,
+        25
+      ],
+      "op": "safety",
+      "t": 50
+    },
+    {
+      "event": "collapse",
+      "op": "crm",
+      "reason": "resource_optimization",
+      "ref": "memory_context_2",
+      "t": 55
+    },
+    {
+      "grid": [
+        [
+          3,
+          3,
+          1,
+          1,
+          3,
+          3
+        ],
+        [
+          3,
+          1,
+          2,
+          2,
+          1,
+          3
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          3,
+          1,
+          2,
+          2,
+          1,
+          3
+        ],
+        [
+          3,
+          3,
+          1,
+          1,
+          3,
+          3
+        ]
+      ],
+      "op": "commit",
+      "result": "correct",
+      "t": 60
+    }
+  ],
+  "train_pairs": [
+    {
+      "in": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "out": [
+        [
+          4,
+          3
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "in": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "out": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ]
+    }
+  ],
+  "version": "arc-replay/1.0"
+}

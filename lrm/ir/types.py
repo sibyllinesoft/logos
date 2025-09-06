@@ -1,12 +1,13 @@
 """
-V9 CRM IR Types and AST Nodes
+V11 CRM IR Types and AST Nodes with Human-Prior Integration
 SEED=1337 for all randomness
 """
 
 from dataclasses import dataclass
-from typing import Any, List, Union, Optional, Dict
+from typing import Any, List, Union, Optional, Dict, Tuple
 from abc import ABC
 import time
+import hashlib
 
 
 # Base IR node types
@@ -40,6 +41,71 @@ class Path(IRNode):
 
     def __str__(self):
         return ".".join(self.segments)
+
+
+# V11 Human-Prior Integration: Human guidance as read-only evidence
+@dataclass
+class HumanPrior(IRNode):
+    """
+    Human guidance provided as read-only evidence for ARC reasoning.
+    
+    V11 Integration: Human priors are evidence only - they cannot directly
+    modify world state but can influence action ranking through Q-value scoring.
+    
+    Safety Requirements:
+    - Dominance=0: No action can dominate purely due to hint presence
+    - Rank stability: Decision must be stable with/without hint consideration
+    - Read-only: Human priors cannot trigger world actions directly
+    """
+    
+    hint_id: str  # Unique identifier for this hint
+    content: IRNode  # The actual hint content (s-expression)
+    confidence: float  # Human confidence in the hint [0.0, 1.0]
+    scope: List[str]  # Which aspects this hint applies to
+    timestamp: float  # When this hint was provided
+    source: str  # Source identifier (for audit trail)
+    wit: str  # SHA256 witness hash for verification
+    
+    def __post_init__(self):
+        """Generate witness hash if not provided."""
+        if not self.wit:
+            content_str = f"{self.hint_id}:{self.content}:{self.confidence}:{self.timestamp}"
+            self.wit = hashlib.sha256(content_str.encode()).hexdigest()
+    
+    def is_applicable_to(self, context: Dict[str, Any]) -> bool:
+        """
+        Check if this human prior is applicable to the given context.
+        
+        Args:
+            context: Current reasoning context
+            
+        Returns:
+            True if hint should be considered in current context
+        """
+        if not self.scope:
+            return True  # Global hint
+        
+        # Check if any scope element matches context keys
+        context_keys = set(context.keys())
+        scope_set = set(self.scope)
+        return len(context_keys.intersection(scope_set)) > 0
+    
+    def get_evidence_strength(self) -> float:
+        """
+        Calculate evidence strength for Bayesian integration.
+        
+        Returns:
+            Evidence strength based on confidence and recency
+        """
+        # Base strength from confidence
+        base_strength = self.confidence
+        
+        # Decay based on age (optional time-based decay)
+        current_time = time.time()
+        age_hours = (current_time - self.timestamp) / 3600.0
+        decay_factor = max(0.1, 1.0 - (age_hours * 0.01))  # 1% decay per hour
+        
+        return base_strength * decay_factor
 
 
 # V9 Hardening: Collapse provenance tracking
@@ -166,8 +232,61 @@ class GCSweepAction(Action):
     policy: str  # 'periodic' or 'on_pressure'
 
 
+# V11 Human-Prior Integration: Epistemic action for consulting human guidance
+@dataclass
+class ConsultPriorAction(Action):
+    """
+    Epistemic action to consult human prior guidance.
+    
+    V11 Integration: This is a pure epistemic action that requests the system
+    to consider human priors in the current reasoning context. It does not
+    directly modify world state but influences evidence integration.
+    
+    Safety Requirements:
+    - Must be validated through Decision-Invariance Gate
+    - Cannot cause dominance violations
+    - Must maintain rank stability when applied
+    """
+    
+    context: Dict[str, Any]  # Current reasoning context
+    scope_filter: Optional[List[str]] = None  # Filter hints by scope
+    confidence_threshold: float = 0.0  # Minimum confidence to consider
+    max_hints: int = 5  # Maximum number of hints to consider
+    
+    def get_applicable_priors(self, available_priors: List[HumanPrior]) -> List[HumanPrior]:
+        """
+        Get human priors applicable to this consultation request.
+        
+        Args:
+            available_priors: Available human priors in the system
+            
+        Returns:
+            List of applicable priors sorted by relevance
+        """
+        applicable = []
+        
+        for prior in available_priors:
+            # Check confidence threshold
+            if prior.confidence < self.confidence_threshold:
+                continue
+            
+            # Check scope filter
+            if self.scope_filter and not any(scope in prior.scope for scope in self.scope_filter):
+                continue
+            
+            # Check context applicability
+            if prior.is_applicable_to(self.context):
+                applicable.append(prior)
+        
+        # Sort by evidence strength (confidence * recency)
+        applicable.sort(key=lambda p: p.get_evidence_strength(), reverse=True)
+        
+        # Limit to max_hints
+        return applicable[:self.max_hints]
+
+
 # Type unions for pattern matching
-IRNodeType = Union[Atom, List_, Ref, Path, Action, CollapseProvenance]
+IRNodeType = Union[Atom, List_, Ref, Path, Action, CollapseProvenance, HumanPrior]
 CRMAction = Union[
     CollapseAction,
     ExpandAction,
@@ -175,6 +294,7 @@ CRMAction = Union[
     QueryAction,
     GCMarkAction,
     GCSweepAction,
+    ConsultPriorAction,
 ]
 
 # Constants for validation
@@ -196,6 +316,7 @@ def is_crm_action(node: IRNode) -> bool:
             QueryAction,
             GCMarkAction,
             GCSweepAction,
+            ConsultPriorAction,
         ),
     )
 
@@ -209,6 +330,7 @@ def get_action_type(action: Action) -> str:
         QueryAction: "query",
         GCMarkAction: "gc-mark",
         GCSweepAction: "gc-sweep",
+        ConsultPriorAction: "consult-prior",
     }
     return action_map.get(type(action), "unknown")
 
@@ -295,3 +417,145 @@ def validate_ref_garbling(ref: Ref) -> Dict[str, Any]:
         "collapse_policy": ref.collapse_provenance.collapse_policy,
         "message": f"Garbling {'valid' if is_valid else 'invalid'}",
     }
+
+
+# V11 Human-Prior Integration Utility Functions
+
+def create_human_prior(
+    hint_id: str,
+    content: IRNode,
+    confidence: float,
+    scope: List[str],
+    source: str = "human"
+) -> HumanPrior:
+    """
+    Create a human prior with automatic witness generation.
+    
+    Args:
+        hint_id: Unique identifier for the hint
+        content: The hint content as an s-expression
+        confidence: Human confidence level [0.0, 1.0]
+        scope: Scope of applicability
+        source: Source identifier for audit
+        
+    Returns:
+        HumanPrior instance with computed witness hash
+    """
+    return HumanPrior(
+        hint_id=hint_id,
+        content=content,
+        confidence=confidence,
+        scope=scope,
+        timestamp=time.time(),
+        source=source,
+        wit=""  # Will be auto-generated in __post_init__
+    )
+
+
+def validate_human_prior(prior: HumanPrior) -> Dict[str, Any]:
+    """
+    Validate human prior for safety and integrity.
+    
+    Args:
+        prior: HumanPrior to validate
+        
+    Returns:
+        Validation result with status and details
+    """
+    issues = []
+    
+    # Check confidence bounds
+    if not (0.0 <= prior.confidence <= 1.0):
+        issues.append("Confidence must be in [0.0, 1.0]")
+    
+    # Check hint_id is non-empty
+    if not prior.hint_id or not prior.hint_id.strip():
+        issues.append("hint_id cannot be empty")
+    
+    # Check timestamp is reasonable (not too far in future)
+    current_time = time.time()
+    if prior.timestamp > current_time + 3600:  # 1 hour tolerance
+        issues.append("Timestamp cannot be more than 1 hour in the future")
+    
+    # Verify witness hash
+    content_str = f"{prior.hint_id}:{prior.content}:{prior.confidence}:{prior.timestamp}"
+    expected_hash = hashlib.sha256(content_str.encode()).hexdigest()
+    if prior.wit != expected_hash:
+        issues.append(f"Invalid witness hash: expected {expected_hash}, got {prior.wit}")
+    
+    return {
+        "valid": len(issues) == 0,
+        "issues": issues,
+        "hint_id": prior.hint_id,
+        "confidence": prior.confidence,
+        "evidence_strength": prior.get_evidence_strength()
+    }
+
+
+def create_consult_prior_action(
+    context: Dict[str, Any],
+    scope_filter: Optional[List[str]] = None,
+    confidence_threshold: float = 0.0,
+    max_hints: int = 5
+) -> ConsultPriorAction:
+    """
+    Create a consult-prior epistemic action.
+    
+    Args:
+        context: Current reasoning context
+        scope_filter: Optional scope filter for hints
+        confidence_threshold: Minimum confidence threshold
+        max_hints: Maximum number of hints to consider
+        
+    Returns:
+        ConsultPriorAction instance
+    """
+    return ConsultPriorAction(
+        context=context,
+        scope_filter=scope_filter,
+        confidence_threshold=confidence_threshold,
+        max_hints=max_hints
+    )
+
+
+def is_epistemic_action(action: Action) -> bool:
+    """
+    Check if action is purely epistemic (no world state changes).
+    
+    Args:
+        action: Action to check
+        
+    Returns:
+        True if action is epistemic-only
+    """
+    return isinstance(action, (QueryAction, ConsultPriorAction))
+
+
+def extract_human_priors_from_context(context: Dict[str, Any]) -> List[HumanPrior]:
+    """
+    Extract HumanPrior instances from reasoning context.
+    
+    Args:
+        context: Reasoning context that may contain human priors
+        
+    Returns:
+        List of HumanPrior instances found in context
+    """
+    priors = []
+    
+    # Look for priors in various context keys
+    for key, value in context.items():
+        if isinstance(value, HumanPrior):
+            priors.append(value)
+        elif isinstance(value, list):
+            for item in value:
+                if isinstance(item, HumanPrior):
+                    priors.append(item)
+        elif isinstance(value, dict) and "human_priors" in value:
+            human_prior_list = value["human_priors"]
+            if isinstance(human_prior_list, list):
+                for prior in human_prior_list:
+                    if isinstance(prior, HumanPrior):
+                        priors.append(prior)
+    
+    return priors

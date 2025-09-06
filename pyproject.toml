@@ -3,6 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
+license = { file = "LICENSE" }
 name = "logos"
 version = "1.0.0"
 description = "Constrained S-Expression Agent System"
@@ -118,7 +119,7 @@ exclude_lines = [
     "raise NotImplementedError",
     "if 0:",
     "if __name__ == .__main__.:",
-    "class .*\bProtocol\):",
+    "class .*\\bProtocol\\):",
     "@(abc\.)?abstractmethod",
 ]
 

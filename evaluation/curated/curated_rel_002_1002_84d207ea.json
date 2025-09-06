@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "task_id": "curated_rel_002",
+    "mode": "relational",
+    "category": "logical_conjunction",
+    "seed": 1002,
+    "expected_sha256": "84d207ea5a8e2379930ac84aebd738714249a57b351655670951aa3c80999663",
+    "grid_size": [
+      4,
+      4
+    ],
+    "palette_size": 3,
+    "complexity_level": 3,
+    "description": "Tests logical AND operations between pattern layers",
+    "reasoning_pattern": "layer_A AND layer_B -> combined_output",
+    "expected_difficulty": "medium",
+    "dominance_score": 0.0
+  },
+  "task": {
+    "train": [
+      {
+        "input": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ],
+        "output": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "test": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "generated_at": "2025-09-03T16:06:41.153563Z"
+}

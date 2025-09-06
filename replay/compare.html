@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARC Trace Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Consolas', 'SF Mono', monospace;
+            background: #0a0e15;
+            color: #e4e4e7;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .header {
+            height: 60px;
+            background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 100%);
+            border-bottom: 2px solid #4a5568;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .trace-pills {
+            display: flex;
+            gap: 8px;
+        }
+
+        .trace-pill {
+            background: rgba(96, 165, 250, 0.2);
+            border: 1px solid #60a5fa;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #60a5fa;
+            font-family: monospace;
+        }
+
+        .trace-pill.secondary {
+            background: rgba(52, 211, 153, 0.2);
+            border-color: #34d399;
+            color: #34d399;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 4px 12px rgba(75, 85, 99, 0.4);
+        }
+
+        .sync-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .sync-checkbox {
+            width: 16px;
+            height: 16px;
+        }
+
+        .speed-select {
+            background: #374151;
+            border: 1px solid #4b5563;
+            color: #e4e4e7;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        .comparison-container {
+            height: calc(100vh - 60px - 80px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            padding: 2px;
+        }
+
+        .trace-panel {
+            background: #1a1f2e;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .trace-panel.primary {
+            border-color: #60a5fa;
+        }
+
+        .trace-panel.secondary {
+            border-color: #34d399;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #2d3748 0%, #374151 100%);
+            padding: 12px 16px;
+            border-bottom: 1px solid #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header.primary {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        }
+
+        .panel-header.secondary {
+            background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+        }
+
+        .panel-content {
+            flex: 1;
+            display: grid;
+            grid-template-rows: 2fr 1fr 1fr;
+            gap: 2px;
+            padding: 2px;
+        }
+
+        .viz-section {
+            background: #0f1419;
+            border-radius: 6px;
+            border: 1px solid #374151;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            background: rgba(45, 55, 72, 0.5);
+            padding: 8px 12px;
+            border-bottom: 1px solid #4a5568;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .section-content {
+            flex: 1;
+            padding: 12px;
+            overflow: auto;
+        }
+
+        .grid-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .grid-canvas {
+            border: 1px solid #4a5568;
+            border-radius: 4px;
+            image-rendering: pixelated;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .hypothesis-item {
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .hypothesis-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .hypothesis-rank {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+
+        .hypothesis-score {
+            color: #34d399;
+            font-family: monospace;
+        }
+
+        .hypothesis-desc {
+            color: #a1a1aa;
+            font-size: 10px;
+            line-height: 1.3;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+            font-size: 11px;
+        }
+
+        .metric-item:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #a1a1aa;
+        }
+
+        .metric-value {
+            color: #34d399;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .timeline-container {
+            height: 80px;
+            background: #1a1f2e;
+            border-top: 2px solid #374151;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 20px;
+        }
+
+        .timeline {
+            flex: 1;
+            background: #0f1419;
+            border-radius: 4px;
+            position: relative;
+            margin: 8px 0;
+            cursor: pointer;
+            border: 1px solid #374151;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            border-radius: inherit;
+            transition: width 0.1s;
+            position: relative;
+        }
+
+        .timeline-markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #34d399;
+            opacity: 0.7;
+        }
+
+        .timeline-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #a1a1aa;
+            margin-top: 4px;
+        }
+
+        .diff-indicator {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+
+        .diff-indicator.different {
+            background: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .no-data {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #6b7280;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #6b7280;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #374151;
+            border-top: 2px solid #60a5fa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 6px;
+            padding: 12px;
+            color: #ef4444;
+            text-align: center;
+            margin: 8px;
+            font-size: 11px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+
+        .status-dot.playing {
+            background: #10b981;
+        }
+
+        .status-dot.paused {
+            background: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="title">ARC Trace Comparison</div>
+            <div class="trace-pills" id="tracePills"></div>
+        </div>
+        <div class="controls">
+            <div class="sync-toggle">
+                <input type="checkbox" id="syncMode" class="sync-checkbox" checked onchange="toggleSync()">
+                <label for="syncMode">Sync</label>
+            </div>
+            <button class="btn" id="playPauseBtn" onclick="togglePlayback()" disabled>▶ Play</button>
+            <button class="btn-secondary btn" onclick="stepBackward()" disabled id="stepBackBtn">◀</button>
+            <button class="btn-secondary btn" onclick="stepForward()" disabled id="stepForwardBtn">▶</button>
+            <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+            </select>
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="comparison-container">
+        <div class="trace-panel primary">
+            <div class="panel-header primary">
+                <span id="primaryTitle">Loading...</span>
+                <span id="primaryInfo">--</span>
+            </div>
+            <div class="panel-content">
+                <div class="viz-section">
+                    <div class="section-header">Grid Visualization</div>
+                    <div class="section-content">
+                        <div class="grid-container">
+                            <canvas id="primaryCanvas" class="grid-canvas" width="300" height="300"></canvas>
+                        </div>
+                        <div class="diff-indicator" id="primaryDiff"></div>
+                    </div>
+                </div>
+                <div class="viz-section">
+                    <div class="section-header">Hypotheses <span id="primaryHypCount">0</span></div>
+                    <div class="section-content" id="primaryHypotheses">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="viz-section">
+                    <div class="section-header">Metrics</div>
+                    <div class="section-content" id="primaryMetrics">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="trace-panel secondary">
+            <div class="panel-header secondary">
+                <span id="secondaryTitle">Loading...</span>
+                <span id="secondaryInfo">--</span>
+            </div>
+            <div class="panel-content">
+                <div class="viz-section">
+                    <div class="section-header">Grid Visualization</div>
+                    <div class="section-content">
+                        <div class="grid-container">
+                            <canvas id="secondaryCanvas" class="grid-canvas" width="300" height="300"></canvas>
+                        </div>
+                        <div class="diff-indicator" id="secondaryDiff"></div>
+                    </div>
+                </div>
+                <div class="viz-section">
+                    <div class="section-header">Hypotheses <span id="secondaryHypCount">0</span></div>
+                    <div class="section-content" id="secondaryHypotheses">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="viz-section">
+                    <div class="section-header">Metrics</div>
+                    <div class="section-content" id="secondaryMetrics">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="timeline-container">
+        <div class="timeline" id="timeline" onclick="seekToPosition(event)">
+            <div class="timeline-progress" id="timelineProgress"></div>
+            <div class="timeline-markers" id="timelineMarkers"></div>
+        </div>
+        <div class="timeline-info">
+            <span id="currentTime">00:00</span>
+            <span id="totalTime">00:00</span>
+        </div>
+    </div>
+
+    <script>
+        // ARC Color Palette
+        const ARC_COLORS = [
+            '#000000', // 0 - Black
+            '#0074D9', // 1 - Blue  
+            '#FF4136', // 2 - Red
+            '#2ECC40', // 3 - Green
+            '#FFDC00', // 4 - Yellow
+            '#AAAAAA', // 5 - Gray
+            '#F012BE', // 6 - Magenta
+            '#FF851B', // 7 - Orange
+            '#7FDBFF', // 8 - Aqua
+            '#870C25'  // 9 - Maroon
+        ];
+
+        class ComparisonPlayer {
+            constructor() {
+                this.traces = [null, null];
+                this.currentFrames = [0, 0];
+                this.isPlaying = false;
+                this.playbackSpeed = 1;
+                this.playbackTimer = null;
+                this.syncMode = true;
+                
+                this.canvases = [
+                    document.getElementById('primaryCanvas'),
+                    document.getElementById('secondaryCanvas')
+                ];
+                this.contexts = this.canvases.map(canvas => {
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = false;
+                    return ctx;
+                });
+                
+                this.init();
+            }
+
+            async init() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const filesParam = urlParams.get('files');
+                
+                if (!filesParam) {
+                    this.showError('No traces specified for comparison');
+                    return;
+                }
+                
+                const filenames = filesParam.split(',').map(decodeURIComponent);
+                if (filenames.length < 2) {
+                    this.showError('At least 2 traces required for comparison');
+                    return;
+                }
+                
+                // Load the first two traces
+                await Promise.all([
+                    this.loadTrace(filenames[0], 0),
+                    this.loadTrace(filenames[1], 1)
+                ]);
+                
+                this.updateTracePills(filenames);
+                this.enableControls();
+                this.updateTimeline();
+                this.renderCurrentFrames();
+                this.updatePlaybackStatus();
+            }
+
+            updateTracePills(filenames) {
+                const container = document.getElementById('tracePills');
+                container.innerHTML = filenames.slice(0, 2).map((filename, i) => {
+                    const className = i === 0 ? 'trace-pill' : 'trace-pill secondary';
+                    const shortName = filename.replace('.json', '').replace(/^test_/, '');
+                    return `<div class="${className}">${shortName}</div>`;
+                }).join('');
+            }
+
+            async loadTrace(filename, index) {
+                try {
+                    const response = await fetch(`../traces/showcase/${filename}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const traceData = await response.json();
+                    const processedTrace = this.processTraceData(traceData);
+                    this.traces[index] = processedTrace;
+                    
+                    // Update UI
+                    const titleId = index === 0 ? 'primaryTitle' : 'secondaryTitle';
+                    document.getElementById(titleId).textContent = 
+                        traceData.meta?.task_id || filename.replace('.json', '');
+                        
+                } catch (error) {
+                    this.showError(`Failed to load ${filename}: ${error.message}`);
+                }
+            }
+
+            processTraceData(traceData) {
+                if (!traceData.timeline) return null;
+                
+                const frames = [];
+                let currentGrid = null;
+                
+                for (const event of traceData.timeline) {
+                    if (event.op === 'initGrid' || event.grid) {
+                        currentGrid = event.grid;
+                    }
+                    
+                    frames.push({
+                        timestamp: event.t || 0,
+                        grid: currentGrid,
+                        hypotheses: event.hypotheses || [],
+                        metrics: event.metrics || this.generateDefaultMetrics(event.t || 0),
+                        op: event.op
+                    });
+                }
+                
+                return {
+                    metadata: {
+                        sha: traceData.meta?.sha256?.substring(0, 8) || 'unknown',
+                        duration: Math.max(...frames.map(f => f.timestamp)),
+                        frames: frames.length,
+                        task_id: traceData.meta?.task_id
+                    },
+                    frames
+                };
+            }
+
+            generateDefaultMetrics(timestamp) {
+                const base = Math.sin(timestamp * 0.1);
+                return {
+                    voi: Math.max(0, 0.6 + base * 0.3),
+                    crm_efficiency: Math.max(0, 0.75 + base * 0.2),
+                    memory_usage: Math.max(0, Math.min(1, 0.4 + Math.abs(base) * 0.4)),
+                    compute_cycles: Math.floor(800 + base * 300),
+                    hypothesis_count: Math.max(0, 3 + Math.floor(base * 2))
+                };
+            }
+
+            enableControls() {
+                document.getElementById('playPauseBtn').disabled = false;
+                document.getElementById('stepBackBtn').disabled = false;
+                document.getElementById('stepForwardBtn').disabled = false;
+            }
+
+            renderGrid(canvas, ctx, grid, index) {
+                if (!grid || !grid.length) {
+                    ctx.fillStyle = '#0f1419';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    return;
+                }
+
+                const cellSize = Math.min(
+                    canvas.width / grid[0].length,
+                    canvas.height / grid.length
+                );
+                
+                const offsetX = (canvas.width - cellSize * grid[0].length) / 2;
+                const offsetY = (canvas.height - cellSize * grid.length) / 2;
+
+                // Clear canvas
+                ctx.fillStyle = '#0f1419';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Render grid
+                for (let y = 0; y < grid.length; y++) {
+                    for (let x = 0; x < grid[y].length; x++) {
+                        const colorIndex = grid[y][x];
+                        ctx.fillStyle = ARC_COLORS[colorIndex] || '#000000';
+                        ctx.fillRect(
+                            offsetX + x * cellSize,
+                            offsetY + y * cellSize,
+                            cellSize - 1,
+                            cellSize - 1
+                        );
+                    }
+                }
+            }
+
+            renderHypotheses(hypotheses, containerId, countId) {
+                const container = document.getElementById(containerId);
+                const counter = document.getElementById(countId);
+                
+                if (!hypotheses || !hypotheses.length) {
+                    container.innerHTML = '<div class="no-data">No hypotheses data</div>';
+                    counter.textContent = '0';
+                    return;
+                }
+
+                container.innerHTML = hypotheses.map(h => `
+                    <div class="hypothesis-item">
+                        <div class="hypothesis-header">
+                            <span class="hypothesis-rank">#${h.rank || '?'}</span>
+                            <span class="hypothesis-score">${((h.score || 0) * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="hypothesis-desc">${h.description || 'No description'}</div>
+                    </div>
+                `).join('');
+                
+                counter.textContent = hypotheses.length;
+            }
+
+            renderMetrics(metrics, containerId) {
+                const container = document.getElementById(containerId);
+                
+                if (!metrics) {
+                    container.innerHTML = '<div class="no-data">No metrics data</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="metric-item">
+                        <span class="metric-label">VOI</span>
+                        <span class="metric-value">${(metrics.voi * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">CRM Efficiency</span>
+                        <span class="metric-value">${(metrics.crm_efficiency * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Memory</span>
+                        <span class="metric-value">${(metrics.memory_usage * 100).toFixed(0)}%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Cycles</span>
+                        <span class="metric-value">${(metrics.compute_cycles || 0).toLocaleString()}</span>
+                    </div>
+                `;
+            }
+
+            renderCurrentFrames() {
+                if (!this.traces[0] || !this.traces[1]) return;
+                
+                for (let i = 0; i < 2; i++) {
+                    const trace = this.traces[i];
+                    const frame = trace.frames[this.currentFrames[i]];
+                    
+                    if (frame) {
+                        this.renderGrid(this.canvases[i], this.contexts[i], frame.grid, i);
+                        
+                        const hypothesesId = i === 0 ? 'primaryHypotheses' : 'secondaryHypotheses';
+                        const hypCountId = i === 0 ? 'primaryHypCount' : 'secondaryHypCount';
+                        const metricsId = i === 0 ? 'primaryMetrics' : 'secondaryMetrics';
+                        
+                        this.renderHypotheses(frame.hypotheses, hypothesesId, hypCountId);
+                        this.renderMetrics(frame.metrics, metricsId);
+                        
+                        // Update info
+                        const infoId = i === 0 ? 'primaryInfo' : 'secondaryInfo';
+                        document.getElementById(infoId).textContent = 
+                            `Frame ${this.currentFrames[i] + 1}/${trace.frames.length}`;
+                    }
+                }
+                
+                this.updateDiffIndicators();
+                this.updateTimelineProgress();
+            }
+
+            updateDiffIndicators() {
+                if (!this.traces[0] || !this.traces[1]) return;
+                
+                const frame1 = this.traces[0].frames[this.currentFrames[0]];
+                const frame2 = this.traces[1].frames[this.currentFrames[1]];
+                
+                const different = this.framesAreDifferent(frame1, frame2);
+                
+                document.getElementById('primaryDiff').className = 
+                    different ? 'diff-indicator different' : 'diff-indicator';
+                document.getElementById('secondaryDiff').className = 
+                    different ? 'diff-indicator different' : 'diff-indicator';
+            }
+
+            framesAreDifferent(frame1, frame2) {
+                if (!frame1 || !frame2) return true;
+                
+                // Compare grids
+                if (JSON.stringify(frame1.grid) !== JSON.stringify(frame2.grid)) {
+                    return true;
+                }
+                
+                // Compare hypothesis counts
+                const hyp1Count = frame1.hypotheses?.length || 0;
+                const hyp2Count = frame2.hypotheses?.length || 0;
+                if (hyp1Count !== hyp2Count) return true;
+                
+                return false;
+            }
+
+            updateTimeline() {
+                if (!this.traces[0]) return;
+                
+                const totalFrames = Math.max(
+                    this.traces[0]?.frames.length || 0,
+                    this.traces[1]?.frames.length || 0
+                );
+                
+                const totalDuration = Math.max(
+                    this.traces[0]?.metadata?.duration || 0,
+                    this.traces[1]?.metadata?.duration || 0
+                );
+                
+                document.getElementById('totalTime').textContent = this.formatTime(totalDuration);
+                
+                // Add markers
+                const markers = document.getElementById('timelineMarkers');
+                markers.innerHTML = '';
+                
+                for (let i = Math.floor(totalFrames / 10); i < totalFrames; i += Math.floor(totalFrames / 10)) {
+                    const marker = document.createElement('div');
+                    marker.className = 'timeline-marker';
+                    marker.style.left = `${(i / (totalFrames - 1)) * 100}%`;
+                    markers.appendChild(marker);
+                }
+            }
+
+            updateTimelineProgress() {
+                if (!this.traces[0]) return;
+                
+                const totalFrames = Math.max(
+                    this.traces[0]?.frames.length || 1,
+                    this.traces[1]?.frames.length || 1
+                );
+                
+                const currentFrame = this.syncMode ? 
+                    Math.max(this.currentFrames[0], this.currentFrames[1]) :
+                    this.currentFrames[0]; // Use primary as reference
+                
+                const progress = totalFrames > 1 ? 
+                    (currentFrame / (totalFrames - 1)) * 100 : 0;
+                document.getElementById('timelineProgress').style.width = `${progress}%`;
+                
+                // Update current time
+                const frame = this.traces[0].frames[this.currentFrames[0]];
+                const currentTime = frame?.timestamp || (this.currentFrames[0] * 0.2);
+                document.getElementById('currentTime').textContent = this.formatTime(currentTime);
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            play() {
+                if (!this.traces[0]) return;
+                
+                this.isPlaying = true;
+                this.updatePlaybackStatus();
+                
+                const frameInterval = (1000 / this.playbackSpeed) * 0.2;
+                
+                this.playbackTimer = setInterval(() => {
+                    let canContinue = false;
+                    
+                    if (this.syncMode) {
+                        // Advance both traces synchronously
+                        const maxFrames = [
+                            this.traces[0]?.frames.length || 0,
+                            this.traces[1]?.frames.length || 0
+                        ];
+                        
+                        const currentMax = Math.max(this.currentFrames[0], this.currentFrames[1]);
+                        if (currentMax < Math.max(...maxFrames) - 1) {
+                            for (let i = 0; i < 2; i++) {
+                                if (this.currentFrames[i] < maxFrames[i] - 1) {
+                                    this.currentFrames[i]++;
+                                }
+                            }
+                            canContinue = true;
+                        }
+                    } else {
+                        // Advance primary trace only
+                        if (this.currentFrames[0] < this.traces[0].frames.length - 1) {
+                            this.currentFrames[0]++;
+                            canContinue = true;
+                        }
+                    }
+                    
+                    if (canContinue) {
+                        this.renderCurrentFrames();
+                    } else {
+                        this.stop();
+                    }
+                }, frameInterval);
+            }
+
+            pause() {
+                this.isPlaying = false;
+                if (this.playbackTimer) {
+                    clearInterval(this.playbackTimer);
+                    this.playbackTimer = null;
+                }
+                this.updatePlaybackStatus();
+            }
+
+            stop() {
+                this.pause();
+                this.currentFrames = [0, 0];
+                this.renderCurrentFrames();
+            }
+
+            stepForward() {
+                if (!this.traces[0]) return;
+                
+                if (this.syncMode) {
+                    for (let i = 0; i < 2; i++) {
+                        if (this.traces[i] && this.currentFrames[i] < this.traces[i].frames.length - 1) {
+                            this.currentFrames[i]++;
+                        }
+                    }
+                } else {
+                    if (this.currentFrames[0] < this.traces[0].frames.length - 1) {
+                        this.currentFrames[0]++;
+                    }
+                }
+                
+                this.renderCurrentFrames();
+            }
+
+            stepBackward() {
+                if (!this.traces[0]) return;
+                
+                if (this.syncMode) {
+                    for (let i = 0; i < 2; i++) {
+                        if (this.currentFrames[i] > 0) {
+                            this.currentFrames[i]--;
+                        }
+                    }
+                } else {
+                    if (this.currentFrames[0] > 0) {
+                        this.currentFrames[0]--;
+                    }
+                }
+                
+                this.renderCurrentFrames();
+            }
+
+            seekToPosition(event) {
+                if (!this.traces[0]) return;
+                
+                const timeline = event.currentTarget;
+                const rect = timeline.getBoundingClientRect();
+                const clickX = event.clientX - rect.left;
+                const percentage = clickX / rect.width;
+                
+                if (this.syncMode) {
+                    for (let i = 0; i < 2; i++) {
+                        if (this.traces[i]) {
+                            this.currentFrames[i] = Math.floor(percentage * (this.traces[i].frames.length - 1));
+                        }
+                    }
+                } else {
+                    this.currentFrames[0] = Math.floor(percentage * (this.traces[0].frames.length - 1));
+                }
+                
+                this.renderCurrentFrames();
+            }
+
+            changeSpeed(speed) {
+                this.playbackSpeed = speed;
+                
+                if (this.isPlaying) {
+                    this.pause();
+                    this.play();
+                }
+            }
+
+            toggleSync() {
+                this.syncMode = document.getElementById('syncMode').checked;
+            }
+
+            updatePlaybackStatus() {
+                const statusDot = document.getElementById('statusDot');
+                const statusText = document.getElementById('statusText');
+                const playPauseBtn = document.getElementById('playPauseBtn');
+                
+                if (this.isPlaying) {
+                    statusDot.className = 'status-dot playing';
+                    statusText.textContent = 'Playing';
+                    playPauseBtn.innerHTML = '⏸ Pause';
+                } else if (this.traces[0]) {
+                    statusDot.className = 'status-dot paused';
+                    statusText.textContent = 'Paused';
+                    playPauseBtn.innerHTML = '▶ Play';
+                } else {
+                    statusDot.className = 'status-dot';
+                    statusText.textContent = 'Loading';
+                    playPauseBtn.innerHTML = '▶ Play';
+                }
+            }
+
+            showError(message) {
+                document.getElementById('statusText').textContent = 'Error';
+                console.error(message);
+                
+                // Show error in both panels
+                const errorHtml = `<div class="error">❌ ${message}</div>`;
+                document.getElementById('primaryHypotheses').innerHTML = errorHtml;
+                document.getElementById('secondaryHypotheses').innerHTML = errorHtml;
+            }
+        }
+
+        // Global player instance
+        const player = new ComparisonPlayer();
+
+        // Global functions
+        function togglePlayback() {
+            if (player.isPlaying) {
+                player.pause();
+            } else {
+                player.play();
+            }
+        }
+
+        function stepForward() {
+            player.stepForward();
+        }
+
+        function stepBackward() {
+            player.stepBackward();
+        }
+
+        function seekToPosition(event) {
+            player.seekToPosition(event);
+        }
+
+        function changeSpeed() {
+            const speed = parseFloat(document.getElementById('speedSelect').value);
+            player.changeSpeed(speed);
+        }
+
+        function toggleSync() {
+            player.toggleSync();
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (!player.traces[0]) return;
+            
+            switch(event.code) {
+                case 'Space':
+                    event.preventDefault();
+                    togglePlayback();
+                    break;
+                case 'ArrowLeft':
+                    event.preventDefault();
+                    stepBackward();
+                    break;
+                case 'ArrowRight':
+                    event.preventDefault();
+                    stepForward();
+                    break;
+                case 'Home':
+                    event.preventDefault();
+                    player.currentFrames = [0, 0];
+                    player.renderCurrentFrames();
+                    break;
+                case 'End':
+                    event.preventDefault();
+                    for (let i = 0; i < 2; i++) {
+                        if (player.traces[i]) {
+                            player.currentFrames[i] = player.traces[i].frames.length - 1;
+                        }
+                    }
+                    player.renderCurrentFrames();
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>

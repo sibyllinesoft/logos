@@ -1,0 +1,171 @@
+{
+  "category": "size-ood", 
+  "description": "Out-of-distribution size challenges beyond typical training data",
+  "difficulty": "hard",
+  "puzzles": [
+    {
+      "id": "size_001",
+      "name": "Large Grid Transform",
+      "description": "Invert large checkerboard pattern",
+      "training": [
+        {
+          "input": [[1,0,1],[0,1,0],[1,0,1]],
+          "output": [[0,1,0],[1,0,1],[0,1,0]]
+        },
+        {
+          "input": [[0,1],[1,0]],
+          "output": [[1,0],[0,1]]
+        }
+      ],
+      "test": {
+        "input": [
+          [1,0,1,0,1,0,1],
+          [0,1,0,1,0,1,0], 
+          [1,0,1,0,1,0,1],
+          [0,1,0,1,0,1,0],
+          [1,0,1,0,1,0,1],
+          [0,1,0,1,0,1,0],
+          [1,0,1,0,1,0,1]
+        ],
+        "output": [
+          [0,1,0,1,0,1,0],
+          [1,0,1,0,1,0,1],
+          [0,1,0,1,0,1,0], 
+          [1,0,1,0,1,0,1],
+          [0,1,0,1,0,1,0],
+          [1,0,1,0,1,0,1],
+          [0,1,0,1,0,1,0]
+        ]
+      },
+      "rule": "Invert checkerboard pattern - 0s become 1s, 1s become 0s",
+      "estimated_time": 300,
+      "conservative_hints": [
+        "Scale pattern recognition to larger grid",
+        "Same rule applies regardless of size",
+        "Process systematically row by row"
+      ]
+    },
+    {
+      "id": "size_002", 
+      "name": "Massive Border Pattern",
+      "description": "Apply border rule to unusually large grid",
+      "training": [
+        {
+          "input": [[1,1,1],[1,2,1],[1,1,1]],
+          "output": [[0,0,0],[0,2,0],[0,0,0]]
+        },
+        {
+          "input": [[3,3,3,3],[3,4,4,3],[3,4,4,3],[3,3,3,3]],
+          "output": [[0,0,0,0],[0,4,4,0],[0,4,4,0],[0,0,0,0]]
+        }
+      ],
+      "test": {
+        "input": [
+          [2,2,2,2,2,2,2,2],
+          [2,5,5,5,5,5,5,2],
+          [2,5,7,7,7,7,5,2],
+          [2,5,7,9,9,7,5,2],
+          [2,5,7,9,9,7,5,2],
+          [2,5,7,7,7,7,5,2],
+          [2,5,5,5,5,5,5,2],
+          [2,2,2,2,2,2,2,2]
+        ],
+        "output": [
+          [0,0,0,0,0,0,0,0],
+          [0,5,5,5,5,5,5,0],
+          [0,5,7,7,7,7,5,0],
+          [0,5,7,9,9,7,5,0],
+          [0,5,7,9,9,7,5,0],
+          [0,5,7,7,7,7,5,0],
+          [0,5,5,5,5,5,5,0],
+          [0,0,0,0,0,0,0,0]
+        ]
+      },
+      "rule": "Replace outermost border with 0s, keep all inner content unchanged",
+      "estimated_time": 250,
+      "conservative_hints": [
+        "Focus on the outermost layer only",
+        "Inner patterns remain unchanged",
+        "Border removal is the key operation"
+      ]
+    },
+    {
+      "id": "size_003",
+      "name": "Scaling Transformation",
+      "description": "Scale pattern up by factor while preserving structure", 
+      "training": [
+        {
+          "input": [[1,2],[3,4]],
+          "output": [[1,1,2,2],[1,1,2,2],[3,3,4,4],[3,3,4,4]]
+        }
+      ],
+      "test": {
+        "input": [[5,6,7],[8,9,1],[2,3,4]],
+        "output": [
+          [5,5,6,6,7,7],
+          [5,5,6,6,7,7],
+          [8,8,9,9,1,1],
+          [8,8,9,9,1,1], 
+          [2,2,3,3,4,4],
+          [2,2,3,3,4,4]
+        ]
+      },
+      "rule": "Scale each cell to 2x2 block with same value",
+      "estimated_time": 220,
+      "conservative_hints": [
+        "Each input cell becomes a 2x2 block",
+        "Preserve the original arrangement",
+        "Scale factor is consistent"
+      ]
+    },
+    {
+      "id": "size_004",
+      "name": "Extreme Dimension Challenge",
+      "description": "Handle rectangular grid with extreme aspect ratio",
+      "training": [
+        {
+          "input": [[1],[2],[3]],
+          "output": [[1,1,1],[2,2,2],[3,3,3]]
+        },
+        {
+          "input": [[4,5,6]],
+          "output": [[4],[5],[6]]
+        }
+      ],
+      "test": {
+        "input": [[1],[2],[3],[4],[5],[6],[7],[8],[9]],
+        "output": [[1,1,1,1,1,1,1,1,1],[2,2,2,2,2,2,2,2,2],[3,3,3,3,3,3,3,3,3],[4,4,4,4,4,4,4,4,4],[5,5,5,5,5,5,5,5,5],[6,6,6,6,6,6,6,6,6],[7,7,7,7,7,7,7,7,7],[8,8,8,8,8,8,8,8,8],[9,9,9,9,9,9,9,9,9]]
+      },
+      "rule": "If tall, expand horizontally to square. If wide, expand vertically to square",
+      "estimated_time": 280,
+      "conservative_hints": [
+        "Determine the aspect ratio first",
+        "Expand in the shorter dimension",
+        "Replicate values to create square"
+      ]
+    }
+  ],
+  "demo_sequence": ["size_001", "size_002"],
+  "backup_replays": {
+    "size_001": {
+      "steps": [
+        "Processing large 7x7 grid...",
+        "Identifying checkerboard pattern...",
+        "Applying inversion across all cells...",
+        "Validating pattern consistency...",
+        "Large grid transformation complete!"
+      ],
+      "timings": [3000, 4000, 5000, 3000, 2000]
+    },
+    "size_002": {
+      "steps": [
+        "Analyzing 8x8 grid structure...",
+        "Detecting nested border layers...",
+        "Applying border removal rule...", 
+        "Preserving inner content...",
+        "Massive grid processing successful!"
+      ],
+      "timings": [3500, 4500, 4000, 3000, 1500]
+    }
+  }
+}

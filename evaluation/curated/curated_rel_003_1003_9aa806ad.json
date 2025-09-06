@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "task_id": "curated_rel_003",
+    "mode": "relational",
+    "category": "spatial_relationship",
+    "seed": 1003,
+    "expected_sha256": "9aa806ad1fb106b7ef98b329bdbbdfb65e670e7076f3e57cece46a93548ecc3d",
+    "grid_size": [
+      5,
+      5
+    ],
+    "palette_size": 5,
+    "complexity_level": 4,
+    "description": "Tests understanding of relative spatial positioning",
+    "reasoning_pattern": "identify_reference_object -> apply_relative_positioning -> place_target",
+    "expected_difficulty": "hard",
+    "dominance_score": 0.0
+  },
+  "task": {
+    "train": [
+      {
+        "input": [
+          [
+            0,
+            4,
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            1,
+            2,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3,
+            1,
+            4
+          ],
+          [
+            3,
+            0,
+            3,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        ],
+        "output": [
+          [
+            0,
+            4,
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            1,
+            2,
+            1,
+            3
+          ],
+          [
+            1,
+            3,
+            3,
+            1,
+            4
+          ],
+          [
+            3,
+            0,
+            3,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "test": [
+      {
+        "input": [
+          [
+            4,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            3,
+            3,
+            1
+          ],
+          [
+            4,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            2,
+            0,
+            4,
+            0,
+            4
+          ],
+          [
+            3,
+            2,
+            0,
+            3,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  "generated_at": "2025-09-03T16:06:41.160408Z"
+}

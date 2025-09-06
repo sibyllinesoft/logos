@@ -1,0 +1,74 @@
+# Enhanced VOI Head Training Configuration
+# Configuration for R1 - Enhanced VOI Head with Doubly-Robust Supervision
+
+version: "enhanced_r1"
+description: "VOI head training with listwise softmax + symmetric cross-entropy"
+
+# Model architecture
+model:
+  input_dim: 512
+  hidden_dim: 256
+  dropout_rate: 0.1
+  
+  # VOI prediction head
+  voi_head:
+    hidden_layers: [256, 128, 1]
+    activation: "relu"
+    
+  # Beneficial classification head
+  beneficial_head:
+    hidden_layers: [128, 2]
+    activation: "relu"
+    output_activation: "softmax"
+
+# Training parameters
+training:
+  lr: 1e-4
+  weight_decay: 1e-4
+  batch_size: 64
+  max_epochs: 100
+  patience: 10
+  gradient_clip_norm: 1.0
+  
+  # Data splits
+  train_fraction: 0.8
+  validation_fraction: 0.2
+
+# Loss function configuration
+losses:
+  # Listwise ranking loss
+  voi_ranking_weight: 1.0
+  listwise_temperature: 1.0
+  
+  # Symmetric cross-entropy
+  beneficial_sce_weight: 0.5
+  sce_alpha: 0.7  # α*CE(p,q) + (1-α)*CE(q,p)
+  
+  # Brier score for calibration
+  brier_weight: 0.3
+
+# Data configuration
+data:
+  beneficial_threshold: 0.1     # Threshold for beneficial/non-beneficial classification
+  augmentation:
+    noise_scale: 0.01
+    enable_mixup: false
+  
+# Validation metrics
+validation:
+  early_stopping_metric: "tau_kendall"
+  compute_calibration: true
+  calibration_bins: 10
+  
+# Acceptance criteria
+acceptance_criteria:
+  tau_kendall_min: 0.6         # Ranking correlation with DR targets
+  ece_max: 0.03                # Expected Calibration Error
+  brier_max: 0.12              # Brier score threshold
+
+# Output configuration
+outputs:
+  model_dir: "artifacts/voi_head_enhanced"
+  save_history: true
+  save_predictions: true
+  generate_plots: true

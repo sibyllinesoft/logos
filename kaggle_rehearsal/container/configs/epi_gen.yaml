@@ -1,0 +1,31 @@
+seed: 2025
+device: auto
+episodes: 1600              # number of decision points to sample across domains
+domains: ["arith","hanoi","blocks"]
+max_steps_per_episode: 120
+budgets:
+  dt_ms: 2000
+  dollars: 0.01
+proposal:
+  k_per_state: 3           # propose up to k epistemics at each decision
+  filters:
+    min_entropy: 1e-6
+    min_cred_width: 1e-6   # for real cells
+  heuristics:
+    - topk_uncertainty
+    - goal_sensitivity     # rank cells by d(Risk)/d(cell)
+    - constraint_violation # prefer cells that block a legal world act
+oracle:
+  time_cap_ms: 10          # per-epistemic evaluation budget
+  noise_model: none        # "none|mild|heavy"
+  ask_oracle_latency_ms: 2
+  clarify_latency_ms: 1
+  repair_latency_ms: 4
+simulation:
+  branch_cap: 16           # for computing post-observation best action
+  lookahead_depth: 1       # myopic VOI
+outputs:
+  arith_file:  data/epistemic_traces/arith_epis.jsonl
+  hanoi_file:  data/epistemic_traces/hanoi_epis.jsonl
+  blocks_file: data/epistemic_traces/blocks_epis.jsonl
+  log_file:    logs/epigen/generation.log

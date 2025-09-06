@@ -1,0 +1,88 @@
+\begin{thebibliography}{10}
+
+\bibitem{anderson2004integrated}
+John~R Anderson, Daniel Bothell, Michael~D Byrne, Scott Douglass, Christian
+  Lebiere, and Yulin Qin.
+\newblock An integrated theory of the mind.
+\newblock {\em Psychological review}, 111(4):1036, 2004.
+
+\bibitem{andreas2016neural}
+Jacob Andreas, Marcus Rohrbach, Trevor Darrell, and Dan Klein.
+\newblock Neural module networks.
+\newblock In {\em Proceedings of the IEEE conference on computer vision and
+  pattern recognition}, pages 39--48, 2016.
+
+\bibitem{blackwell1951comparison}
+David Blackwell.
+\newblock Comparison of experiments.
+\newblock {\em Proceedings of the second Berkeley symposium on mathematical
+  statistics and probability}, pages 93--102, 1951.
+
+\bibitem{chen2021evaluating}
+Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde de~Oliveira
+  Pinto, Jared Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph, Greg
+  Brockman, et~al.
+\newblock Evaluating large language models trained on code.
+\newblock In {\em arXiv preprint arXiv:2107.03374}, 2021.
+
+\bibitem{chollet2019measure}
+Fran{\c{c}}ois Chollet.
+\newblock On the measure of intelligence.
+\newblock {\em arXiv preprint arXiv:1911.01547}, 2019.
+
+\bibitem{ellis2021dreamcoder}
+Kevin Ellis, Catherine Wong, Maxwell Nye, Mathias Sable-Meyer, Lucas Cary,
+  Lucas Morales, Luke Hewitt, Armando Solar-Lezama, and Joshua~B Tenenbaum.
+\newblock Dreamcoder: Bootstrapping inductive program synthesis with wake-sleep
+  library learning.
+\newblock In {\em Proceedings of the 42nd ACM SIGPLAN Conference on Programming
+  Language Design and Implementation}, pages 835--850, 2021.
+
+\bibitem{finn2017model}
+Chelsea Finn, Pieter Abbeel, and Sergey Levine.
+\newblock Model-agnostic meta-learning for fast adaptation of deep networks.
+\newblock In {\em International conference on machine learning}, pages
+  1126--1135, 2017.
+
+\bibitem{howard1966information}
+Ronald~A Howard.
+\newblock Information value theory.
+\newblock {\em IEEE Transactions on systems science and cybernetics},
+  2(1):22--26, 1966.
+
+\bibitem{johnson2017inferring}
+Justin Johnson, Bharath Hariharan, Laurens Van Der~Maaten, Judy Hoffman,
+  Li~Fei-Fei, C~Lawrence~Zitnick, and Ross Girshick.
+\newblock Inferring and executing programs for visual reasoning.
+\newblock {\em arXiv preprint arXiv:1705.03633}, 2017.
+
+\bibitem{pritzel2017neural}
+Alexander Pritzel, Benigno Uria, Sriram Srinivasan, Adri{\`a} Puigdom{\`e}nech,
+  Oriol Vinyals, Demis Hassabis, Daan Wierstra, and Charles Blundell.
+\newblock Neural episodic control.
+\newblock {\em arXiv preprint arXiv:1703.01988}, 2017.
+
+\bibitem{schick2023toolformer}
+Timo Schick, Jane Dwivedi-Yu, Roberto Dess{\`\i}, Roberta Raileanu, Maria
+  Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom.
+\newblock Toolformer: Language models can teach themselves to use tools.
+\newblock {\em arXiv preprint arXiv:2302.04761}, 2023.
+
+\bibitem{somani2013despot}
+Adhiraj Somani, Nan Ye, David Hsu, and Wee~Sun Lee.
+\newblock Despot: Online pomdp planning with regularization.
+\newblock In {\em Advances in neural information processing systems}, pages
+  1772--1780, 2013.
+
+\bibitem{yao2023react}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan,
+  and Yuan Cao.
+\newblock React: Synergizing reasoning and acting in language models.
+\newblock In {\em International Conference on Learning Representations}, 2023.
+
+\bibitem{zobel2019programnet}
+Martin Zobel and Rohit Singh.
+\newblock Programnet: A trainable program synthesizer.
+\newblock {\em arXiv preprint arXiv:1909.04516}, 2019.
+
+\end{thebibliography}

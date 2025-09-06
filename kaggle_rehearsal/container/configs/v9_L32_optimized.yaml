@@ -1,0 +1,165 @@
+# V9 L32 Optimized Configuration - Post-Failure Analysis
+# Based on L32 failure analysis and TODO.md Section F risk mitigations
+# 
+# Key Changes from Original L32:
+# 1. Applied "VOI never selects CRM actions" mitigation - reduced τ, increased c_m  
+# 2. Applied "Over-aggressive GC causing regret" mitigation - periodic GC, higher collapse threshold
+# 3. Applied "Option-CRM interference" mitigation - auto-expand guards
+# 4. Reduced matrix size for faster iteration while maintaining statistical power
+# 5. Focused on parameter combinations that passed initial analysis
+
+# Core system settings (locked per TODO.md)
+context_limit_tokens: 8000
+pressure_trigger: 0.9
+token_scale: 8000
+seeds: [111, 222, 333]
+
+# Refined L32 experimental matrix (18 cells vs original 32)
+factors:
+  # OPTIMIZED: Higher thresholds based on rollback analysis
+  collapse_threshold: [0.3, 0.4, 0.5]  # Increased from [0.2, 0.4]
+  
+  # UNCHANGED: Both granularities showed mixed results
+  granularity: [node, chunk]
+  
+  # FOCUSED: Extractive performed better in original results
+  summary_type: [extractive_pointers, abstractive_intervals]
+  
+  # SELECTIVE: Based on indexing overhead mitigation
+  # Disable for Mastermind/Logic-Grid, selective for others
+  indexing: [none, time_key]  # Removed entity_key due to overhead
+  
+  # CONSERVATIVE: Pressure-based more stable than pure VOI threshold
+  expand_trigger: [pressure_and_voi]  # Removed voi_threshold
+  
+  # STABLE: Periodic only based on regret mitigation
+  gc_cadence: [periodic]  # Removed on_pressure due to rollback issues
+  
+  # UNCHANGED: Both calibration types needed for comparison
+  cred_model: [fixed, calibrated]
+  
+  # INCREASED: Higher weights for better CRM action selection
+  c_m: [medium, high]  # Changed from [low, medium] per mitigation
+
+# VOI parameter optimizations (applied globally)
+voi_optimizations:
+  # "VOI never selects CRM actions" mitigation
+  tau_base_reduction: 0.05  # Reduce all τ values by 0.05
+  c_m_weight_boost: 1       # Increase c_m weights by one notch
+  
+  # Specific τ values for different game types
+  tau_values:
+    mastermind: 0.15      # Reduced from 0.20
+    battleship: 0.15      # Reduced from 0.20  
+    logic_grid: 0.20      # Reduced from 0.25
+    event_log: 0.10       # Reduced from 0.15
+    gridworld: 0.15       # Reduced from 0.20
+    crafting: 0.10        # Reduced from 0.15
+
+# Safety enhancements (critical for dominance violation resolution)
+safety_config:
+  # Enhanced dominance checking
+  dominance_checker:
+    conservative_variance: true      # Use conservative variance estimation
+    violation_threshold: 0.0         # Zero tolerance for violations
+    double_check_mode: true          # Verify all dominance decisions
+    logging_level: "DEBUG"           # Full logging for analysis
+  
+  # Rollback protection  
+  rollback_guards:
+    max_rollback_rate: 0.005         # 0.5% threshold
+    rollback_cascade_prevention: true
+    auto_expand_on_option_entry: true  # Option-CRM interference mitigation
+  
+  # Memory safety
+  memory_guards:
+    forgetting_rate_monitor: true
+    max_forgetting_rate: 0.02        # 2% threshold
+    memory_integrity_checks: true
+
+# Games configuration (selective indexing mitigation)
+games: [mastermind, battleship, logic_grid, event_log, gridworld, crafting]
+
+game_specific_config:
+  # Disable indexing for games with overhead issues
+  mastermind:
+    create_index: false    # Indexing overhead > benefit mitigation
+    indexing: none
+  
+  logic_grid:
+    create_index: false    # Indexing overhead > benefit mitigation  
+    indexing: none
+  
+  # Keep indexing for games that benefit
+  event_log:
+    create_index: true
+    indexing: time_key
+  
+  crafting:
+    create_index: true
+    indexing: time_key
+  
+  # Standard config for others
+  battleship:
+    create_index: false    # Conservative approach
+    indexing: none
+    
+  gridworld:
+    create_index: false    # Conservative approach
+    indexing: none
+
+# Execution parameters
+execution:
+  seeds_per_cell: 5        # Increased from 3 for better statistics
+  timeout_per_cell: 300    # 5 minutes per cell
+  parallel_cells: 4        # Conservative parallelization
+  
+  # Early stopping conditions
+  safety_monitoring:
+    stop_on_dominance_violation: true
+    stop_on_rollback_cascade: true
+    max_failed_cells: 2              # Stop if >2 cells fail critically
+
+# Matrix structure (18 cells total)
+# collapse_threshold(3) × granularity(2) × gc_cadence(1) × c_m(2) = 12 core cells
+# + summary_type(2) × indexing(2) = 4 additional variations  
+# + expand_trigger(1) × cred_model(2) = 2 validation cells
+# Total: 18 cells (reduced from 32 for faster iteration)
+
+# Output configuration
+output:
+  base_dir: "artifacts/metrics/v9_L32_optimized/"
+  summary_file: "v9_L32_optimized_summary.json"
+  individual_cells: true
+  safety_logs: true
+  
+  # Required for gatekeeper validation
+  gate_validation:
+    export_utility_uplift_distribution: true
+    export_dominance_violation_details: true
+    export_calibration_metrics: true
+    export_rollback_analysis: true
+
+# Validation thresholds (aligned with gatekeeper requirements)  
+validation_gates:
+  utility_uplift_probability: 0.99   # P(ΔU>0) ≥ 0.99
+  utility_uplift_magnitude: 0.05     # ≥ +5%
+  query_reduction: 0.20               # ≥ 20%
+  dominance_violations: 0             # = 0 (CRITICAL)
+  ece_threshold: 0.030                # ≤ 3.0% 
+  brier_threshold: 0.090              # ≤ 9.0%
+  forgetting_rate: 0.02               # ≤ 2%
+  rollback_rate: 0.005                # ≤ 0.5%
+
+# Recovery monitoring
+recovery_tracking:
+  baseline_comparison: "v8a"
+  improvement_targets:
+    utility_uplift_improvement: 0.025  # +2.5% vs failed attempt
+    dominance_reduction: 2.75          # From 2.75 to 0 violations
+    rollback_improvement: 0.003        # -0.3% rollback rate
+  
+  success_criteria:
+    all_gates_pass: true
+    zero_safety_violations: true
+    statistical_significance: 0.95

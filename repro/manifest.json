@@ -1,0 +1,69 @@
+{
+  "timestamp": "2025-09-03T20:21:11.106649",
+  "git_commit": {
+    "full_sha": "17a2dfc55c3071c972b65e9a3a3f9c2848f9cec3",
+    "short_sha": "17a2dfc5"
+  },
+  "experiment_components": {
+    "submission_verified": true,
+    "live_monitoring_active": true,
+    "v11_experiments_completed": true,
+    "families_refresh_completed": true,
+    "paper_artifacts_generated": true
+  },
+  "artifacts": {
+    "traces_included": [
+      "rehearsal_results/test_rehearsal_events.json",
+      "rehearsal_results/test_rehearsal_metrics.json",
+      "rehearsal_results/test_rehearsal_summary.json",
+      "v11_results/v11_experiment_results.json",
+      "families_refresh_results/families_instances.json",
+      "families_refresh_results/family_evaluations.json"
+    ],
+    "figures_generated": [
+      "paper/figures/dominance_histogram.png",
+      "paper/figures/disruption_recovery_cdf.png",
+      "paper/figures/ablation_study.png",
+      "paper/figures/v11_hint_efficiency.png",
+      "paper/figures/v11_posterior_trust.png"
+    ],
+    "replay_htmls": [
+      "replay/index.html",
+      "replay/compare.html",
+      "replay/demo.html",
+      "replay/live_rehearsal.html",
+      "replay/side_by_side_comparison.html"
+    ],
+    "fairness_card": "FAIRNESS_CARD.md"
+  },
+  "integrity": {
+    "checksums": {
+      "paper/figures/dominance_histogram.png": "c287edeb6aeeaf498a9f122a6e5ad50deababf3f6da409f9a0c2589ebf1480ba",
+      "paper/figures/disruption_recovery_cdf.png": "4939c9f3335d8967481f06ca1b0f8c96545822b48f3b458124264ae0c7823795",
+      "paper/figures/ablation_study.png": "3c3b1264d076ea45d6465c866bfce15e366167986612c1903f1df34880b1437b",
+      "paper/figures/v11_hint_efficiency.png": "e9d26bae1a707efbedb6835843f77a7e35b7b4ec01e67ad763be5d2e9171d039",
+      "paper/figures/v11_posterior_trust.png": "6a53dcf058d651b9f5963617c560147c44a050cd8cca8b9bea64e343d474fc7c",
+      "replay/index.html": "78ae22dfd9c63109f0b1d829fe05f5e4ab5bbadb8b35b1ce8e6b2aef33467960",
+      "replay/compare.html": "eb42588ea62143177f67866e6003810359e4b034580aa1b7fcff25d93bd34dbd",
+      "replay/demo.html": "7d938a42e1e9c1bdb8d6240d1418ee4af91e9eb734fb2489b622ac3d7001a049",
+      "replay/live_rehearsal.html": "c16047c5afc4daea82490f45f1075bcc5c0146fbe805687a1c0cdf0ad0147cb7",
+      "replay/side_by_side_comparison.html": "3590642037cbe4e2de41b4254a495ab7bab4fd516e6943a664e6984a466c8cd4",
+      "rehearsal_results/test_rehearsal_events.json": "8828d5a1e469bc1ee3cc4417b06093dbfbc59f81e6fdd01e43816613f69023df",
+      "rehearsal_results/test_rehearsal_metrics.json": "86b2511a82ffde470b9b2d3b1dba0c432c41a7520e63fd64c2e5958b8b3c0c04",
+      "rehearsal_results/test_rehearsal_summary.json": "43c2334abc97a17dfac4ad5217ac9dced5db16133e4e791ac4531f924df51953",
+      "v11_results/v11_experiment_results.json": "2315e4cc83590e97367980d578bfaeb7013b6ef72cf45208ea20105b2302f71a",
+      "families_refresh_results/families_instances.json": "b75d530349ffd074150473676e37415933dd4e26899507fbaaee51f871c6238a",
+      "families_refresh_results/family_evaluations.json": "06099b89d5ab9b6532de59fb2f45002a3df85c214beaa8df923c4bef0dcecb7b",
+      "FAIRNESS_CARD.md": "c85a733ed7410a1ec4993d73b7d606ae2a96ec2eb831e9e00e7571003bca9597",
+      "submission.zip": "ef0e5022a5b8cb2d0ee609743ef49357ab9c24ed65bed2069250d3d97501c7fc"
+    },
+    "verification_method": "SHA256",
+    "total_files": 18
+  },
+  "reproducibility": {
+    "sha_frozen": true,
+    "traces_from_ci_only": true,
+    "ab_ba_gated_tables": true,
+    "cuped_goodhart_avoided": true
+  }
+}

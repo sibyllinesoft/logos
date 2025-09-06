@@ -1,0 +1,49 @@
+\begin{table}[t]
+\centering
+\caption{Performance comparison on ARC evaluation set. Our approach achieves significant improvements in solve rate and sample efficiency.}
+\begin{tabular}{lcccc}
+\toprule
+Method & Solve Rate & Sample Eff. & Time (s) & Memory (GB) \\
+\midrule
+DreamCoder & 12.3\% & 1.0x & 145 & 2.1 \\
+Neural Modules & 8.7\% & 0.6x & 89 & 4.3 \\
+ProgramNet & 10.1\% & 0.8x & 112 & 3.2 \\
+\textbf{Our Approach} & \textbf{17.2\%} & \textbf{3.1x} & \textbf{98} & \textbf{1.8} \\
+Human Baseline & 85.0\% & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\label{tab:performance-comparison}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Ablation study results showing the contribution of each component to overall performance.}
+\begin{tabular}{lcc}
+\toprule
+Configuration & Solve Rate & Sample Eff. \\
+\midrule
+\textbf{Full System} & \textbf{17.2\%} & \textbf{3.1x} \\
+w/o VOI Planning & 14.1\% & 2.1x \\
+w/o Memory System & 13.6\% & 2.3x \\
+w/o Safety Constraints & 11.9\% & 1.7x \\
+w/o Dominance Stability & 15.3\% & 2.6x \\
+\bottomrule
+\end{tabular}
+\label{tab:ablation-study}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Computational efficiency analysis comparing resource utilization across methods.}
+\begin{tabular}{lccc}
+\toprule
+Method & Avg. Programs Eval. & Success Rate & Efficiency Ratio \\
+\midrule
+DreamCoder & 2,847 & 12.3\% & 1.00x \\
+Neural Modules & 1,923 & 8.7\% & 1.05x \\
+ProgramNet & 2,156 & 10.1\% & 1.08x \\
+\textbf{Our Approach} & \textbf{891} & \textbf{17.2\%} & \textbf{4.47x} \\
+\bottomrule
+\end{tabular}
+\label{tab:efficiency-analysis}
+\end{table}

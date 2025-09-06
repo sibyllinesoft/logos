@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "task_id": "curated_rel_001",
+    "mode": "relational",
+    "category": "symmetry_transformation",
+    "seed": 1001,
+    "expected_sha256": "2ac54ee70b00fa1c91eab4df68be64315027c951cef9b5556b9579b904b92fa9",
+    "grid_size": [
+      3,
+      3
+    ],
+    "palette_size": 4,
+    "complexity_level": 2,
+    "description": "Tests understanding of reflective symmetry patterns",
+    "reasoning_pattern": "input_pattern -> apply_horizontal_reflection -> output_pattern",
+    "expected_difficulty": "medium",
+    "dominance_score": 0.0
+  },
+  "task": {
+    "train": [
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            2
+          ]
+        ],
+        "output": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "test": [
+      {
+        "input": [
+          [
+            3,
+            3,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "generated_at": "2025-09-03T16:06:41.148547Z"
+}

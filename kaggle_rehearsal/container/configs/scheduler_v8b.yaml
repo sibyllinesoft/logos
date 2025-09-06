@@ -1,0 +1,107 @@
+seed: 2025
+env:
+  campaigns: 1000
+  source: data/campaigns/*.jsonl
+  noise_mix_eval:
+    none: 0.34
+    mild: 0.33
+    heavy: 0.33
+  latent_shift_prob: 0.2
+policy:
+  scheduler: v8_hierarchical
+  lookahead:
+    depth: 2
+    time_cap_ms: 20
+  memory:
+    cm_dt_ms: 3.0
+    cm_dollar: 0.0002
+    tau_mem: 0.03
+    enabled: true
+    size: 24
+    retrieval_policy: topk3
+    write_policy: salient
+    query_cost_ms: 3.0
+    query_cost_dollar: 0.0002
+  options:
+    enable: true
+    enabled: true
+    library: full
+    horizon_limit: 12
+    initiation_threshold: 0.6
+    termination_threshold: 0.3
+    roi_threshold: 0.05
+  robust_bayes:
+    categorical_temp: 0.4
+    real_update: student_t
+safety:
+  budget_violation: 0.0
+  dominance_violation: 0.0
+  ece_max: 0.03
+  brier_max: 0.12
+latency:
+  p95_ms_max: 325
+  p99_ms_max: 550
+v8_config:
+  memory_system:
+    enabled: true
+    size: 16
+    retrieval_policy: top1
+    write_policy: salient
+    query_cost: 0.05
+  options_system:
+    enabled: true
+    library: distilled
+    horizon_limit: 8
+    initiation_threshold: 0.6
+    termination_threshold: 0.3
+  regularization:
+    enabled: false
+    method: none
+cost_utility:
+  time_weight: 1.0
+  energy_weight: 1.0
+  dollar_weight: 1.0
+  memory_weight: 0.1
+gates:
+  campaign_efficiency_min: 0.25
+  retention_recurrent_min: 0.08
+  memory_roi_positive_rate: 0.6
+  option_roi_min: 0.05
+  option_abort_rate_max: 0.15
+  reward_vs_v7_min_uplift: 0.15
+  overall_success_vs_v7_max_drop: 0.02
+  p95_latency_max_ms: 325
+  p99_latency_max_ms: 550
+  budget_violation: 0.0
+  dominance_violation: 0.0
+  brier_max: 0.12
+  ece_max: 0.03
+outputs:
+  report_dir: artifacts/v8_L24/
+candidate_metadata:
+  candidate_id: V8B
+  variant_id: V8B_memory24_topk3_options_full
+  factors: {}
+  expected_performance:
+    utility: 0.89
+    campaign_efficiency: 0.27
+    retention_recurrent: 0.12
+    overall_success: 0.87
+    p95_latency_ms: 340
+    p99_latency_ms: 545
+regularization:
+  enabled: false
+monitoring:
+  enabled: true
+  metrics_interval_seconds: 30
+  safety_check_interval_seconds: 60
+  forgetting_check_campaigns: 50
+v8_monitoring:
+  memory_roi_tracking: true
+  option_abort_tracking: true
+  campaign_retention_tracking: true
+  forgetting_detection:
+    enabled: true
+    v5_baseline_file: artifacts/v5_baseline_metrics.json
+    v6_baseline_file: artifacts/v6_baseline_metrics.json
+    regression_threshold: 0.02

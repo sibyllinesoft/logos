@@ -1,0 +1,27 @@
+\begin{algorithm}[t]
+\caption{Decision-Invariance Gate}
+\label{alg:decision-invariance}
+\begin{algorithmic}[1]
+\REQUIRE Current belief state $b_t$, action space $\mathcal{A}$, safety threshold $\tau$
+\ENSURE Safe action $a_t^*$ or failure signal
+\STATE Initialize candidate set $\mathcal{C} \leftarrow \emptyset$
+\FOR{each action $a \in \mathcal{A}$}
+    \STATE Compute expected utility $\mathbb{E}[U(a|b_t)]$
+    \STATE Compute confidence $P(\text{success}|a, b_t)$
+    \IF{$P(\text{success}|a, b_t) \geq \tau$}
+        \STATE Add to candidates: $\mathcal{C} \leftarrow \mathcal{C} \cup \{a\}$
+    \ENDIF
+\ENDFOR
+\IF{$\mathcal{C} = \emptyset$}
+    \RETURN Failure signal (no safe actions available)
+\ENDIF
+\STATE $a_t^* \leftarrow \arg\max_{a \in \mathcal{C}} \mathbb{E}[U(a|b_t)]$
+\STATE Verify dominance-stability condition:
+\FOR{each $a' \in \mathcal{C} \setminus \{a_t^*\}$}
+    \IF{$\exists p \in \text{UncertaintySet}(b_t): \mathbb{E}_p[U(a')] > \mathbb{E}_p[U(a_t^*)]$}
+        \STATE Flag potential instability
+    \ENDIF
+\ENDFOR
+\RETURN $a_t^*$
+\end{algorithmic}
+\end{algorithm}

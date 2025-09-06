@@ -1,0 +1,10 @@
+{
+  "speedup_factor": 32.36877454553877,
+  "oracle_contribution_percent": 46.666666666666664,
+  "latency_p95_ms": 19.307684733963935,
+  "dominance_violations": 0,
+  "total_problems": 30,
+  "successful_proofs": 29,
+  "test_time_seconds": 0.012453317642211914,
+  "p1_passed": true
+}

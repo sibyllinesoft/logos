@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "build": {
+      "configs": "test-config",
+      "kernel": "arc-test-v1.0",
+      "scripts": "test-scripts"
+    },
+    "duration_ticks": 45,
+    "gc_threshold": 1000,
+    "grid_h": 3,
+    "grid_w": 3,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "seed": 123,
+    "sha256": "8085f9a1879279bb6dcf61a2db4f8d8e0c2d4ca21d10048620b8bc2b2d7df380",
+    "task_id": "test_voi_002"
+  },
+  "timeline": [
+    {
+      "grid": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          7,
+          8,
+          9
+        ]
+      ],
+      "op": "initGrid",
+      "t": 0
+    },
+    {
+      "bars": [
+        [
+          "pattern_detection",
+          0.7
+        ],
+        [
+          "color_analysis",
+          0.5
+        ],
+        [
+          "spatial_relations",
+          0.3
+        ]
+      ],
+      "op": "voi",
+      "t": 15
+    },
+    {
+      "forced_expand_rate": 0.1,
+      "op": "memory",
+      "pressure": 0.4,
+      "t": 25
+    },
+    {
+      "dominance_margin": 0.15,
+      "ece_bin": [
+        0.02,
+        50
+      ],
+      "op": "safety",
+      "t": 35
+    },
+    {
+      "grid": [
+        [
+          9,
+          8,
+          7
+        ],
+        [
+          6,
+          5,
+          4
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "op": "commit",
+      "result": "wrong",
+      "t": 45
+    }
+  ],
+  "version": "arc-replay/1.0"
+}

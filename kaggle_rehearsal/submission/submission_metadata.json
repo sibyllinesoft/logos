@@ -1,0 +1,37 @@
+{
+  "rehearsal_id": "go_no_go_20250903_201201_p0_rehearsal",
+  "submission_format": "csv",
+  "total_tasks": 20,
+  "submission_size_bytes": 562,
+  "pass2_metrics": {
+    "total_tasks": 20,
+    "pass_at_1": 0.0,
+    "pass_at_2": 0.0,
+    "pass_at_k_curve": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "total_computational_cost": 40.0,
+    "cost_per_attempt": {
+      "avg_attempt_1": 1.0,
+      "avg_attempt_2": 1.0
+    },
+    "cost_efficiency_ratio": 0.0,
+    "budget_utilization": 0.2,
+    "fast_path_success_rate": 0.0,
+    "slow_path_activation_rate": 1.0,
+    "timeout_rate": 0.0,
+    "confidence_calibration": 0.0,
+    "prediction_entropy": [
+      0.3,
+      0.5,
+      0.2
+    ],
+    "solution_diversity": 0.8
+  },
+  "timestamp": 1756945992.7228308,
+  "kaggle_compatible": true
+}

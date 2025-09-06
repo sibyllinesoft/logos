@@ -1,0 +1,309 @@
+{
+  "rehearsal_id": "go_no_go_20250903_201201_p0_rehearsal",
+  "sha_commit": "17a2dfc55c3071c972b65e9a3a3f9c2848f9cec3",
+  "timestamp": 1756945992.7489147,
+  "deep_link_replays": [
+    {
+      "replay_id": "deep_link_01",
+      "task_id": "kaggle_task_000",
+      "replay_url": "replay/index.html?task=kaggle_task_000&session=1756945992_0",
+      "trace_data": {
+        "attempts": 2,
+        "solutions": [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        "success_pattern": [
+          false,
+          false
+        ],
+        "confidence_scores": [
+          0.0,
+          0.0
+        ],
+        "execution_times": [
+          0.0,
+          0.0
+        ],
+        "costs": [
+          1.0,
+          1.0
+        ]
+      },
+      "replay_category": "no_success",
+      "public_viewable": true,
+      "timestamp": 1756945992.7284195
+    },
+    {
+      "replay_id": "deep_link_02",
+      "task_id": "kaggle_task_001",
+      "replay_url": "replay/index.html?task=kaggle_task_001&session=1756945992_1",
+      "trace_data": {
+        "attempts": 2,
+        "solutions": [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        "success_pattern": [
+          false,
+          false
+        ],
+        "confidence_scores": [
+          0.0,
+          0.0
+        ],
+        "execution_times": [
+          0.0,
+          0.0
+        ],
+        "costs": [
+          1.0,
+          1.0
+        ]
+      },
+      "replay_category": "no_success",
+      "public_viewable": true,
+      "timestamp": 1756945992.7284248
+    },
+    {
+      "replay_id": "deep_link_03",
+      "task_id": "kaggle_task_002",
+      "replay_url": "replay/index.html?task=kaggle_task_002&session=1756945992_2",
+      "trace_data": {
+        "attempts": 2,
+        "solutions": [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        "success_pattern": [
+          false,
+          false
+        ],
+        "confidence_scores": [
+          0.0,
+          0.0
+        ],
+        "execution_times": [
+          0.0,
+          0.0
+        ],
+        "costs": [
+          1.0,
+          1.0
+        ]
+      },
+      "replay_category": "no_success",
+      "public_viewable": true,
+      "timestamp": 1756945992.7284274
+    },
+    {
+      "replay_id": "deep_link_04",
+      "task_id": "kaggle_task_003",
+      "replay_url": "replay/index.html?task=kaggle_task_003&session=1756945992_3",
+      "trace_data": {
+        "attempts": 2,
+        "solutions": [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        "success_pattern": [
+          false,
+          false
+        ],
+        "confidence_scores": [
+          0.0,
+          0.0
+        ],
+        "execution_times": [
+          0.0,
+          0.0
+        ],
+        "costs": [
+          1.0,
+          1.0
+        ]
+      },
+      "replay_category": "no_success",
+      "public_viewable": true,
+      "timestamp": 1756945992.7284296
+    },
+    {
+      "replay_id": "deep_link_05",
+      "task_id": "kaggle_task_004",
+      "replay_url": "replay/index.html?task=kaggle_task_004&session=1756945992_4",
+      "trace_data": {
+        "attempts": 2,
+        "solutions": [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        "success_pattern": [
+          false,
+          false
+        ],
+        "confidence_scores": [
+          0.0,
+          0.0
+        ],
+        "execution_times": [
+          0.0,
+          0.0
+        ],
+        "costs": [
+          1.0,
+          1.0
+        ]
+      },
+      "replay_category": "no_success",
+      "public_viewable": true,
+      "timestamp": 1756945992.728432
+    },
+    {
+      "replay_id": "deep_link_06",
+      "task_id": "kaggle_task_005",
+      "replay_url": "replay/index.html?task=kaggle_task_005&session=1756945992_5",
+      "trace_data": {
+        "attempts": 2,
+        "solutions": [
+          [
+            []
+          ],
+          [
+            []
+          ]
+        ],
+        "success_pattern": [
+          false,
+          false
+        ],
+        "confidence_scores": [
+          0.0,
+          0.0
+        ],
+        "execution_times": [
+          0.0,
+          0.0
+        ],
+        "costs": [
+          1.0,
+          1.0
+        ]
+      },
+      "replay_category": "no_success",
+      "public_viewable": true,
+      "timestamp": 1756945992.728434
+    }
+  ],
+  "fairness_card_hash": "c85a733ed7410a1ec4993d73b7d606ae2a96ec2eb831e9e00e7571003bca9597",
+  "prompt_versions": {
+    "version": "v1.0_17a2dfc5",
+    "sha_commit": "17a2dfc55c3071c972b65e9a3a3f9c2848f9cec3",
+    "timestamp": 1756944731.5480418,
+    "template_count": 60,
+    "template_hashes": {
+      "lrm_src/arc/llm_harness/prompt_templates.py": "612ac573185a431685aa1476544ecf61adac5951a031792d3e3f8cd20e67a995",
+      "lrm_configs/canary_configuration.yaml": "dd0731fdd0a9ca17fc20dfc66802271cfb0dd4130af793ab57c61bc9ebdb0ecf",
+      "lrm_configs/deep_template_diagnosis.yaml": "44b9531fb77b3364388249f989ce9faca0e5f2c6e74650e047f38d75380a4cba",
+      "lrm_configs/experiment_matrix.yaml": "6af21c5deaf1bd652bfd0df8e337da3186fa18f70e2fd5bc4b2335508d565852",
+      "lrm_configs/floor_gen_golden.yaml": "89093910d6880ecb92001bd20934955310a5f491898d45b29abfd35bd2e9ace6",
+      "lrm_configs/gatekeeper_enhanced.yaml": "3628e0156fee49f3eb8359f198b3300da2351ad942302b4d62082b089118fea5",
+      "lrm_configs/scheduler_lookahead.yaml": "9e6c27314387e4c4b764904a248d2e8bc2fccc4f5aee01784c0c6e104290c424",
+      "lrm_configs/scheduler_microbenchmark_eval.yaml": "d6867cccf7134a886c377d1f443556a1c8ed61664c31e038173dc5a960e0c7fc",
+      "lrm_configs/v7_eval.yaml": "e177ba8b3905de8e5455de07072da1f8e7246fa9ce07c4e4967976531a29e849",
+      "lrm_configs/v7_labels.yaml": "6ec10b6b1995de6bc12b403c30e3c81fa515bd29defb0c027f3e752c7a543891",
+      "lrm_configs/v8_campaigns.yaml": "b35ad89a0cb2de6f05c0a9ac99e477a10fc994447adb50cb82a1e45cca8a5f41",
+      "lrm_configs/v9_L16.yaml": "1a3c269fe84a06d902cad5ea5b10f1ed74cfafc2476d7d3f038c2ff85b2cb690",
+      "lrm_configs/v9_L32.yaml": "aa316b842454b4847d87be22e29783a42c6e80ba2d267eda22c2865244d855d2",
+      "lrm_configs/voi_head_rank_train.yaml": "5e350242568958167a9dd6dd10b12f96afb21d48e180d8654c4fdbc2713ec6a8",
+      "lrm_system_reasoning": "7d683e60284d4b99955133b2d0b18972f7dd0ef513d6b0af1189df2ed3dc92d7",
+      "llm_arc_task_analysis": "e2e90e8fad506723709477eecd251bb49da58c6da526c76e77659fd4881177bd",
+      "llm_pattern_detection": "5692145ce0a9a241c78745a1a0ce63b7957cd6956ab9720c9f261ac4b6dbf60c",
+      "system_configs/budgets.yaml": "ccc0502dd42139b91d8608df63d393d3c30f7b30c3e6bf745913267402fd0ef0",
+      "system_configs/lrm_eval.yaml": "ca2742470bd58fd4eb8dbc73ac59f1318c358c660a7cb2388befc5ba8ace644f",
+      "system_configs/lrm_train.yaml": "62b3efb36c6da1192768af21784a7fa0fe88f2ecf2ddace6648e3aeeee89b623",
+      "system_configs/blackwell_p0_config.yaml": "2e0ecb46764a07eda865602da09c6b0293afc28f822c61a4ac9bc161015f6546",
+      "system_configs/canary_configuration.yaml": "6d1f46e88c62770185d35e6c23134d52146bfd80cd30bde874214778df6df10c",
+      "system_configs/gates.yaml": "920a2a7bf8c62c9c5428951e492c0744614f9da210f5b19f80ce4a28f7c92245",
+      "system_configs/epi_gen.yaml": "05c7e5043d9a2577ef0ec6171dc18d0c217d2d26d3ec4de07fdc8bebae3d7c1e",
+      "system_configs/canary_v7v8.yaml": "3effedc5e4ca01f11659b701ce47b0abc4157a53778caa7fb2a59fc2f88a9d02",
+      "system_configs/conservative_ramp_mode.yaml": "37b47560dd00d7a1115ff2f0932513bef60fc9973316032feb2a995f86016231",
+      "system_configs/deep_template_diagnosis.yaml": "4b9787e9856ccfbf327e9f1622cd0f25be47b04f8908856c1bad6ae3bb0f6ec7",
+      "system_configs/experiment_matrix.yaml": "dcdede55965d13411b7e042afe95fcffc8d03fe99526b74fa30a9caad70fc326",
+      "system_configs/floor_gen_golden.yaml": "87f8f2c78e90466d5f28952dc7cadd6651cf63c6c4013245686fe5af30fd667d",
+      "system_configs/gatekeeper_enhanced.yaml": "c304d77f42633d458c197625f4c7ba1b380f275b4b099951514cf03fc14e9040",
+      "system_configs/matrix_L24.yaml": "7ea5fe11e3f049a0288ea93bad20a0ada3f048b9630145eddc0a046d904a48d8",
+      "system_configs/safe_scheduler_v9.yaml": "a9f6b682419a039e2b2ab648b76bf610b0265b32c5b596916f401c260292a3ff",
+      "system_configs/scheduler_lookahead.yaml": "4d41e2bc75615f73bf0e76199ab1a53ef3350f5f05902e3c2602285eca3086ed",
+      "system_configs/scheduler_microbenchmark_eval.yaml": "dc4767da49d4022a791880de822acdd36925f7e105baa1a1c9ec27de433e2069",
+      "system_configs/scheduler_v8a.yaml": "f22a97878c3e1a0137d79213c0281895070ba004144cc3e9686f36e1f02f4640",
+      "system_configs/scheduler_v8b.yaml": "c6c8cc418b95039aadaaf9be6b3ed73fe590b4b0929d5f270ab7d0033677bd90",
+      "system_configs/scheduler_v8c.yaml": "9e156b663e03bdcf2c7252a655a499104d00f859a192dea98113480b2e73c092",
+      "system_configs/sweep_L12.yaml": "d273912cdb8e7e100dcf38a8c46412516c480f46000deff2edc103f6b74610bf",
+      "system_configs/v7_eval.yaml": "b89b745e4b544bd0b64c1d7b5864c8b57836aac05dfc5fb31abe9a14af201260",
+      "system_configs/v7_labels.yaml": "8678d07b8c41cd2a5f730459b96edc06b8eb5fae43bf373bfe01f25d5bd4ca86",
+      "system_configs/v8_campaigns.yaml": "abe66776ad1ac5f22fbbb770f5a8684872441830cf3d0c69b7ae9a5fed84a117",
+      "system_configs/v8_eval.yaml": "433642c3bbaa1e27baba3cd455e8416c7a17461f6f627e6edc1471b8a9f714bf",
+      "system_configs/v8_options.yaml": "3fef37fbc4ecc7c1feb2626ea57a5b508349d75ea6f793fde3e2a2bed3f48e31",
+      "system_configs/v9_L16.yaml": "d5f54c326fe4fc3d310f7f711dfa8f82b121aa00805be5bebc32543ab1ae4abb",
+      "system_configs/v9_L32.yaml": "c3c0aebcc13753d33cc90e587d9a433592a9027ac27e1f82a23aa42de9391867",
+      "system_configs/v9_L32_P3_promotion.yaml": "8a527045e624e44120ba8df31332cd1d24a9318c20e601f2234cb5b16e752d50",
+      "system_configs/v9_L32_optimized.yaml": "dc336c43269fc3cb26723718afefc2d585aa3550cb92c7d68bd96aa21cf2b732",
+      "system_configs/v9_canary.yaml": "4c1e3becdb2ec91cca479655fa25e357a4c840a93e95bcedbce110e38fd8a046",
+      "system_configs/v9_canary_2arm.yaml": "95bf7e5276cc850cd76985aa36e81b22bb51c225d77602d606c3905fc5e011c8",
+      "system_configs/v9_freeze_config.yaml": "71a5ed733479a6c4e570234b65e4c5d51b2da3fdb1e92d1296de2353ce7230f2",
+      "system_configs/v9_system.yaml": "8df2ec202e3494f3ba49ab59e3230cfbd07e026a082e3662dfaf9734b0530d49",
+      "system_configs/v9_voi.yaml": "7bc280c15b1c1960a19776b2c968d992050388b1c0e759e64789a100268f19b3",
+      "system_configs/variety.yaml": "336ad10ea8d2d34647827a31516ff911b6f2c85344e4b5fe6d4fb19f792abe5c",
+      "system_configs/voi_head_dr.yaml": "816926adaffa57bdd08e0f12e6092da014d76854cc666ec3583d7012d0caca07",
+      "system_configs/voi_head_rank_train.yaml": "5a1068c329768e67fdfb80c71d3b6ae74a4760403afdfdc87184f9e0fda65759",
+      "system_configs/voi_labels_dr.yaml": "72c295166d593ec72224d269dfccc04c008eafe166900155a3276c02c8478ece",
+      "system_configs/voi_recompute.yaml": "a99bbe1c8359b5c3d67ee876073f79d48da34b67834fa70dafd28c28a0e6a24a",
+      "system_configs/arc_eval.yaml": "0471c6288ed43f878405ec6465737695cf92ecdefc1375a6283e31285ac60957",
+      "system_configs/pre_demo_test_config.yaml": "8031bc3584c6bbd331b6521204ca2dc80d79cfba0d3b670e9add6664f097ac9b",
+      "system_configs/l24_disruption_matrix.yaml": "48d4e9ecd382cbabc60642d6e4429156b28e182fc24526102c6db34b1fc02654"
+    }
+  },
+  "container_spec": {
+    "base_image": "gcr.io/kaggle-gpu-images/python:latest",
+    "python_version": "3.10",
+    "memory_limit": "6GB",
+    "cpu_limit": 2,
+    "network_disabled": true,
+    "gpu_enabled": false,
+    "timeout_seconds": 32400,
+    "submission_format": "csv"
+  },
+  "validation_summary": {
+    "gates_pass": false,
+    "dominance_zero": true,
+    "container_compliant": false,
+    "replays_consistent": true
+  },
+  "public_metrics": {
+    "pass_at_1": 0.0,
+    "pass_at_2": 0.0,
+    "total_tasks_evaluated": 20,
+    "average_execution_time": 0.0,
+    "success_rate": 0.0
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "calibration_map": {
+    "extractive_pointers": [0.8, 0.95],
+    "abstractive_intervals": [0.75, 0.9],
+    "default": [0.75, 0.95]
+  },
+  "confidence_intervals": {
+    "summary_fidelity": {
+      "extractive_pointers": {
+        "lower": 0.8,
+        "upper": 0.95,
+        "empirical_data": {
+          "n_samples": 1000,
+          "mean_fidelity": 0.87,
+          "std_dev": 0.08
+        }
+      },
+      "abstractive_intervals": {
+        "lower": 0.75,
+        "upper": 0.9,
+        "empirical_data": {
+          "n_samples": 800,
+          "mean_fidelity": 0.82,
+          "std_dev": 0.09
+        }
+      }
+    },
+    "memory_compression": {
+      "collapse_ratio": {
+        "lower": 0.3,
+        "upper": 0.8,
+        "typical": 0.6
+      },
+      "reconstruction_fidelity": {
+        "lower": 0.85,
+        "upper": 0.98,
+        "typical": 0.92
+      }
+    },
+    "query_precision": {
+      "time_based": {
+        "lower": 0.9,
+        "upper": 0.99,
+        "typical": 0.95
+      },
+      "entity_based": {
+        "lower": 0.85,
+        "upper": 0.96,
+        "typical": 0.91
+      },
+      "variable_based": {
+        "lower": 0.8,
+        "upper": 0.93,
+        "typical": 0.87
+      }
+    }
+  },
+  "policy_calibration": {
+    "voi_thresholds": {
+      "conservative": 0.4,
+      "moderate": 0.3,
+      "aggressive": 0.1
+    },
+    "pressure_thresholds": {
+      "early_intervention": 0.7,
+      "moderate_intervention": 0.8,
+      "emergency_intervention": 0.9
+    },
+    "relevance_thresholds": {
+      "high_relevance": 0.7,
+      "moderate_relevance": 0.3,
+      "low_relevance": 0.1
+    }
+  },
+  "performance_bounds": {
+    "memory_operations": {
+      "collapse_time_ms": {
+        "min": 10,
+        "max": 1000,
+        "typical": 50
+      },
+      "expand_time_ms": {
+        "min": 5,
+        "max": 500,
+        "typical": 25
+      },
+      "index_creation_ms": {
+        "min": 100,
+        "max": 10000,
+        "typical": 500
+      },
+      "query_time_ms": {
+        "min": 1,
+        "max": 100,
+        "typical": 10
+      }
+    },
+    "memory_usage": {
+      "reference_overhead_bytes": 64,
+      "index_overhead_per_entry_bytes": 32,
+      "summary_compression_ratio": 0.6
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "validation_metadata": {
+    "generated_at": "2025-09-03T16:06:57.679282Z",
+    "validation_config": {
+      "dominance_tolerance": 1e-12,
+      "ece_threshold": 0.03,
+      "brier_threshold": 0.12,
+      "budget_violation_tolerance": 0,
+      "significance_level": 0.05,
+      "bonferroni_correction": true,
+      "min_statistical_power": 0.8,
+      "effect_size_threshold": 0.05
+    },
+    "n_validations": 0
+  },
+  "overall_status": {
+    "passed": true,
+    "n_passed": 0,
+    "n_failed": 0,
+    "n_critical_failures": 0,
+    "n_major_failures": 0,
+    "n_minor_failures": 0
+  },
+  "detailed_results": {}
+}

@@ -1,0 +1,98 @@
+# V9 Enhancement Step 1: Freeze Configuration
+# Implementation of TODO.md requirements:
+# - Pin δ (instability threshold) and λ (initial memory penalty)  
+# - Add hold-out seeds [444,555] for A1 compatibility
+
+# FROZEN PARAMETERS (TODO.md Step 1)
+# These parameters are frozen for A1 stability and must not be modified
+# without explicit approval and new system snapshot
+freeze_metadata:
+  frozen_at: "2024-01-01T00:00:00Z"  # Set by freeze_provenance.create_a1_freeze()
+  frozen_by: "V9 Enhancement Step 1"
+  a1_compatibility: true
+  dominance_setting: 0               # TODO.md: A1 deployed with dominance=0
+  uplift_measured: "+5.75%"          # TODO.md: +5.75% uplift from 3-hour canary
+
+# INSTABILITY THRESHOLD (δ) - FROZEN
+# TODO.md: "pin δ (instability threshold)"
+delta_instability_threshold: 0.05
+delta_freeze:
+  value: 0.05
+  description: "Instability threshold for rank-flip detection"
+  frozen: true
+  rationale: "A1 stability requirement - prevents excessive decision instability"
+  last_modified: "V9 Enhancement Step 1"
+
+# MEMORY PENALTY (λ) - FROZEN  
+# TODO.md: "pin λ (initial memory penalty)"
+lambda_memory_penalty: 10.0
+lambda_freeze:
+  value: 10.0
+  description: "Initial memory penalty for context management"
+  frozen: true
+  rationale: "A1 memory management stability - maintains 8k context limit with GC at 7200"
+  last_modified: "V9 Enhancement Step 1"
+
+# CONTEXT MANAGEMENT (A1 Compatibility)
+# TODO.md: "Context limit 8k; GC trigger 7200"
+context_management:
+  context_limit_tokens: 8000         # TODO.md: context limit 8k
+  gc_trigger_threshold: 7200         # TODO.md: GC trigger 7200  
+  pressure_trigger: 0.9              # Existing V9 configuration
+  token_scale: 8000                  # Existing V9 configuration
+
+# SEED CONFIGURATION (Golden + Hold-out)
+# TODO.md: "golden seeds [111,222,333] remain; add [444,555] for hold-out"
+seeds:
+  golden: [111, 222, 333]            # TODO.md: existing golden seeds
+  holdout: [444, 555]                # TODO.md: add hold-out seeds
+  all_seeds: [111, 222, 333, 444, 555]  # Combined for convenience
+  
+seed_usage:
+  golden_description: "Production A1 golden seeds - used for live operation"
+  holdout_description: "Hold-out seeds for offline replay and validation"
+  replay_protocol: "Block-randomized offline run with holdout seeds for V9 validation"
+
+# A1 OPERATIONAL CONSTRAINTS (Frozen for Compatibility)
+# TODO.md: "Keep A1 live behind SLOs"
+operational_constraints:
+  keep_a1_live: true
+  slo_compliance: true
+  dominance_enforcement: "dominance==0"  # TODO.md: A1 dominance=0
+  performance_requirement: "no impact on +5.75% uplift"
+  
+# SAFETY BOUNDS (Frozen)
+safety_bounds:
+  max_dominance_allowed: 0           # Must remain 0 for A1
+  min_uplift_required: 0.05          # Must maintain +5% minimum 
+  memory_pressure_limit: 0.85        # Prevent GC thrashing
+  instability_max_threshold: 0.1     # δ upper bound
+
+# AUDIT TRAIL REQUIREMENTS
+audit_requirements:
+  build_id_mandatory: true           # TODO.md: "Add build_id to all logs"
+  sha_witnesses_mandatory: true      # TODO.md: "include (sha_kernel, sha_configs, sha_scripts) in each episode header"
+  provenance_tracking: true          # Full provenance tracking enabled
+  integrity_validation: true         # Validate system state against frozen parameters
+
+# DEPLOYMENT CONSTRAINTS
+deployment:
+  backward_compatibility: true       # Must not break existing A1 operation
+  zero_downtime: true                # No interruption to live A1 service
+  gradual_rollout: true              # Allow gradual integration
+  kill_switch_required: true         # TODO.md: "Keep A1 live with kill-switch (<1s)"
+
+# VALIDATION GATES
+validation_gates:
+  - name: "dominance_check"
+    condition: "dominance == 0"
+    enforcement: "hard_fail"
+  - name: "uplift_maintenance"  
+    condition: "uplift >= +5.0%"
+    enforcement: "hard_fail"
+  - name: "memory_pressure"
+    condition: "pressure <= 0.85" 
+    enforcement: "soft_warn"
+  - name: "instability_bounds"
+    condition: "delta <= 0.1"
+    enforcement: "hard_fail"

@@ -1,0 +1,211 @@
+# Budget Definitions for Experimental Matrix
+# Resource budget enforcement across all variants with ±5% parity
+# Based on TODO.md requirements for fair comparison
+
+name: "cognitive_games_budgets"
+description: "Resource budget definitions for L24 and L12 experimental matrices"
+
+# Budget enforcement parameters
+enforcement:
+  enabled: true
+  tolerance: 0.05  # ±5% parity requirement
+  strict_mode: true  # Fail if budget exceeded
+  warm_up_enabled: true
+  warm_up_steps: 50
+
+# Base budget definitions (normalized to V0 baseline)
+base_budgets:
+  # Computational budgets
+  compute:
+    flops_limit: 1e12  # 1T FLOPs per episode
+    simulation_limit: 10000  # MCTS simulations
+    expansion_limit: 1000   # Tree expansions
+    
+  # Memory budgets  
+  memory:
+    working_memory_base: 2048  # Base WM size in tokens
+    tree_memory_limit: 100e6   # 100MB for MCTS trees
+    cache_memory_limit: 50e6   # 50MB for caches
+    
+  # I/O budgets
+  io:
+    expand_bytes_limit: 10e6   # 10MB expand operations
+    query_limit: 1000         # Max queries per episode
+    oracle_calls_limit: 500   # Max oracle calls
+    probe_limit: 100          # Max probes for Battleship
+    
+  # Time budgets
+  time:
+    wall_time_limit: 300      # 5 minutes per episode
+    search_time_limit: 60     # 1 minute for MCTS
+    inference_time_limit: 10  # 10s for LRM inference
+
+# Game-specific budget adjustments
+game_budgets:
+  mastermind:
+    probe_limit: 12           # Standard Mastermind turns
+    query_limit: 100
+    oracle_calls_limit: 50
+    
+  battleship:
+    probe_limit: 100          # Grid size dependent
+    expand_bytes_limit: 5e6   # Smaller state space
+    query_limit: 200
+    
+  logicgrid:
+    query_limit: 500          # Logic reasoning intensive
+    oracle_calls_limit: 200   # SAT solver calls
+    expand_bytes_limit: 8e6
+    
+  eventlog:
+    expand_bytes_limit: 20e6  # Large log analysis
+    query_limit: 2000         # Index-heavy operations
+    oracle_calls_limit: 100
+    
+  gridworld:
+    simulation_limit: 5000    # Smaller search space
+    query_limit: 300
+    expand_bytes_limit: 5e6
+    
+  crafting:
+    simulation_limit: 15000   # Complex DAG search
+    query_limit: 800
+    oracle_calls_limit: 300
+
+# Variant-specific budget modifications
+variant_budgets:
+  # Baseline (V0) - no modifications
+  V0_baseline:
+    multipliers:
+      compute: 1.0
+      memory: 1.0
+      io: 1.0
+      time: 1.0
+      
+  # Indexing variants
+  index_timestamp:
+    multipliers:
+      query_limit: 0.8        # 20% fewer queries expected
+      expand_bytes_limit: 0.75 # 25% fewer expand bytes
+      
+  index_content_trigram:
+    multipliers:
+      query_limit: 0.7        # 30% fewer queries
+      expand_bytes_limit: 0.75
+      cache_memory_limit: 1.5  # More memory for indexing
+      
+  # Working memory variants
+  wm_4k:
+    multipliers:
+      working_memory_base: 2.0  # 4k tokens
+      tree_memory_limit: 1.2   # Slightly more tree memory
+      
+  wm_8k:
+    multipliers:
+      working_memory_base: 4.0  # 8k tokens  
+      tree_memory_limit: 1.5   # More tree memory
+      inference_time_limit: 1.5 # More inference time
+      
+  # VOI depth variants
+  voi_depth_2:
+    multipliers:
+      simulation_limit: 1.5    # More simulations for depth
+      search_time_limit: 1.3
+      
+  voi_depth_3:
+    multipliers:
+      simulation_limit: 2.0    # Significantly more simulations
+      search_time_limit: 1.8
+      tree_memory_limit: 1.8
+      
+  # Options variants
+  options_enabled:
+    multipliers:
+      simulation_limit: 1.4    # Option discovery overhead
+      query_limit: 1.2
+      search_time_limit: 1.3
+      
+  # Cost multiplier variants
+  expand_cost_2x:
+    multipliers:
+      expand_bytes_limit: 0.5  # Half the expansions expected
+      simulation_limit: 0.8    # Fewer simulations due to cost
+
+# Effort penalty budget configurations
+effort_penalty_budgets:
+  lambda_step_enabled:
+    step_budget: 1000         # Max steps per episode
+    step_penalty_rate: 0.1    # Per-step penalty
+    
+  lambda_bytes_enabled:
+    bytes_budget: 10e6        # Byte budget
+    bytes_penalty_rate: 1e-5  # Per-byte penalty
+    
+  budgeted_mcts:
+    resource_tracking: true
+    lagrangian_updates: true
+    alpha: 0.01              # Learning rate for λ updates
+
+# Budget monitoring and enforcement
+monitoring:
+  real_time_tracking: true
+  budget_warnings: true
+  warning_threshold: 0.8     # Warn at 80% budget usage
+  checkpoint_frequency: 100  # Check every 100 operations
+  
+  # Metrics to track
+  tracked_metrics:
+    - "flops_used"
+    - "memory_peak"
+    - "expand_bytes_total"
+    - "query_count"
+    - "oracle_calls"
+    - "wall_time"
+    - "probe_count"
+    - "simulation_count"
+
+# Budget violation handling
+violation_handling:
+  strategy: "fail_fast"      # Options: fail_fast, warn_continue, adaptive_reduce
+  grace_period: 10          # Seconds before hard failure
+  adaptive_reduction: 0.1   # Reduce budget by 10% on violation
+  
+# Lagrangian budget controller parameters
+lagrangian_controller:
+  enabled: true
+  learning_rate: 0.01       # α parameter
+  momentum: 0.9
+  target_utilization: 0.95  # 95% budget utilization target
+  update_frequency: 50      # Updates every 50 steps
+  
+  # Per-resource controllers
+  controllers:
+    compute:
+      lambda_init: 0.1
+      target_budget: 1.0
+    memory:
+      lambda_init: 0.05
+      target_budget: 0.9
+    io:
+      lambda_init: 0.2
+      target_budget: 1.0
+
+# Output and logging
+output:
+  budget_logs: "artifacts/budgets/"
+  violation_logs: "artifacts/violations/"
+  utilization_stats: "artifacts/utilization/"
+  
+# Validation thresholds for budget parity
+validation:
+  parity_check: true
+  max_deviation: 0.05       # 5% max deviation from baseline
+  statistical_test: "wilcoxon"  # Test for budget parity
+  significance_level: 0.05
+  
+# Resource allocation for parallel execution
+parallel_execution:
+  max_concurrent: 4         # Max parallel configurations
+  resource_reservation: 0.8 # Reserve 80% for each task
+  memory_per_task: "25%"    # 25% of total memory per task
+  gpu_allocation: "shared"   # Share GPU across tasks

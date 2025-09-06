@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trace Replay | ARC Solver</title>
+    <meta name="description" content="Interactive trace replay system for ARC solver demonstrations">
+    
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link rel="stylesheet" href="../assets/styles/shared.css">
+    
+    <style>
+        .replay-container {
+            height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .replay-header {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .replay-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .trace-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .trace-meta {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .replay-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .replay-main {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .placeholder-content {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 400px;
+        }
+
+        .placeholder-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid var(--primary-green);
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            color: var(--primary-green);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .integration-notice {
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid var(--primary-blue);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 16px;
+            color: var(--primary-blue);
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .replay-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .replay-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .replay-controls {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🎭</div>
+                <div>
+                    <h1>Trace Replay</h1>
+                    <div class="subtitle">Interactive ARC Solver Visualization</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="../" class="btn-outline btn btn-small">← Back to Home</a>
+                <a href="../trace-hub/" class="btn btn-small">📁 Browse Traces</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="integration-notice">
+            <strong>📍 Integration Point:</strong> This replay system integrates with your existing 
+            <code>/media/nathan/Seagate Hub/Projects/logos/replay/index.html</code> implementation. 
+            The production site provides the navigation wrapper while preserving your existing replay functionality.
+        </div>
+
+        <div class="replay-container">
+            <div class="replay-header">
+                <div class="replay-info">
+                    <div>
+                        <div class="trace-title" id="traceTitle">Loading trace...</div>
+                        <div class="trace-meta" id="traceMeta">Initializing replay system</div>
+                    </div>
+                </div>
+                <div class="replay-controls">
+                    <button class="btn-secondary btn btn-small" id="backBtn" onclick="goBack()">
+                        ← Back
+                    </button>
+                    <button class="btn btn-small" id="reloadBtn" onclick="reloadTrace()">
+                        🔄 Reload
+                    </button>
+                    <button class="btn-outline btn btn-small" id="shareBtn" onclick="shareTrace()">
+                        🔗 Share
+                    </button>
+                </div>
+            </div>
+
+            <div class="replay-main" id="replayMain">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>System Ready</span>
+                </div>
+
+                <div class="placeholder-content">
+                    <div class="placeholder-icon">🎭</div>
+                    <h3>Trace Replay Integration</h3>
+                    <p>
+                        This container will host your existing trace replay implementation from
+                        <code>/replay/index.html</code> with enhanced navigation and sharing capabilities.
+                    </p>
+                    
+                    <div style="margin-top: 24px; padding: 16px; background: rgba(96, 165, 250, 0.05); border-radius: 8px; font-size: 13px; color: var(--text-secondary);">
+                        <strong>Integration Steps:</strong><br>
+                        1. Your existing replay logic integrates here<br>
+                        2. Enhanced with permalink sharing<br>
+                        3. Wrapped in production navigation<br>
+                        4. Ready for CDN deployment
+                    </div>
+                    
+                    <div style="margin-top: 16px;">
+                        <a href="../trace-hub/" class="btn">Browse Available Traces</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ReplayIntegration {
+            constructor() {
+                this.currentTrace = null;
+                this.init();
+            }
+
+            async init() {
+                // Parse URL parameters for trace loading
+                const urlParams = new URLSearchParams(window.location.search);
+                const traceFile = urlParams.get('file');
+                const customTrace = urlParams.get('custom');
+                
+                if (traceFile) {
+                    await this.loadTraceFile(traceFile);
+                } else if (customTrace && sessionStorage.getItem('customTrace')) {
+                    this.loadCustomTrace();
+                } else {
+                    this.showDefaultState();
+                }
+                
+                this.setupEventHandlers();
+            }
+
+            async loadTraceFile(filename) {
+                try {
+                    // Update UI to show loading
+                    this.updateTraceInfo('Loading...', 'Fetching trace data...');
+                    
+                    // Fetch trace from showcase directory
+                    const response = await fetch(`../traces/showcase/${filename}`);
+                    if (!response.ok) {
+                        throw new Error(`Failed to load trace: ${response.status}`);
+                    }
+                    
+                    const traceData = await response.json();
+                    this.currentTrace = { filename, data: traceData };
+                    
+                    // Update UI with trace information
+                    this.updateTraceInfo(
+                        traceData.meta?.task_id || filename,
+                        `Seed: ${traceData.meta?.seed} • Duration: ${traceData.meta?.duration_ticks} ticks • ${traceData.meta?.grid_w}×${traceData.meta?.grid_h} grid`
+                    );
+                    
+                    // Here you would integrate with your existing replay system
+                    this.integrateWithExistingReplay(traceData);
+                    
+                } catch (error) {
+                    this.showError(`Failed to load trace: ${error.message}`);
+                }
+            }
+
+            loadCustomTrace() {
+                try {
+                    const traceData = JSON.parse(sessionStorage.getItem('customTrace'));
+                    this.currentTrace = { filename: 'custom', data: traceData };
+                    
+                    this.updateTraceInfo(
+                        'Custom Trace',
+                        `Loaded from file • ${Object.keys(traceData).length} properties`
+                    );
+                    
+                    this.integrateWithExistingReplay(traceData);
+                } catch (error) {
+                    this.showError(`Failed to load custom trace: ${error.message}`);
+                }
+            }
+
+            integrateWithExistingReplay(traceData) {
+                // This is where you would integrate with your existing replay system
+                // from /media/nathan/Seagate Hub/Projects/logos/replay/index.html
+                
+                console.log('Integrating with existing replay system:', traceData);
+                
+                // For now, show integration message
+                const replayMain = document.getElementById('replayMain');
+                replayMain.innerHTML = `
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        <span>Trace Loaded</span>
+                    </div>
+                    <div style="text-align: center; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">🎮</div>
+                        <h3>Trace Ready for Replay</h3>
+                        <p>Trace data loaded successfully. Your existing replay visualization would appear here.</p>
+                        <div style="margin-top: 24px; padding: 20px; background: rgba(52, 211, 153, 0.1); border: 1px solid var(--primary-green); border-radius: 8px; max-width: 400px; margin-left: auto; margin-right: auto;">
+                            <div style="font-size: 14px; color: var(--primary-green);">
+                                <strong>Integration Point:</strong><br>
+                                Your replay logic from <code>/replay/index.html</code> would be loaded here,
+                                with enhanced navigation and sharing capabilities.
+                            </div>
+                        </div>
+                        <div style="margin-top: 24px;">
+                            <a href="../trace-hub/" class="btn">← Browse More Traces</a>
+                        </div>
+                    </div>
+                `;
+                
+                // Notify parent of successful load
+                if (window.parent !== window) {
+                    window.parent.postMessage({ type: 'trace-loaded', data: traceData }, '*');
+                }
+            }
+
+            updateTraceInfo(title, meta) {
+                document.getElementById('traceTitle').textContent = title;
+                document.getElementById('traceMeta').textContent = meta;
+                document.title = `${title} | Trace Replay`;
+            }
+
+            showDefaultState() {
+                this.updateTraceInfo('No Trace Selected', 'Browse available traces to start replay');
+            }
+
+            showError(message) {
+                const replayMain = document.getElementById('replayMain');
+                replayMain.innerHTML = `
+                    <div style="text-align: center; color: var(--error-color);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">❌</div>
+                        <h3>Error Loading Trace</h3>
+                        <p>${message}</p>
+                        <div style="margin-top: 24px;">
+                            <a href="../trace-hub/" class="btn">Browse Traces</a>
+                            <button class="btn-secondary btn" onclick="history.back()" style="margin-left: 8px;">Go Back</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            setupEventHandlers() {
+                // Handle browser navigation
+                window.addEventListener('popstate', () => {
+                    // Handle back navigation if needed
+                });
+                
+                // Handle messages from parent frame (for demo integration)
+                window.addEventListener('message', (event) => {
+                    if (event.data.type === 'load-trace') {
+                        this.loadTraceFile(event.data.filename);
+                    }
+                });
+            }
+        }
+
+        // Global functions for UI controls
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = '../trace-hub/';
+            }
+        }
+
+        function reloadTrace() {
+            window.location.reload();
+        }
+
+        function shareTrace() {
+            const currentUrl = window.location.href;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: document.title,
+                    url: currentUrl
+                }).catch(err => {
+                    // Fallback to clipboard
+                    copyToClipboard(currentUrl);
+                });
+            } else {
+                copyToClipboard(currentUrl);
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const shareBtn = document.getElementById('shareBtn');
+                const originalText = shareBtn.innerHTML;
+                shareBtn.innerHTML = '✓ Copied!';
+                shareBtn.style.background = 'var(--gradient-success)';
+                
+                setTimeout(() => {
+                    shareBtn.innerHTML = originalText;
+                    shareBtn.style.background = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy to clipboard:', err);
+                alert('URL: ' + text);
+            });
+        }
+
+        // Initialize replay integration
+        const replayIntegration = new ReplayIntegration();
+
+        // Notify parent that demo is ready
+        if (window.parent !== window) {
+            window.parent.postMessage({ type: 'demo-ready' }, '*');
+        }
+    </script>
+</body>
+</html>

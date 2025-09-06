@@ -1,0 +1,106 @@
+# V9 CRM VOI Scheduler Configuration
+# SEED=1337 for all randomness
+
+# VOI Scheduler Settings
+voi_scheduler:
+  # Depth-2 chain evaluation
+  max_immediate_candidates: 5
+  max_depth2_candidates: 3
+  chain_discount_factor: 0.8
+  
+  # CRM consideration thresholds
+  memory_pressure_threshold: 0.8
+  min_working_memory_items: 5
+  min_timestep_for_crm: 10
+
+# Cost Model Parameters  
+cost_model:
+  c_t: 1.0      # Time cost weight
+  c_e: 0.5      # Energy cost weight
+  c_dollar: 2.0 # Dollar cost weight
+  c_m: 0.3      # Memory operation cost weight (V9 extension)
+  beta: 0.1     # Information value weight
+  eta: 0.05     # Risk penalty weight
+
+# CRM Heuristics
+crm_heuristics:
+  # Index creation heuristics (two-term)
+  expected_queries_per_horizon: 10.0
+  query_speedup_factor: 5.0
+  
+  # Expansion policy thresholds
+  voi_threshold: 0.3              # τ ∈ [0.1, 0.5]
+  pressure_threshold: 0.8
+  
+  # Collapse policy thresholds  
+  task_relevance_threshold: 0.3   # θ_r ∈ [0.2, 0.4]
+  
+  # Default credible intervals
+  default_credible_interval: [0.75, 0.95]
+
+# Policy Configuration
+policies:
+  # Expand policy knobs
+  expand_trigger: "voi_threshold"    # or "pressure_and_voi"
+  expand_voi_threshold: 0.3          # τ ∈ [0.1, 0.5]  
+  expand_pressure_threshold: 0.8
+  
+  # Collapse policy knobs
+  collapse_threshold: 0.3            # θ_r ∈ [0.2, 0.4]
+  collapse_pressure_trigger: 0.85
+  staleness_threshold: 50            # timesteps
+  
+  # Indexing policy
+  min_entries_threshold: 20
+  query_frequency_threshold: 2.0
+  cost_benefit_threshold: 1.5
+  
+  # GC policy  
+  gc_cadence: "on_pressure"          # or "periodic"
+  gc_pressure_threshold: 0.9
+  gc_periodic_interval: 100          # timesteps
+  max_gc_per_cycle: 5
+
+# Calibration Map for :cred intervals
+calibration_map:
+  extractive_pointers: [0.8, 0.95]
+  abstractive_intervals: [0.75, 0.9]
+  default: [0.75, 0.95]
+
+# Action Weights for VOI Computation
+action_weights:
+  collapse:
+    base_return: 2.0
+    memory_benefit_multiplier: -1.0   # Negative (saves memory)
+    information_penalty: -0.5         # Loses information
+    
+  expand:
+    base_return: 5.0
+    memory_cost_multiplier: 2.0       # Positive (uses memory) 
+    information_gain: 3.0             # Gains information
+    
+  create_index:
+    base_cost_per_entry: 0.01
+    energy_multiplier: 2.0
+    information_structure_value: 1.0
+    
+  query:
+    base_return: 8.0
+    result_cost_per_item: 0.5
+    information_gain: 4.0
+    
+  gc_mark:
+    cleanup_benefit: 0.5
+    memory_impact: -0.1
+    
+  gc_sweep:
+    pressure_benefit_multiplier: 3.0  # Scales with pressure
+    pressure_memory_savings: -2.0     # Scales with pressure
+    information_loss: -1.0
+
+# Experimental Variants for L32 Matrix (Phase 7)
+experimental_variants:
+  collapse_threshold: [0.2, 0.4]
+  expand_trigger: ["voi_threshold", "pressure_and_voi"] 
+  voi_threshold: [0.1, 0.3, 0.5]
+  gc_cadence: ["periodic", "on_pressure"]

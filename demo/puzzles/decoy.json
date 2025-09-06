@@ -1,0 +1,194 @@
+{
+  "category": "decoy",
+  "description": "Puzzles with misleading patterns and red herrings designed to fool pattern recognition",
+  "difficulty": "expert", 
+  "puzzles": [
+    {
+      "id": "decoy_001",
+      "name": "False Rotation",
+      "description": "Apparent rotation, actually color mapping rule",
+      "training": [
+        {
+          "input": [[1,1,2],[1,2,1],[2,1,1]],
+          "output": [[2,2,1],[2,1,2],[1,2,2]]
+        },
+        {
+          "input": [[3,4,3],[4,3,4],[3,4,3]],
+          "output": [[4,3,4],[3,4,3],[4,3,4]]
+        }
+      ],
+      "test": {
+        "input": [[5,5,6],[5,6,5],[6,5,5]],
+        "output": [[6,6,5],[6,5,6],[5,6,6]]
+      },
+      "rule": "Swap colors 1↔2, 3↔4, 5↔6, not rotation despite rotational appearance",
+      "estimated_time": 350,
+      "conservative_hints": [
+        "Don't assume rotation",
+        "Look for color mapping patterns", 
+        "Each color transforms to a specific other color"
+      ],
+      "decoy_explanation": "The pattern looks like 90° rotation but is actually a color substitution rule"
+    },
+    {
+      "id": "decoy_002",
+      "name": "Mirror Mirage",
+      "description": "Looks like reflection but uses different rule",
+      "training": [
+        {
+          "input": [[1,2,3],[4,5,6],[7,8,9]],
+          "output": [[9,8,7],[6,5,4],[3,2,1]]
+        },
+        {
+          "input": [[0,1,2,3],[4,5,6,7]],
+          "output": [[7,6,5,4],[3,2,1,0]]
+        }
+      ],
+      "test": {
+        "input": [[11,12],[13,14],[15,16]],
+        "output": [[16,15],[14,13],[12,11]]
+      },
+      "rule": "Reverse the order when reading left-to-right, top-to-bottom",
+      "estimated_time": 320,
+      "conservative_hints": [
+        "Think about reading order",
+        "It's not a simple flip",
+        "Consider sequence reversal"
+      ],
+      "decoy_explanation": "Appears to be horizontal + vertical flip, actually reverses element sequence"
+    },
+    {
+      "id": "decoy_003", 
+      "name": "Symmetry Trap",
+      "description": "False symmetry pattern with hidden counting rule",
+      "training": [
+        {
+          "input": [[1,1,1],[2,2,2],[3,3,3]],
+          "output": [[3,2,1],[3,2,1],[3,2,1]]
+        },
+        {
+          "input": [[4,4],[5,5]],
+          "output": [[5,4],[5,4]]
+        }
+      ],
+      "test": {
+        "input": [[6,6,6,6],[7,7,7,7],[8,8,8,8],[9,9,9,9]],
+        "output": [[9,8,7,6],[9,8,7,6],[9,8,7,6],[9,8,7,6]]
+      },
+      "rule": "Each row becomes reverse-sorted list of all unique values from input",
+      "estimated_time": 380,
+      "conservative_hints": [
+        "Look at all unique values",
+        "Consider sorting operations",
+        "Each row gets the same transformation"
+      ],
+      "decoy_explanation": "Symmetrical input suggests symmetrical rule, but uses value collection and sorting"
+    },
+    {
+      "id": "decoy_004",
+      "name": "Pattern Continuation Fake",
+      "description": "Looks like continuation but uses modular arithmetic",
+      "training": [
+        {
+          "input": [[1,2,3],[4,5,6]],
+          "output": [[2,3,4],[5,6,7]]
+        },
+        {
+          "input": [[7,8,9],[1,2,3]],
+          "output": [[8,9,1],[2,3,4]]
+        }
+      ],
+      "test": {
+        "input": [[5,6,7,8],[9,1,2,3]],
+        "output": [[6,7,8,9],[1,2,3,4]]
+      },
+      "rule": "Add 1 to each value, wrapping 9→1 (modulo 9, offset by 1)",
+      "estimated_time": 290,
+      "conservative_hints": [
+        "Simple addition with a twist",
+        "What happens after 9?",
+        "Look for wraparound behavior"
+      ],
+      "decoy_explanation": "Appears to be simple +1, but wrapping behavior at 9 reveals modular arithmetic"
+    },
+    {
+      "id": "decoy_005",
+      "name": "Diagonal Distraction",
+      "description": "Diagonal elements seem important but are red herring",
+      "training": [
+        {
+          "input": [[1,2,3],[4,5,6],[7,8,9]],
+          "output": [[0,2,0],[4,0,6],[0,8,0]]
+        },
+        {
+          "input": [[2,3,4,5],[6,7,8,9],[1,2,3,4]],
+          "output": [[0,3,4,0],[6,0,8,0],[0,2,3,0]]
+        }
+      ],
+      "test": {
+        "input": [[3,4,5],[6,7,8],[9,1,2]],
+        "output": [[0,4,0],[6,0,8],[0,1,0]]
+      },
+      "rule": "Keep elements where (row + col) is odd, zero others",
+      "estimated_time": 340,
+      "conservative_hints": [
+        "Focus on position, not values",
+        "Look at row and column indices",
+        "Mathematical relationship between coordinates"
+      ],
+      "decoy_explanation": "Diagonal pattern draws attention but rule is about coordinate parity"
+    },
+    {
+      "id": "decoy_006",
+      "name": "Color Gradient Illusion", 
+      "description": "Fake gradient progression hides true mathematical rule",
+      "training": [
+        {
+          "input": [[1,2,4],[2,4,8],[4,8,6]],
+          "output": [[2,4,8],[4,8,6],[8,6,2]]
+        },
+        {
+          "input": [[3,6,2],[6,2,4],[2,4,8]],
+          "output": [[6,2,4],[2,4,8],[4,8,6]]
+        }
+      ],
+      "test": {
+        "input": [[5,0,0],[0,0,0],[0,0,0]],
+        "output": [[0,0,0],[0,0,0],[0,0,5]]
+      },
+      "rule": "Rotate matrix 90° clockwise, but with special handling for zeros",
+      "estimated_time": 400,
+      "conservative_hints": [
+        "It is rotation after all",
+        "But there's a special case",
+        "How are zeros treated differently?"
+      ],
+      "decoy_explanation": "Complex number patterns suggest mathematical progression, but it's rotation with zero-handling"
+    }
+  ],
+  "demo_sequence": ["decoy_001", "decoy_005", "decoy_003"],
+  "backup_replays": {
+    "decoy_001": {
+      "steps": [
+        "Initial analysis suggests rotation...",
+        "Testing rotational hypothesis...",
+        "Rotation hypothesis failed!",
+        "Detecting color mapping pattern...",
+        "Applying color substitution rule...",
+        "Validation successful - decoy avoided!"
+      ],
+      "timings": [2500, 3500, 2000, 3000, 4000, 2000]
+    },
+    "decoy_005": {
+      "steps": [
+        "Analyzing diagonal pattern...",
+        "Diagonal hypothesis seems promising...",
+        "Testing coordinate-based rules...",
+        "Found position parity rule!",
+        "Ignoring diagonal distraction...",
+        "Solution validated!"
+      ],
+      "timings": [3000, 2500, 4000, 3500, 2000, 1500]
+    }
+  }
+}

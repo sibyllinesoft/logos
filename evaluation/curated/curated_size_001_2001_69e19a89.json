@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "task_id": "curated_size_001",
+    "mode": "size_ood",
+    "category": "pattern_scaling",
+    "seed": 2001,
+    "expected_sha256": "69e19a899b91a61f852535a4fcf1b25dbfcf579e43df10f7b51a2144d74483b3",
+    "grid_size": [
+      6,
+      6
+    ],
+    "palette_size": 3,
+    "complexity_level": 3,
+    "description": "Tests pattern recognition at larger scales than training",
+    "reasoning_pattern": "identify_unit_pattern -> scale_to_larger_grid -> apply_tiling",
+    "expected_difficulty": "hard",
+    "dominance_score": 0.0
+  },
+  "task": {
+    "train": [
+      {
+        "input": [
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        ],
+        "output": [
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "test": [
+      {
+        "input": [
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "generated_at": "2025-09-03T16:06:41.164217Z"
+}

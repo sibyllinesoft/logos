@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "build": {
+      "configs": "def456",
+      "kernel": "v2.1.0-abc123",
+      "scripts": "ghi789"
+    },
+    "duration_ticks": 450,
+    "gc_threshold": 1000,
+    "grid_h": 5,
+    "grid_w": 5,
+    "palette": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "seed": 12345,
+    "sha256": "9888f11eec324d85ce6867076624c6947f2f5951885604a383c759313eef8be2",
+    "task_id": "007bbfb7"
+  },
+  "timeline": [
+    {
+      "grid": [
+        [0, 0, 0, 0, 0],
+        [0, 1, 1, 1, 0],
+        [0, 1, 2, 1, 0],
+        [0, 1, 1, 1, 0],
+        [0, 0, 0, 0, 0]
+      ],
+      "op": "initGrid",
+      "t": 0
+    },
+    {
+      "op": "hypothesis",
+      "t": 50,
+      "topk": [
+        {
+          "cred": 0.91,
+          "mdl": 8.2,
+          "prog": "fill_center(input, 3)"
+        }
+      ]
+    },
+    {
+      "bars": [
+        ["center_fill", 0.82],
+        ["edge_detect", 0.43]
+      ],
+      "op": "voi",
+      "t": 100
+    },
+    {
+      "op": "gridPatch",
+      "patch": [[2, 2, 3]],
+      "t": 150
+    },
+    {
+      "forced_expand_rate": 0.0,
+      "op": "memory",
+      "pressure": 0.45,
+      "t": 200
+    },
+    {
+      "event": "expand",
+      "op": "crm",
+      "reason": "exploring_fill_patterns",
+      "ref": "center_analysis",
+      "t": 250
+    },
+    {
+      "dominance_margin": 0.0,
+      "ece_bin": [0.02, 64],
+      "op": "safety",
+      "t": 300
+    },
+    {
+      "grid": [
+        [0, 0, 0, 0, 0],
+        [0, 1, 1, 1, 0],
+        [0, 1, 3, 1, 0],
+        [0, 1, 1, 1, 0],
+        [0, 0, 0, 0, 0]
+      ],
+      "op": "commit",
+      "result": "correct",
+      "t": 450
+    }
+  ],
+  "train_pairs": [
+    {
+      "in": [[0, 1], [2, 3]],
+      "out": [[1, 0], [3, 2]]
+    }
+  ],
+  "version": "arc-replay/1.0"
+}

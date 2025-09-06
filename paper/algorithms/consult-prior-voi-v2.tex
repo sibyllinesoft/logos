@@ -1,0 +1,100 @@
+\begin{algorithm}[t]
+\caption{Consult-Prior VOI with Skeptical Trust Updates}
+\label{alg:consult-prior-voi-v2}
+\begin{algorithmic}[1]
+\REQUIRE Task examples $\mathcal{T}$, belief state $b_t$, semantic memory $\mathcal{M}$, trust params $(\alpha_{\text{trust}}, \beta_{\text{trust}})$
+\ENSURE Updated belief $b_{t+1}$ and trust parameters
+
+\STATE // Compute VOI for consulting prior experience
+\STATE $\text{consultation\_candidates} \leftarrow \text{RetrieveRelevant}(\mathcal{M}, b_t, k=5)$
+\STATE $\text{best\_voi} \leftarrow -\infty$
+\STATE $\text{best\_memory} \leftarrow \text{null}$
+
+\FOR{each memory $m \in \text{consultation\_candidates}$}
+    \STATE $\text{similarity} \leftarrow \text{PatternSimilarity}(b_t, m.\text{pattern})$
+    \STATE $\text{information} \leftarrow H(\text{beliefs before } m) - H(\text{beliefs after } m)$
+    \STATE $\text{cost} \leftarrow C_{\text{retrieval}} + C_{\text{integration}}$
+    \STATE $\text{voi} \leftarrow \text{similarity} \cdot \text{information} - \text{cost}$
+    
+    \IF{$\text{voi} > \text{best\_voi}$}
+        \STATE $\text{best\_voi} \leftarrow \text{voi}$
+        \STATE $\text{best\_memory} \leftarrow m$
+    \ENDIF
+\ENDFOR
+
+\STATE // Decide whether to consult prior
+\IF{$\text{best\_voi} > \tau_{\text{consult}}$}
+    \STATE $m^* \leftarrow \text{best\_memory}$
+    
+    \STATE // Extract hint from consulted memory
+    \STATE $h_{\text{hint}} \leftarrow m^*.\text{hypothesis}$
+    \STATE $\text{confidence} \leftarrow m^*.\text{confidence}$
+    
+    \STATE // Compute current trust estimate
+    \STATE $\hat{\tau} \leftarrow \frac{\alpha_{\text{trust}}}{\alpha_{\text{trust}} + \beta_{\text{trust}}}$
+    
+    \STATE // Skeptical integration of hint
+    \STATE $\text{hint\_weight} \leftarrow \hat{\tau} \cdot \text{confidence} \cdot \text{PatternSimilarity}(b_t, m^*.\text{pattern})$
+    
+    \STATE // Update belief state with weighted hint
+    \FOR{each hypothesis $h \in b_t.\text{hypotheses}$}
+        \STATE $\text{consistency} \leftarrow \text{HintConsistency}(h, h_{\text{hint}})$
+        \STATE $P_{\text{new}}(h) \leftarrow P(h) \cdot (1 + \text{hint\_weight} \cdot \text{consistency})$
+    \ENDFOR
+    \STATE $b_t \leftarrow \text{Normalize}(b_t)$ \COMMENT{Renormalize probabilities}
+    
+    \STATE // Evaluate hint quality for trust update
+    \STATE $\text{prior\_entropy} \leftarrow H(b_t \text{ before hint integration})$
+    \STATE $\text{post\_entropy} \leftarrow H(b_t \text{ after hint integration})$
+    \STATE $\text{information\_gain} \leftarrow \text{prior\_entropy} - \text{post\_entropy}$
+    
+    \STATE // Test hint against ground truth (if available during training)
+    \IF{training mode}
+        \STATE $\text{ground\_truth\_consistency} \leftarrow \text{GroundTruthConsistency}(h_{\text{hint}}, \text{true solution})$
+        \STATE $\text{helpful} \leftarrow (\text{information\_gain} > 0) \land (\text{ground\_truth\_consistency} > 0.5)$
+        
+        \STATE // Update trust parameters via Beta conjugate update
+        \IF{helpful}
+            \STATE $\alpha_{\text{trust}} \leftarrow \alpha_{\text{trust}} + 1$
+        \ELSE
+            \STATE $\beta_{\text{trust}} \leftarrow \beta_{\text{trust}} + 1$
+        \ENDIF
+    \ENDIF
+\ENDIF
+
+\STATE // Regular VOI planning step
+\STATE $\text{best\_action} \leftarrow \text{null}$
+\STATE $\text{best\_score} \leftarrow -\infty$
+
+\FOR{each action $a \in \mathcal{A}$}
+    \STATE $\text{voi} \leftarrow H(\Theta | b_t) - \mathbb{E}[H(\Theta | \text{Execute}(a, b_t))]$
+    \STATE $\text{cost} \leftarrow C_{\text{action}}(a)$
+    
+    \STATE // Boost actions supported by consulted prior
+    \STATE $\text{prior\_boost} \leftarrow 0$
+    \IF{$\text{best\_memory} \neq \text{null}$}
+        \STATE $\text{prior\_boost} \leftarrow \text{ActionSupport}(\text{best\_memory}, a) \cdot \hat{\tau}$
+    \ENDIF
+    
+    \STATE $\text{score} \leftarrow \text{voi} + \alpha \cdot \text{prior\_boost} - \text{cost}$
+    
+    \IF{$\text{score} > \text{best\_score}$}
+        \STATE $\text{best\_score} \leftarrow \text{score}$
+        \STATE $\text{best\_action} \leftarrow a$
+    \ENDIF
+\ENDFOR
+
+\STATE // Apply Decision-Invariance Gate
+\STATE $a_t \leftarrow \text{DecisionInvarianceGate}(b_t, \text{best\_action})$
+\IF{$a_t = \text{EXPAND\_REQUIRED}$}
+    \RETURN $(\text{EXPAND\_REQUIRED}, (\alpha_{\text{trust}}, \beta_{\text{trust}}))$
+\ENDIF
+
+\STATE // Execute selected action and update belief
+\STATE $o_t \leftarrow \text{Execute}(a_t, b_t)$
+\STATE $b_{t+1} \leftarrow \text{BayesianUpdate}(b_t, a_t, o_t)$
+
+\RETURN $(b_{t+1}, (\alpha_{\text{trust}}, \beta_{\text{trust}}))$
+
+\end{algorithmic}
+\end{algorithm}

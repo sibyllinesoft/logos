@@ -1,0 +1,186 @@
+name: 🌙 Nightly Trace Validation
+
+on:
+  schedule:
+    # Run at 2 AM UTC every day
+    - cron: '0 2 * * *'
+  workflow_dispatch: # Allow manual triggering
+    inputs:
+      trace_filter:
+        description: 'Filter traces by name pattern (optional)'
+        required: false
+        type: string
+      skip_visual_comparison:
+        description: 'Skip visual comparison tests'
+        required: false
+        type: boolean
+        default: false
+      debug_mode:
+        description: 'Enable debug logging'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '18'
+  TRACE_MANIFEST_PATH: 'traces/showcase/manifest.json'
+  REFERENCE_FRAMES_DIR: 'traces/showcase/reference-frames'
+  OUTPUT_FRAMES_DIR: 'validation-output/frames'
+  REPORTS_DIR: 'validation-output/reports'
+
+jobs:
+  validate-traces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    
+    outputs:
+      validation-status: ${{ steps.validation.outputs.status }}
+      failed-traces: ${{ steps.validation.outputs.failed-traces }}
+      
+    steps:
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v4
+      with:
+        lfs: true # Pull LFS files for trace data
+        
+    - name: 🐍 Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+        
+    - name: 📦 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        
+    - name: 🔧 Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install Pillow numpy matplotlib opencv-python structlog
+        
+    - name: 📦 Install Node.js dependencies
+      run: npm ci
+      
+    - name: 📁 Create output directories
+      run: |
+        mkdir -p ${{ env.OUTPUT_FRAMES_DIR }}
+        mkdir -p ${{ env.REPORTS_DIR }}
+        mkdir -p ${{ env.REFERENCE_FRAMES_DIR }}
+        
+    - name: 🔍 Run comprehensive trace validation
+      id: validation
+      env:
+        TRACE_FILTER: ${{ github.event.inputs.trace_filter }}
+        SKIP_VISUAL_COMPARISON: ${{ github.event.inputs.skip_visual_comparison }}
+        DEBUG_MODE: ${{ github.event.inputs.debug_mode }}
+      run: |
+        LOG_LEVEL="INFO"
+        if [[ "$DEBUG_MODE" == "true" ]]; then
+          LOG_LEVEL="DEBUG"
+        fi
+        
+        python scripts/validate-traces.py \
+          --manifest "${{ env.TRACE_MANIFEST_PATH }}" \
+          --output-dir "validation-output" \
+          --reference-dir "${{ env.REFERENCE_FRAMES_DIR }}" \
+          --log-level "$LOG_LEVEL" \
+          ${TRACE_FILTER:+--filter "$TRACE_FILTER"} \
+          ${SKIP_VISUAL_COMPARISON:+--skip-visual-comparison}
+          
+    - name: 📊 Generate validation report
+      if: always()
+      run: |
+        python scripts/generate-validation-report.py \
+          --results-dir "validation-output" \
+          --output "${{ env.REPORTS_DIR }}/validation-report.html"
+          
+    - name: 📤 Upload validation artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: trace-validation-results
+        path: validation-output/
+        retention-days: 30
+        
+    - name: 🖼️ Upload reference frames (if updated)
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: updated-reference-frames
+        path: ${{ env.REFERENCE_FRAMES_DIR }}/
+        retention-days: 7
+        if-no-files-found: ignore
+        
+    - name: 🚨 Create issue on failure
+      if: failure() && github.event_name == 'schedule'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const path = 'validation-output/reports/summary.json';
+          
+          if (fs.existsSync(path)) {
+            const summary = JSON.parse(fs.readFileSync(path, 'utf8'));
+            const failedTraces = summary.failed_traces || [];
+            
+            const body = `## 🚨 Nightly Trace Validation Failed
+            
+            **Failed Traces:** ${failedTraces.length}
+            **Total Traces:** ${summary.total_traces}
+            **Success Rate:** ${summary.success_rate}%
+            
+            ### Failed Traces:
+            ${failedTraces.map(t => `- \`${t.name}\`: ${t.error}`).join('\n')}
+            
+            **Workflow Run:** ${context.payload.repository.html_url}/actions/runs/${context.runId}
+            **Artifacts:** Available in the workflow run for 30 days
+            `;
+            
+            // Create an issue for the failure
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Nightly Trace Validation Failed - ${new Date().toISOString().split('T')[0]}`,
+              body: body,
+              labels: ['bug', 'trace-validation', 'nightly-failure']
+            });
+          }
+
+  post-validation:
+    runs-on: ubuntu-latest
+    needs: validate-traces
+    if: always()
+    
+    steps:
+    - name: 📥 Download validation results
+      uses: actions/download-artifact@v4
+      with:
+        name: trace-validation-results
+        path: validation-results/
+        
+    - name: 📢 Send notification
+      if: needs.validate-traces.result == 'failure'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          console.log('🚨 Trace validation failed - notifications would be sent here');
+          // Add Slack/Discord/email notification logic here
+          // Example:
+          // await fetch(process.env.SLACK_WEBHOOK_URL, {
+          //   method: 'POST',
+          //   headers: { 'Content-Type': 'application/json' },
+          //   body: JSON.stringify({
+          //     text: `🚨 Nightly trace validation failed!\nFailed traces: ${{ needs.validate-traces.outputs.failed-traces }}`
+          //   })
+          // });
+          
+    - name: 🏷️ Update status badge
+      if: always()
+      run: |
+        # Logic to update a status badge or dashboard
+        echo "🏷️ Validation status: ${{ needs.validate-traces.outputs.validation-status }}"
+        # You could update a badge/status file here or call an API

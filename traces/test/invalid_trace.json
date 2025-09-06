@@ -1,0 +1,35 @@
+{
+  "version": "arc-replay/1.0",
+  "meta": {
+    "task_id": "invalid_test",
+    "seed": 99999,
+    "grid_w": 3,
+    "grid_h": 3,
+    "palette": [0, 1, 2],
+    "duration_ticks": 200,
+    "gc_threshold": 500,
+    "sha256": "wrong_hash",
+    "build": {
+      "kernel": "test",
+      "configs": "test", 
+      "scripts": "test"
+    }
+  },
+  "timeline": [
+    {
+      "t": 50,
+      "op": "invalidOp",
+      "grid": [[0, 1], [2]]
+    },
+    {
+      "t": 0,
+      "op": "initGrid", 
+      "grid": [[0, 1, 5], [2, 0, 1], [1, 2, 0]]
+    },
+    {
+      "t": 200,
+      "op": "gridPatch",
+      "patch": [[5, 5, 10]]
+    }
+  ]
+}

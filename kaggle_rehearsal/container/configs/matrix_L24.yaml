@@ -1,0 +1,330 @@
+# L24 Experimental Matrix Configuration
+# 8 factors × 3 levels for systematic parameter exploration
+# Based on TODO.md requirements for cognitive games hardening
+
+name: "L24_cognitive_games_matrix"
+description: "Systematic exploration of 8 factors across 3 levels for VOI-MCTS optimization"
+budget_enforcement: true
+budget_tolerance: 0.05  # ±5% parity
+seeds: [111, 222, 333]
+
+# Factor definitions with levels
+factors:
+  index:
+    levels: ["off", "timestamp", "content-trigram"]
+    description: "Indexing strategy for collapse/expand operations"
+  
+  working_memory:
+    levels: [2048, 4096, 8192]  # 2k, 4k, 8k tokens
+    description: "Working memory buffer size"
+  
+  voi_depth:
+    levels: [1, 2, 3]
+    description: "Value of Information search depth"
+  
+  options:
+    levels: ["off", "on"]
+    description: "Option discovery and planning"
+  
+  entropy_weight:
+    levels: [0.1, 0.3, 0.6]  # β parameter
+    description: "Entropy bonus weight in utility function"
+  
+  variance_penalty:
+    levels: [0.0, 0.2]  # η parameter
+    description: "Variance penalty in utility calculation"
+  
+  oracle_noise:
+    levels: ["none", "light"]
+    description: "Oracle response noise level"
+  
+  expand_cost_multiplier:
+    levels: [1.0, 2.0]
+    description: "Cost multiplier for expansion operations"
+
+# L24 matrix configurations (24 total combinations)
+# Using orthogonal array design for efficient coverage
+configurations:
+  - id: "L24_01"
+    index: "off"
+    working_memory: 2048
+    voi_depth: 1
+    options: "off"
+    entropy_weight: 0.1
+    variance_penalty: 0.0
+    oracle_noise: "none"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_02"
+    index: "off"
+    working_memory: 4096
+    voi_depth: 2
+    options: "on"
+    entropy_weight: 0.3
+    variance_penalty: 0.2
+    oracle_noise: "light"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_03"
+    index: "off"
+    working_memory: 8192
+    voi_depth: 3
+    options: "off"
+    entropy_weight: 0.6
+    variance_penalty: 0.0
+    oracle_noise: "light"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_04"
+    index: "timestamp"
+    working_memory: 2048
+    voi_depth: 2
+    options: "on"
+    entropy_weight: 0.6
+    variance_penalty: 0.2
+    oracle_noise: "none"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_05"
+    index: "timestamp"
+    working_memory: 4096
+    voi_depth: 3
+    options: "off"
+    entropy_weight: 0.1
+    variance_penalty: 0.0
+    oracle_noise: "light"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_06"
+    index: "timestamp"
+    working_memory: 8192
+    voi_depth: 1
+    options: "on"
+    entropy_weight: 0.3
+    variance_penalty: 0.2
+    oracle_noise: "none"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_07"
+    index: "content-trigram"
+    working_memory: 2048
+    voi_depth: 3
+    options: "on"
+    entropy_weight: 0.3
+    variance_penalty: 0.0
+    oracle_noise: "light"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_08"
+    index: "content-trigram"
+    working_memory: 4096
+    voi_depth: 1
+    options: "off"
+    entropy_weight: 0.6
+    variance_penalty: 0.2
+    oracle_noise: "none"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_09"
+    index: "content-trigram"
+    working_memory: 8192
+    voi_depth: 2
+    options: "on"
+    entropy_weight: 0.1
+    variance_penalty: 0.0
+    oracle_noise: "none"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_10"
+    index: "off"
+    working_memory: 2048
+    voi_depth: 2
+    options: "off"
+    entropy_weight: 0.3
+    variance_penalty: 0.2
+    oracle_noise: "light"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_11"
+    index: "off"
+    working_memory: 4096
+    voi_depth: 3
+    options: "on"
+    entropy_weight: 0.6
+    variance_penalty: 0.0
+    oracle_noise: "none"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_12"
+    index: "off"
+    working_memory: 8192
+    voi_depth: 1
+    options: "off"
+    entropy_weight: 0.1
+    variance_penalty: 0.2
+    oracle_noise: "light"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_13"
+    index: "timestamp"
+    working_memory: 2048
+    voi_depth: 3
+    options: "off"
+    entropy_weight: 0.6
+    variance_penalty: 0.0
+    oracle_noise: "none"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_14"
+    index: "timestamp"
+    working_memory: 4096
+    voi_depth: 1
+    options: "on"
+    entropy_weight: 0.1
+    variance_penalty: 0.2
+    oracle_noise: "light"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_15"
+    index: "timestamp"
+    working_memory: 8192
+    voi_depth: 2
+    options: "off"
+    entropy_weight: 0.3
+    variance_penalty: 0.0
+    oracle_noise: "light"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_16"
+    index: "content-trigram"
+    working_memory: 2048
+    voi_depth: 1
+    options: "on"
+    entropy_weight: 0.1
+    variance_penalty: 0.2
+    oracle_noise: "none"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_17"
+    index: "content-trigram"
+    working_memory: 4096
+    voi_depth: 2
+    options: "off"
+    entropy_weight: 0.3
+    variance_penalty: 0.0
+    oracle_noise: "light"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_18"
+    index: "content-trigram"
+    working_memory: 8192
+    voi_depth: 3
+    options: "on"
+    entropy_weight: 0.6
+    variance_penalty: 0.2
+    oracle_noise: "none"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_19"
+    index: "off"
+    working_memory: 2048
+    voi_depth: 3
+    options: "on"
+    entropy_weight: 0.6
+    variance_penalty: 0.2
+    oracle_noise: "light"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_20"
+    index: "off"
+    working_memory: 4096
+    voi_depth: 1
+    options: "off"
+    entropy_weight: 0.1
+    variance_penalty: 0.0
+    oracle_noise: "none"
+    expand_cost_multiplier: 2.0
+  
+  - id: "L24_21"
+    index: "off"
+    working_memory: 8192
+    voi_depth: 2
+    options: "on"
+    entropy_weight: 0.3
+    variance_penalty: 0.2
+    oracle_noise: "light"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_22"
+    index: "timestamp"
+    working_memory: 2048
+    voi_depth: 1
+    options: "off"
+    entropy_weight: 0.3
+    variance_penalty: 0.0
+    oracle_noise: "light"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_23"
+    index: "timestamp"
+    working_memory: 4096
+    voi_depth: 2
+    options: "on"
+    entropy_weight: 0.6
+    variance_penalty: 0.2
+    oracle_noise: "none"
+    expand_cost_multiplier: 1.0
+  
+  - id: "L24_24"
+    index: "timestamp"
+    working_memory: 8192
+    voi_depth: 3
+    options: "off"
+    entropy_weight: 0.1
+    variance_penalty: 0.0
+    oracle_noise: "light"
+    expand_cost_multiplier: 2.0
+
+# Target games for evaluation
+games:
+  - "mastermind"
+  - "battleship"
+  - "logicgrid" 
+  - "eventlog"
+  - "gridworld"
+  - "crafting"
+
+# Success metrics aligned with TODO.md objectives
+success_criteria:
+  utility_targets:
+    eventlog_delta_utility: 0.05  # ≥+5%
+    battleship_delta_utility: 0.05  # ≥+5%
+  
+  efficiency_targets:
+    eventlog_expand_bytes_reduction: 0.25  # ≥25%
+    eventlog_queries_reduction: 0.20  # ≥20-30%
+    battleship_probes_reduction: 0.15  # ≥15%
+  
+  budget_parity:
+    tolerance: 0.05  # ±5%
+  
+  statistical_validation:
+    confidence_interval: 0.95  # BCa 95% CI
+    bootstrap_iterations: 10000
+    fdr_control: true  # Within metric families
+
+# Resource tracking
+resource_tracking:
+  monitor_flops: true
+  monitor_latency: true
+  monitor_vram: true
+  monitor_expand_bytes: true
+  monitor_queries: true
+  monitor_probes: true
+
+# Output paths
+output_paths:
+  metrics: "artifacts/metrics/L24/"
+  trees: "artifacts/trees/"
+  ledgers: "artifacts/ledgers/"
+  logs: "artifacts/logs/L24/"

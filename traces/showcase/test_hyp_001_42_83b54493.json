@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "build": {
+      "configs": "test-config",
+      "kernel": "arc-test-v1.0",
+      "scripts": "test-scripts"
+    },
+    "duration_ticks": 30,
+    "gc_threshold": 500,
+    "grid_h": 3,
+    "grid_w": 3,
+    "palette": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "seed": 42,
+    "sha256": "1d2b8c7325e89e2766a086c50413949ccc556dd2fde4627e83e9e333efa31565",
+    "task_id": "test_hyp_001"
+  },
+  "timeline": [
+    {
+      "grid": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "op": "initGrid",
+      "t": 0
+    },
+    {
+      "op": "hypothesis",
+      "t": 10,
+      "topk": [
+        {
+          "cred": 0.8,
+          "mdl": 2.5,
+          "prog": "transpose"
+        },
+        {
+          "cred": 0.6,
+          "mdl": 3.1,
+          "prog": "flip_diagonal"
+        }
+      ]
+    },
+    {
+      "op": "gridPatch",
+      "patch": [
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "t": 20
+    },
+    {
+      "grid": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "op": "commit",
+      "result": "correct",
+      "t": 30
+    }
+  ],
+  "train_pairs": [
+    {
+      "in": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "out": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  ],
+  "version": "arc-replay/1.0"
+}

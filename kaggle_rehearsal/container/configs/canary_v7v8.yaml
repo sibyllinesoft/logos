@@ -1,0 +1,229 @@
+# Enhanced Canary Configuration for V7/V8 Research Programs
+#
+# Implements sophisticated A/B/n testing with V7/V8-specific guards:
+# - Memory query budget monitoring
+# - Option misfire detection  
+# - Forgetting/regression detection
+# - Automated promotion/reversion decisions
+
+# Canary variants to test
+variants:
+  - name: "control_v6"
+    config_file: "configs/lrm_v6_eval.yaml"
+    traffic_percentage: 70.0
+    ramp_schedule:
+      - [0, 70.0]    # Start with 70% traffic
+      - [30, 60.0]   # Reduce to 60% after 30 minutes
+      - [60, 50.0]   # Reduce to 50% after 1 hour
+  
+  - name: "treatment_v7"
+    config_file: "configs/v7_eval.yaml" 
+    traffic_percentage: 20.0
+    ramp_schedule:
+      - [0, 0.0]     # Start with 0% traffic (warmup)
+      - [10, 5.0]    # Ramp to 5% after 10 minutes
+      - [30, 15.0]   # Ramp to 15% after 30 minutes
+      - [60, 25.0]   # Ramp to 25% after 1 hour
+      - [120, 35.0]  # Ramp to 35% after 2 hours
+  
+  - name: "treatment_v8"
+    config_file: "configs/v8_eval.yaml"
+    traffic_percentage: 10.0
+    ramp_schedule:
+      - [0, 0.0]     # Start with 0% traffic (warmup)
+      - [15, 2.0]    # Ramp to 2% after 15 minutes 
+      - [45, 8.0]    # Ramp to 8% after 45 minutes
+      - [90, 15.0]   # Ramp to 15% after 1.5 hours
+      - [150, 20.0]  # Ramp to 20% after 2.5 hours
+
+# Safety guards with V7/V8-specific monitoring
+guards:
+  # V8-specific guards
+  - name: "memory_budget_guard"
+    guard_type: "memory_budget_violation"
+    threshold: 20.0              # Max queries per episode
+    window_minutes: 15           # Evaluation window
+    min_samples: 10              # Minimum samples for decision
+    sensitivity: 0.05            # Statistical significance
+    enabled: true
+  
+  - name: "option_misfire_guard"
+    guard_type: "option_misfire"
+    threshold: 0.10              # Max 10% abort rate
+    window_minutes: 30           # Evaluation window
+    min_samples: 20              # Minimum samples for decision
+    sensitivity: 0.05            # Statistical significance
+    enabled: true
+  
+  - name: "forgetting_detection_guard"
+    guard_type: "forgetting_detection"
+    threshold: 0.05              # Max 5% retention decrease
+    window_minutes: 60           # Evaluation window
+    min_samples: 15              # Minimum samples for decision
+    sensitivity: 0.01            # Higher sensitivity for forgetting
+    enabled: true
+  
+  # General performance guards
+  - name: "utility_regression_guard"
+    guard_type: "performance_regression"
+    threshold: 0.03              # Max 3% utility decrease
+    window_minutes: 20           # Evaluation window
+    min_samples: 15              # Minimum samples for decision
+    sensitivity: 0.05            # Statistical significance
+    enabled: true
+  
+  - name: "latency_degradation_guard"
+    guard_type: "latency_degradation"
+    threshold: 350.0             # Max p95 latency in ms
+    window_minutes: 15           # Evaluation window
+    min_samples: 10              # Minimum samples for decision
+    sensitivity: 0.05            # Statistical significance
+    enabled: true
+  
+  - name: "error_rate_guard"
+    guard_type: "error_rate_spike"
+    threshold: 0.02              # Max 2% error rate
+    window_minutes: 10           # Evaluation window
+    min_samples: 8               # Minimum samples for decision
+    sensitivity: 0.01            # High sensitivity for errors
+    enabled: true
+
+# Monitoring configuration
+monitoring:
+  endpoint: "http://metrics-api:8080/variants/{variant}/metrics"
+  collection_interval_seconds: 30
+  max_runtime_hours: 8.0       # Maximum canary runtime
+  
+  # Health check endpoints
+  health_checks:
+    - "http://api-v6:8080/health"
+    - "http://api-v7:8080/health" 
+    - "http://api-v8:8080/health"
+
+# Traffic control
+traffic_control:
+  endpoint: "http://load-balancer:8080/update-weights"
+  method: "POST"
+  
+# Promotion criteria
+promotion:
+  control_variant: "control_v6"
+  min_runtime_hours: 3.0         # Minimum runtime before promotion
+  min_improvement_threshold: 0.05 # Minimum utility improvement (5%)
+  
+  # Statistical requirements
+  confidence_level: 0.95         # 95% confidence for promotion
+  min_effect_size: 0.02          # Minimum detectable effect size
+  power_threshold: 0.80          # Statistical power requirement
+  
+  # V7-specific promotion criteria
+  v7_requirements:
+    chain_efficiency_min: 0.15   # Chain scheduling efficiency
+    voi_improvement_min: 0.08    # VOI ratio improvement
+    
+  # V8-specific promotion criteria  
+  v8_requirements:
+    campaign_retention_min: 0.08  # Retention improvement
+    memory_roi_positive_rate: 0.70 # Positive ROI rate
+    option_success_min: 0.85      # Option success rate
+
+# Alerting configuration
+alerts:
+  # Slack/Teams webhook for critical alerts
+  webhook_url: "${CANARY_WEBHOOK_URL}"
+  
+  # Alert conditions
+  critical_violations_threshold: 3   # Alert after 3 critical violations
+  warning_violations_threshold: 5    # Alert after 5 warning violations
+  
+  # Escalation
+  escalation_after_minutes: 30      # Escalate if not resolved in 30min
+  
+# Data retention
+retention:
+  metrics_days: 30               # Keep detailed metrics for 30 days
+  summaries_days: 90             # Keep summaries for 90 days
+  
+# Experimental design
+experiment:
+  # Power analysis parameters
+  alpha: 0.05                    # Type I error rate
+  beta: 0.20                     # Type II error rate (80% power)
+  
+  # Effect sizes of interest
+  min_detectable_effects:
+    utility: 0.02                # 2% utility improvement
+    success_rate: 0.01           # 1% success rate improvement
+    latency: 10.0                # 10ms latency improvement
+    
+  # Sample size estimation
+  variance_estimates:
+    utility_std: 0.15            # Historical utility standard deviation
+    success_rate_std: 0.05       # Historical success rate std
+    
+# V7/V8-specific monitoring
+v7_monitoring:
+  # VOI-specific metrics
+  voi_metrics:
+    - "voi_myopic_mean"
+    - "voi_nonmyopic_mean" 
+    - "voi_ratio"
+    - "probe_sequence_length"
+    
+  # Chain scheduling metrics
+  chain_metrics:
+    - "chain_invocations_per_episode"
+    - "chain_efficiency"
+    - "entropy_lock_frequency"
+    - "state_dependent_timeout_usage"
+
+v8_monitoring:
+  # Memory system metrics
+  memory_metrics:
+    - "memory_queries_per_puzzle"
+    - "memory_hit_rate"
+    - "memory_insertion_rate"
+    - "memory_utilization"
+    
+  # Options system metrics
+  option_metrics:
+    - "option_invocations_per_episode"
+    - "option_success_rate"
+    - "option_abort_rate"
+    - "option_execution_time_ms"
+    
+  # Campaign metrics
+  campaign_metrics:
+    - "campaign_completion_rate"
+    - "campaign_retention_score"
+    - "cross_campaign_transfer_score"
+    - "latent_persistence_rate"
+    
+  # Meta-belief metrics
+  meta_belief_metrics:
+    - "regime_classification_accuracy"
+    - "regime_transition_frequency"
+    - "regime_dependent_performance"
+
+# Logging configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # Output destinations
+  console: true
+  file: "artifacts/canary_logs/canary.log"
+  
+  # Structured logging for analysis
+  structured_output: "artifacts/canary_logs/structured.jsonl"
+  
+# Integration endpoints
+integrations:
+  # Grafana dashboard
+  grafana_dashboard_url: "http://grafana:3000/d/canary-v7v8"
+  
+  # Prometheus metrics
+  prometheus_push_gateway: "http://pushgateway:9091"
+  
+  # External evaluation service
+  evaluation_service: "http://evaluation-api:8080"

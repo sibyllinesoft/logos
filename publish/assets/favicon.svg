@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4f46e5"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="accentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#60a5fa"/>
+      <stop offset="100%" style="stop-color:#34d399"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="48" fill="url(#logoGradient)" stroke="none"/>
+  
+  <!-- Abstract reasoning symbol - interconnected nodes representing logical connections -->
+  <g transform="translate(50, 50)">
+    <!-- Central hub -->
+    <circle cx="0" cy="0" r="6" fill="white" opacity="0.9"/>
+    
+    <!-- Node constellation representing pattern recognition -->
+    <circle cx="-18" cy="-18" r="3.5" fill="url(#accentGradient)"/>
+    <circle cx="18" cy="-18" r="3.5" fill="url(#accentGradient)"/>
+    <circle cx="-18" cy="18" r="3.5" fill="url(#accentGradient)"/>
+    <circle cx="18" cy="18" r="3.5" fill="url(#accentGradient)"/>
+    
+    <!-- Connection lines showing logical flow -->
+    <line x1="-18" y1="-18" x2="0" y2="0" stroke="white" stroke-width="2" opacity="0.7"/>
+    <line x1="18" y1="-18" x2="0" y2="0" stroke="white" stroke-width="2" opacity="0.7"/>
+    <line x1="-18" y1="18" x2="0" y2="0" stroke="white" stroke-width="2" opacity="0.7"/>
+    <line x1="18" y1="18" x2="0" y2="0" stroke="white" stroke-width="2" opacity="0.7"/>
+    
+    <!-- Outer reasoning layer -->
+    <circle cx="0" cy="-28" r="2.5" fill="white" opacity="0.6"/>
+    <circle cx="28" cy="0" r="2.5" fill="white" opacity="0.6"/>
+    <circle cx="0" cy="28" r="2.5" fill="white" opacity="0.6"/>
+    <circle cx="-28" cy="0" r="2.5" fill="white" opacity="0.6"/>
+    
+    <!-- Connecting outer layer to pattern nodes -->
+    <line x1="0" y1="-28" x2="18" y2="-18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <line x1="0" y1="-28" x2="-18" y2="-18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <line x1="28" y1="0" x2="18" y2="-18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <line x1="28" y1="0" x2="18" y2="18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <line x1="0" y1="28" x2="18" y2="18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <line x1="0" y1="28" x2="-18" y2="18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <line x1="-28" y1="0" x2="-18" y2="-18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <line x1="-28" y1="0" x2="-18" y2="18" stroke="white" stroke-width="1.5" opacity="0.4"/>
+  </g>
+</svg>

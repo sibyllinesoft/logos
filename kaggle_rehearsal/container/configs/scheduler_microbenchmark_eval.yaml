@@ -1,0 +1,185 @@
+# Scheduler Microbenchmark Evaluation Configuration
+# Comprehensive off-policy replay validation and entropy analysis
+
+scheduler_evaluation:
+  # Golden dataset configuration
+  golden_dataset_path: "artifacts/golden_datasets/scheduler_microbenchmarks.json"
+  
+  # Evaluation scope
+  domains: ["hanoi", "blocks", "arithmetic"]
+  templates: ["numeric", "symbolic", "blocks", "combo"]
+  noise_regimes: ["none", "mild", "heavy"]
+  
+  # Sample size requirements
+  min_samples_per_regime: 100
+  
+  # Output configuration
+  output_dir: "artifacts/scheduler_benchmarks"
+  
+  # Analysis options
+  enable_voi_calibration: true
+  enable_cross_validation: true
+  statistical_confidence: 0.95
+
+# VOI Calibration Settings
+voi_calibration:
+  n_bins: 10
+  confidence_threshold: 0.5
+  temperature_range: [0.1, 5.0]
+  save_path: "artifacts/models/lrm_v5/scheduler_voi_calibration.json"
+
+# Off-Policy Replay Validation Settings
+off_policy_replay:
+  # Acceptance criteria: slope ∈ [0.9, 1.1] and R² ≥ 0.6
+  slope_range: [0.9, 1.1]
+  r2_threshold: 0.6
+  min_samples_for_correlation: 10
+  correlation_significance_threshold: 0.05
+
+# Probe Choice Entropy Analysis Settings
+entropy_analysis:
+  probe_types: ["lookahead", "sampling", "constraint", "heuristic"]
+  convergence_window_size: 5
+  stability_threshold: 0.01
+  max_monotonicity_violations: 1
+  min_entropy_reduction: 0.2  # 20% reduction required for convergence
+
+# Performance Isolation Framework
+performance_isolation:
+  # Metrics to isolate scheduler performance from environment noise
+  isolation_metrics:
+    - "delta_risk_prediction_correlation"
+    - "cost_prediction_correlation"
+    - "voi_prediction_accuracy"
+    - "probe_choice_entropy_convergence"
+  
+  # Noise regime sensitivity analysis
+  noise_sensitivity_thresholds:
+    max_degradation_mild: 0.05  # 5% max performance drop for mild noise
+    max_degradation_heavy: 0.15  # 15% max performance drop for heavy noise
+  
+  # Cross-validation settings
+  cross_validation:
+    enabled: true
+    k_folds: 5
+    stratify_by: ["domain", "template"]
+
+# Statistical Validation Settings
+statistical_validation:
+  confidence_level: 0.95
+  bootstrap_samples: 10000
+  significance_tests:
+    - "pearson_correlation"
+    - "spearman_correlation"
+    - "mann_kendall_trend"
+    - "wilcoxon_signed_rank"
+
+# Integration with LRM V5 Evaluation Pipeline
+integration:
+  # Connect to existing evaluation framework
+  inherit_from_config: "configs/lrm_v5_eval.yaml"
+  
+  # Override specific settings for microbenchmarks
+  override_settings:
+    floors: 50  # Fewer floors for focused evaluation
+    bootstrap_samples: 5000  # Faster bootstrap for microbenchmarks
+  
+  # Additional metrics to compute
+  additional_metrics:
+    - "scheduler_isolation_score"
+    - "entropy_convergence_reliability"
+    - "cross_domain_consistency"
+    - "noise_regime_robustness"
+
+# Golden Dataset Generation Settings
+golden_dataset_generation:
+  # Samples per regime combination
+  samples_per_combination: 200
+  
+  # Deterministic generation for reproducibility
+  random_seed: 2025
+  
+  # Domain-specific parameters
+  hanoi:
+    disk_range: [3, 5]
+    max_moves_ratio: 2.0  # Max moves as ratio of optimal
+  
+  blocks:
+    block_range: [4, 6]
+    max_stack_height: 4
+  
+  arithmetic:
+    target_range: [50, 200]
+    operation_depth: 5
+
+# Reporting and Visualization
+reporting:
+  generate_plots: true
+  plot_formats: ["png", "pdf"]
+  
+  # Report sections
+  sections:
+    - "executive_summary"
+    - "off_policy_replay_results"
+    - "entropy_analysis_results" 
+    - "performance_isolation_analysis"
+    - "cross_validation_results"
+    - "statistical_significance_tests"
+    - "recommendations"
+  
+  # Detailed logging
+  log_level: "INFO"
+  save_detailed_logs: true
+  log_path: "artifacts/logs/scheduler_microbenchmark_eval.log"
+
+# Quality Gates for Scheduler Performance
+quality_gates:
+  # Off-policy replay gates
+  replay_slope_min: 0.9
+  replay_slope_max: 1.1
+  replay_r2_min: 0.6
+  replay_correlation_min: 0.7
+  
+  # Entropy convergence gates
+  entropy_convergence_rate_min: 0.8  # 80% of regimes must show convergence
+  entropy_monotonicity_violations_max: 1
+  entropy_reduction_min: 0.2
+  
+  # VOI prediction gates
+  voi_accuracy_min: 0.6  # Minimum correlation with ground truth
+  voi_calibration_brier_max: 0.15
+  voi_calibration_ece_max: 0.05
+  
+  # Cross-domain consistency gates
+  domain_consistency_min: 0.7  # Minimum consistency across domains
+  template_consistency_min: 0.6  # Minimum consistency across templates
+  
+  # Noise sensitivity gates
+  noise_degradation_mild_max: 0.1  # 10% max drop for mild noise
+  noise_degradation_heavy_max: 0.2  # 20% max drop for heavy noise
+
+# Advanced Analysis Options
+advanced_analysis:
+  # Enable advanced statistical tests
+  enable_advanced_stats: true
+  
+  # Causal analysis of scheduler decisions
+  causal_analysis:
+    enabled: false  # Experimental feature
+    methods: ["propensity_score", "instrumental_variables"]
+  
+  # Ablation studies
+  ablation_studies:
+    enabled: true
+    components_to_ablate:
+      - "voi_head"
+      - "probe_selection"
+      - "entropy_tracking"
+  
+  # Sensitivity analysis
+  sensitivity_analysis:
+    enabled: true
+    parameters_to_vary:
+      - "temperature_scaling"
+      - "probe_budget"
+      - "entropy_threshold"

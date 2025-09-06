@@ -1,0 +1,10 @@
+{
+  "success_rate": 0.9375,
+  "instantiation_budget_p95": 5.0,
+  "dominance_violations": 0,
+  "clause_growth_percent": 6.4508991086905745,
+  "total_problems": 16,
+  "passed_tests": 15,
+  "test_time_seconds": 0.014453411102294922,
+  "l16_passed": true
+}

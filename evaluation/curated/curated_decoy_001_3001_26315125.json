@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "task_id": "curated_decoy_001",
+    "mode": "decoy",
+    "category": "color_distractor",
+    "seed": 3001,
+    "expected_sha256": "26315125b8ecdef51b8c15acc30197c3a2016b6a91e04459570c587e9fe0a735",
+    "grid_size": [
+      4,
+      4
+    ],
+    "palette_size": 7,
+    "complexity_level": 3,
+    "description": "Tests ability to ignore irrelevant color information",
+    "reasoning_pattern": "filter_relevant_colors -> ignore_distractors -> apply_core_transformation",
+    "expected_difficulty": "medium",
+    "dominance_score": 0.0
+  },
+  "task": {
+    "train": [
+      {
+        "input": [
+          [
+            0,
+            1,
+            3,
+            2
+          ],
+          [
+            6,
+            4,
+            0,
+            5
+          ],
+          [
+            2,
+            2,
+            5,
+            6
+          ],
+          [
+            4,
+            0,
+            2,
+            0
+          ]
+        ],
+        "output": [
+          [
+            0,
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            0,
+            2
+          ],
+          [
+            2,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "test": [
+      {
+        "input": [
+          [
+            1,
+            6,
+            5,
+            4
+          ],
+          [
+            2,
+            4,
+            5,
+            0
+          ],
+          [
+            3,
+            1,
+            3,
+            5
+          ],
+          [
+            5,
+            5,
+            5,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  "generated_at": "2025-09-03T16:06:41.174219Z"
+}

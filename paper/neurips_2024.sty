@@ -1,0 +1,106 @@
+% neurips_2024.sty - Style file for NeurIPS 2024 submissions
+% Based on the official NeurIPS style guidelines
+
+\ProvidesPackage{neurips_2024}[2024/01/01 NeurIPS 2024 style]
+
+% Handle options
+\newif\if@preprint\@preprintfalse
+\DeclareOption{preprint}{\@preprinttrue}
+\DeclareOption{final}{\@preprintfalse}
+\ProcessOptions\relax
+
+% Page layout
+\RequirePackage[verbose=true,letterpaper]{geometry}
+\AtBeginDocument{
+  \newgeometry{
+    textheight=9in,
+    textwidth=5.5in,
+    top=1in,
+    headheight=12pt,
+    headsep=25pt,
+    footskip=30pt
+  }
+  \@ifpackageloaded{fullpage}
+    {\PackageError{neurips_2024}{fullpage package not allowed}{}}
+    {}
+}
+
+% Fonts
+\RequirePackage{times}
+\renewcommand{\sfdefault}{phv}
+\renewcommand{\rmdefault}{ptm}
+\renewcommand{\ttdefault}{pcr}
+
+% Title formatting
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+
+\if@preprint
+  \newcommand{\@noticestring}{%
+    Preprint. Work in progress.%
+  }
+\else
+  \newcommand{\@noticestring}{%
+    Advances in Neural Information Processing Systems 37 (NeurIPS 2024)%
+  }
+\fi
+
+\fancypagestyle{neurips}{
+  \fancyhead{}
+  \fancyfoot{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\AtBeginDocument{
+  \pagestyle{neurips}
+  \thispagestyle{neurips}
+}
+
+% Abstract
+\renewenvironment{abstract}
+{%
+  \vskip.075in\centerline{\large\bf Abstract}\vskip.075in
+  \begin{quote}
+}{%
+  \end{quote}
+}
+
+% Section headings
+\RequirePackage[compact]{titlesec}
+\titlespacing{\section}{0pt}{*2}{*1}
+\titlespacing{\subsection}{0pt}{*1.5}{*0.5}
+\titlespacing{\subsubsection}{0pt}{*1}{*0.5}
+
+% Math
+\RequirePackage{amsmath,amsfonts,amssymb}
+
+% Captions
+\RequirePackage{caption}
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  tableposition=top,
+  figureposition=bottom,
+  skip=6pt
+}
+
+% References
+\RequirePackage{natbib}
+\setcitestyle{numbers,square}
+
+% Line numbers for review (if not final)
+\if@preprint\else
+  \RequirePackage{lineno}
+  \linenumbers
+\fi
+
+% Footnotes
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+% Notice
+\AtBeginDocument{%
+  \renewcommand{\@oddfoot}{\hfil\@noticestring\hfil}
+  \renewcommand{\@evenfoot}{\hfil\@noticestring\hfil}
+}

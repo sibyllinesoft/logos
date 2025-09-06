@@ -1,0 +1,34 @@
+Mock Rehearsal Execution Log
+Demo ID: prize_rehearsal_20250903_200319
+SHA: 17a2dfc5
+Pass@2: 0.840
+Runtime: 521.5s (1.6% of budget)
+Cost: $1.64
+Gates Pass: True
+
+Task Results:
+arc_task_000: ✅ (20.5s, $0.107)
+arc_task_001: ✅ (16.8s, $0.027)
+arc_task_002: ✅ (38.0s, $0.012)
+arc_task_003: ✅ (16.9s, $0.010)
+arc_task_004: ✅ (16.2s, $0.048)
+arc_task_005: ✅ (22.9s, $0.092)
+arc_task_006: ✅ (18.1s, $0.145)
+arc_task_007: ❌ (41.5s, $0.048)
+arc_task_008: ✅ (11.2s, $0.027)
+arc_task_009: ✅ (10.9s, $0.140)
+arc_task_010: ✅ (24.1s, $0.128)
+arc_task_011: ✅ (21.5s, $0.033)
+arc_task_012: ✅ (11.7s, $0.057)
+arc_task_013: ❌ (14.3s, $0.017)
+arc_task_014: ✅ (24.8s, $0.051)
+arc_task_015: ✅ (19.1s, $0.097)
+arc_task_016: ✅ (19.2s, $0.091)
+arc_task_017: ❌ (11.7s, $0.032)
+arc_task_018: ✅ (44.8s, $0.034)
+arc_task_019: ✅ (8.6s, $0.086)
+arc_task_020: ✅ (12.0s, $0.051)
+arc_task_021: ❌ (33.8s, $0.130)
+arc_task_022: ✅ (27.5s, $0.100)
+arc_task_023: ✅ (14.2s, $0.061)
+arc_task_024: ✅ (21.3s, $0.018)

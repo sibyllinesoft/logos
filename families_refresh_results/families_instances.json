@@ -1,0 +1,2116 @@
+{
+  "spatial_transform": [
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_3895",
+      "parameters": {
+        "transform": "scale"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 1.5
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5827",
+      "parameters": {
+        "transform": "flip",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5827",
+      "parameters": {
+        "transform": "flip",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5827",
+      "parameters": {
+        "transform": "flip",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5024",
+      "parameters": {
+        "transform": "flip",
+        "axis": "y"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5024",
+      "parameters": {
+        "transform": "flip",
+        "axis": "y"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5827",
+      "parameters": {
+        "transform": "flip",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5827",
+      "parameters": {
+        "transform": "flip",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5024",
+      "parameters": {
+        "transform": "flip",
+        "axis": "y"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.669925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_8839",
+      "parameters": {
+        "transform": "mirror",
+        "axis": "y"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7142857142857143,
+      "mdl_cost": 3.8699250014423123
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5742",
+      "parameters": {
+        "transform": "mirror",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7142857142857143,
+      "mdl_cost": 3.8699250014423123
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5742",
+      "parameters": {
+        "transform": "mirror",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7142857142857143,
+      "mdl_cost": 3.8699250014423123
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5742",
+      "parameters": {
+        "transform": "mirror",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7142857142857143,
+      "mdl_cost": 3.8699250014423123
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5742",
+      "parameters": {
+        "transform": "mirror",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7142857142857143,
+      "mdl_cost": 3.8699250014423123
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_9002",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 90
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.875,
+      "mdl_cost": 3.969925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_9002",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 90
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.875,
+      "mdl_cost": 3.969925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_9002",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 90
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.875,
+      "mdl_cost": 3.969925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_2738",
+      "parameters": {
+        "transform": "flip",
+        "axis": "both"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 3.969925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_9002",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 90
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.875,
+      "mdl_cost": 3.969925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_9002",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 90
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.875,
+      "mdl_cost": 3.969925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_9002",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 90
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.875,
+      "mdl_cost": 3.969925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_2795",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 270
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8888888888888888,
+      "mdl_cost": 4.0699250014423125
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_2795",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 270
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8888888888888888,
+      "mdl_cost": 4.0699250014423125
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_2795",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 270
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8888888888888888,
+      "mdl_cost": 4.0699250014423125
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_1605",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 180
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8888888888888888,
+      "mdl_cost": 4.0699250014423125
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_2795",
+      "parameters": {
+        "transform": "rotate",
+        "angle": 270
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8888888888888888,
+      "mdl_cost": 4.0699250014423125
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_5783",
+      "parameters": {
+        "transform": "translate",
+        "axis": "x"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8,
+      "mdl_cost": 4.169925001442312
+    },
+    {
+      "instance_id": "spatial_transform_SIMPLE_0226",
+      "parameters": {
+        "transform": "mirror",
+        "axis": "both"
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7,
+      "mdl_cost": 4.169925001442312
+    }
+  ],
+  "pattern_completion": [
+    {
+      "instance_id": "pattern_completion_MEDIUM_2330",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "next",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.9
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_8562",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "next",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_1130",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "next",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_1130",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "next",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_1570",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "next",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_1130",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "next",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_0557",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "next",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_0864",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "missing",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.6666666666666666,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_0557",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "next",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_0864",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "missing",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.6666666666666666,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_4392",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "next",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6923076923076923,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "pattern_completion_COMPLEX_8314",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "next",
+        "size": 6
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.6923076923076923,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_5105",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "next",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.6923076923076923,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "pattern_completion_COMPLEX_3516",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "symmetry",
+        "size": 6
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_3253",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "next",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6923076923076923,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_1292",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "symmetry",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_1292",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "symmetry",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_3298",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "missing",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7142857142857143,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_1631",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "missing",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "pattern_completion_COMPLEX_2393",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "symmetry",
+        "size": 6
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.7333333333333333,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_1631",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "missing",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_1631",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "missing",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "pattern_completion_SIMPLE_7091",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "missing",
+        "size": 3
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.625,
+      "mdl_cost": 7.6
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_0100",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "missing",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.625,
+      "mdl_cost": 7.6
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_0100",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "missing",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.625,
+      "mdl_cost": 7.6
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_8459",
+      "parameters": {
+        "pattern": "sequence",
+        "completion": "symmetry",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6470588235294118,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "pattern_completion_COMPLEX_4304",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "extrapolation",
+        "size": 6
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.7222222222222222,
+      "mdl_cost": 7.8
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_8308",
+      "parameters": {
+        "pattern": "grid",
+        "completion": "extrapolation",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7222222222222222,
+      "mdl_cost": 7.8
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_7451",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "extrapolation",
+        "size": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6,
+      "mdl_cost": 8.0
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_0294",
+      "parameters": {
+        "pattern": "spiral",
+        "completion": "extrapolation",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6,
+      "mdl_cost": 8.0
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_4697",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "extrapolation",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6190476190476191,
+      "mdl_cost": 8.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_4697",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "extrapolation",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6190476190476191,
+      "mdl_cost": 8.1
+    },
+    {
+      "instance_id": "pattern_completion_COMPLEX_6714",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "extrapolation",
+        "size": 6
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.6190476190476191,
+      "mdl_cost": 8.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_4697",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "extrapolation",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6190476190476191,
+      "mdl_cost": 8.1
+    },
+    {
+      "instance_id": "pattern_completion_MEDIUM_4697",
+      "parameters": {
+        "pattern": "fractal",
+        "completion": "extrapolation",
+        "size": 5
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6190476190476191,
+      "mdl_cost": 8.1
+    }
+  ],
+  "color_mapping": [
+    {
+      "instance_id": "color_mapping_SIMPLE_5580",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 3,
+        "rules": 1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_9037",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 5,
+        "rules": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_0441",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 5,
+        "rules": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_0441",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 5,
+        "rules": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_7288",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 2,
+        "rules": 1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_7288",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 2,
+        "rules": 1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_8403",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 3,
+        "rules": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.875,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_5692",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 8,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_5684",
+      "parameters": {
+        "mapping_type": "direct",
+        "colors": 4,
+        "rules": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.8
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_5072",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 5,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_1753",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 2,
+        "rules": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_3316",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 4,
+        "rules": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_1728",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 3,
+        "rules": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_7992",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 8,
+        "rules": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_6095",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 2,
+        "rules": 1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_0955",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 3,
+        "rules": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_5955",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 8,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_1372",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 6,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_0861",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 8,
+        "rules": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_1728",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 3,
+        "rules": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_6081",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 4,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_1511",
+      "parameters": {
+        "mapping_type": "gradient",
+        "colors": 5,
+        "rules": 1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 7.0
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_1126",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 4,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_9151",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 8,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_8613",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 6,
+        "rules": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_5560",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 6,
+        "rules": 1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_6963",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 4,
+        "rules": 1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_9151",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 8,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "color_mapping_MEDIUM_4663",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 3,
+        "rules": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "color_mapping_SIMPLE_4961",
+      "parameters": {
+        "mapping_type": "conditional",
+        "colors": 7,
+        "rules": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    }
+  ],
+  "shape_evolution": [
+    {
+      "instance_id": "shape_evolution_COMPLEX_0966",
+      "parameters": {
+        "evolution": "grow",
+        "steps": 6,
+        "complexity": "linear"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.9090909090909091,
+      "mdl_cost": 7.1
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_1285",
+      "parameters": {
+        "evolution": "grow",
+        "steps": 2,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9090909090909091,
+      "mdl_cost": 7.1
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_8880",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 2,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9166666666666666,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_1715",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 3,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9166666666666666,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_8880",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 2,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9166666666666666,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_0659",
+      "parameters": {
+        "evolution": "split",
+        "steps": 2,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_0659",
+      "parameters": {
+        "evolution": "split",
+        "steps": 2,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_0659",
+      "parameters": {
+        "evolution": "split",
+        "steps": 2,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_COMPLEX_3184",
+      "parameters": {
+        "evolution": "split",
+        "steps": 6,
+        "complexity": "linear"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_COMPLEX_9103",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 6,
+        "complexity": "linear"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.9166666666666666,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_1715",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 3,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.9166666666666666,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_COMPLEX_5540",
+      "parameters": {
+        "evolution": "split",
+        "steps": 5,
+        "complexity": "linear"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_9450",
+      "parameters": {
+        "evolution": "shrink",
+        "steps": 4,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_5120",
+      "parameters": {
+        "evolution": "shrink",
+        "steps": 2,
+        "complexity": "linear"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_5552",
+      "parameters": {
+        "evolution": "grow",
+        "steps": 3,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8125,
+      "mdl_cost": 7.6
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_0213",
+      "parameters": {
+        "evolution": "grow",
+        "steps": 2,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8125,
+      "mdl_cost": 7.6
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_0213",
+      "parameters": {
+        "evolution": "grow",
+        "steps": 2,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8125,
+      "mdl_cost": 7.6
+    },
+    {
+      "instance_id": "shape_evolution_COMPLEX_5705",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 6,
+        "complexity": "exponential"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.7647058823529411,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_COMPLEX_5705",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 6,
+        "complexity": "exponential"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.7647058823529411,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_6365",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 4,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7647058823529411,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_0645",
+      "parameters": {
+        "evolution": "split",
+        "steps": 2,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6470588235294118,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_6365",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 4,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7647058823529411,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_COMPLEX_6791",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 5,
+        "complexity": "exponential"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.7647058823529411,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_3382",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 3,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7647058823529411,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_COMPLEX_6780",
+      "parameters": {
+        "evolution": "split",
+        "steps": 6,
+        "complexity": "exponential"
+      },
+      "structural_depth": "COMPLEX",
+      "entropy_score": 0.6470588235294118,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_3382",
+      "parameters": {
+        "evolution": "morph",
+        "steps": 3,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7647058823529411,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_0645",
+      "parameters": {
+        "evolution": "split",
+        "steps": 2,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6470588235294118,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_2107",
+      "parameters": {
+        "evolution": "split",
+        "steps": 3,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.6470588235294118,
+      "mdl_cost": 7.7
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_9823",
+      "parameters": {
+        "evolution": "shrink",
+        "steps": 3,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7777777777777778,
+      "mdl_cost": 7.8
+    },
+    {
+      "instance_id": "shape_evolution_MEDIUM_5318",
+      "parameters": {
+        "evolution": "shrink",
+        "steps": 2,
+        "complexity": "exponential"
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7777777777777778,
+      "mdl_cost": 7.8
+    }
+  ],
+  "logical_sequence": [
+    {
+      "instance_id": "logical_sequence_SIMPLE_9109",
+      "parameters": {
+        "logic": "or",
+        "sequence_length": 4,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.4
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_0617",
+      "parameters": {
+        "logic": "or",
+        "sequence_length": 8,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.4
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_6161",
+      "parameters": {
+        "logic": "or",
+        "sequence_length": 7,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.4
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_3349",
+      "parameters": {
+        "logic": "or",
+        "sequence_length": 6,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.4
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_8762",
+      "parameters": {
+        "logic": "or",
+        "sequence_length": 8,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.4
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_0617",
+      "parameters": {
+        "logic": "or",
+        "sequence_length": 8,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.4
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_3580",
+      "parameters": {
+        "logic": "or",
+        "sequence_length": 3,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.4
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_1726",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 6,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_9576",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 8,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_7919",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 3,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_8798",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 5,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_0172",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 5,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_7563",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 5,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_3587",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 4,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_2751",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 6,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_7198",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 8,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_2751",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 6,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_6655",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 8,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_9853",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 6,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_6655",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 8,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_6300",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 3,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_1943",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 7,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_3587",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 4,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_9576",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 8,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_SIMPLE_3772",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 6,
+        "variables": 2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_3614",
+      "parameters": {
+        "logic": "xor",
+        "sequence_length": 8,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_1943",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 7,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_7899",
+      "parameters": {
+        "logic": "and",
+        "sequence_length": 7,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 1.0,
+      "mdl_cost": 6.5
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_3762",
+      "parameters": {
+        "logic": "implication",
+        "sequence_length": 5,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8461538461538461,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_6336",
+      "parameters": {
+        "logic": "implication",
+        "sequence_length": 6,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8461538461538461,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_2919",
+      "parameters": {
+        "logic": "implication",
+        "sequence_length": 3,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8461538461538461,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_8610",
+      "parameters": {
+        "logic": "implication",
+        "sequence_length": 8,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8461538461538461,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_7954",
+      "parameters": {
+        "logic": "implication",
+        "sequence_length": 3,
+        "variables": 3
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_5648",
+      "parameters": {
+        "logic": "implication",
+        "sequence_length": 6,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8461538461538461,
+      "mdl_cost": 7.3
+    },
+    {
+      "instance_id": "logical_sequence_MEDIUM_8835",
+      "parameters": {
+        "logic": "implication",
+        "sequence_length": 4,
+        "variables": 4
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7692307692307693,
+      "mdl_cost": 7.3
+    }
+  ],
+  "symmetry_detection": [
+    {
+      "instance_id": "symmetry_detection_SIMPLE_6275",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 1,
+        "tolerance": 0.1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.75,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_8314",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 1,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_4355",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 2,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.75,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_2142",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 1,
+        "tolerance": 0.0
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.75,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_6275",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 1,
+        "tolerance": 0.1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.75,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_4946",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 3,
+        "tolerance": 0.2
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_4827",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 4,
+        "tolerance": 0.0
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.75,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_4827",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 4,
+        "tolerance": 0.0
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.75,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_4946",
+      "parameters": {
+        "symmetry_type": "rotation",
+        "axes": 3,
+        "tolerance": 0.2
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8333333333333334,
+      "mdl_cost": 7.2
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_3572",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 3,
+        "tolerance": 0.0
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_6376",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 1,
+        "tolerance": 0.1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_6376",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 1,
+        "tolerance": 0.1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_1667",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 2,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_1705",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 1,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.9285714285714286,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_6376",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 1,
+        "tolerance": 0.1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_1667",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 2,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_1667",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 2,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_1979",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 2,
+        "tolerance": 0.0
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_1705",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 1,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.9285714285714286,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_1979",
+      "parameters": {
+        "symmetry_type": "reflection",
+        "axes": 2,
+        "tolerance": 0.0
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8571428571428571,
+      "mdl_cost": 7.4
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_5768",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 3,
+        "tolerance": 0.2
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_5768",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 3,
+        "tolerance": 0.2
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_3010",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 1,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_4786",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 2,
+        "tolerance": 0.0
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7333333333333333,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_5768",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 3,
+        "tolerance": 0.2
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_3834",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 4,
+        "tolerance": 0.0
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.7333333333333333,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_5123",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 2,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7333333333333333,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_MEDIUM_5768",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 3,
+        "tolerance": 0.2
+      },
+      "structural_depth": "MEDIUM",
+      "entropy_score": 0.8,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_5123",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 2,
+        "tolerance": 0.2
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7333333333333333,
+      "mdl_cost": 7.5
+    },
+    {
+      "instance_id": "symmetry_detection_SIMPLE_6586",
+      "parameters": {
+        "symmetry_type": "translation",
+        "axes": 1,
+        "tolerance": 0.1
+      },
+      "structural_depth": "SIMPLE",
+      "entropy_score": 0.7333333333333333,
+      "mdl_cost": 7.5
+    }
+  ]
+}

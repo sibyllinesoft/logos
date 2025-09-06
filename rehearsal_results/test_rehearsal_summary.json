@@ -1,0 +1,11 @@
+{
+  "test_timestamp": "2025-09-03T13:46:58.725671",
+  "production_ready": true,
+  "total_duration": 5.306621789932251,
+  "total_events": 15,
+  "success_rate": 1.0,
+  "files": {
+    "events": "test_rehearsal_events.json",
+    "metrics": "test_rehearsal_metrics.json"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "rehearsal_config": {
+    "name": "Production Demo Rehearsal",
+    "version": "1.0",
+    "description": "Comprehensive live rehearsal system for TODO.md section 7 validation"
+  },
+  
+  "demo_config": "conference_presentation",
+  "timeout_seconds": 1800,
+  
+  "performance_targets": {
+    "median_response": 3.0,
+    "p95_response": 6.0,
+    "p99_response": 10.0,
+    "dominance_count": 0,
+    "ece_threshold": 0.05,
+    "forgetting_rate_threshold": 0.03,
+    "live_mode_minimum": 80.0
+  },
+  
+  "puzzle_categories": {
+    "required_categories": ["relational", "size_ood", "decoy"],
+    "test_timeout_per_category": 300,
+    "min_success_rate": 100.0,
+    "category_descriptions": {
+      "relational": {
+        "name": "Relational Puzzles",
+        "description": "Pattern relationships and transformations",
+        "complexity": "medium",
+        "expected_solve_time": "3-5s"
+      },
+      "size_ood": {
+        "name": "Size Out-of-Distribution",
+        "description": "Large grid scaling beyond training distribution",
+        "complexity": "high", 
+        "expected_solve_time": "4-7s"
+      },
+      "decoy": {
+        "name": "Decoy Puzzles",
+        "description": "Misleading patterns designed to fool pattern recognition",
+        "complexity": "high",
+        "expected_solve_time": "5-8s"
+      }
+    }
+  },
+  
+  "failover_testing": {
+    "enabled": true,
+    "hotkeys_to_test": [
+      {
+        "hotkey": "ctrl_space",
+        "description": "Start/Pause demo control",
+        "expected_response_time": 0.5,
+        "critical": false
+      },
+      {
+        "hotkey": "ctrl_f", 
+        "description": "Emergency failover trigger",
+        "expected_response_time": 1.0,
+        "critical": true
+      },
+      {
+        "hotkey": "f1_emergency",
+        "description": "F1 emergency kill switch",
+        "expected_response_time": 0.25,
+        "critical": true
+      },
+      {
+        "hotkey": "manual_trigger",
+        "description": "Manual failover button",
+        "expected_response_time": 1.0,
+        "critical": true
+      }
+    ],
+    "min_pass_rate": 100.0,
+    "max_emergency_response_time": 1.0
+  },
+  
+  "recording_settings": {
+    "enabled": true,
+    "format": "jsonl",
+    "include_screenshots": false,
+    "include_performance_metrics": true,
+    "include_system_logs": true,
+    "compression": false,
+    "retention_days": 30
+  },
+  
+  "validation_criteria": {
+    "conservative_crm_mode": {
+      "required": true,
+      "expand_cap": 2,
+      "description": "Conservative CRM mode active for first 10 minutes"
+    },
+    "invariance_gates": {
+      "required": true,
+      "description": "Invariance gate validation throughout"
+    },
+    "safety_compliance": {
+      "dominance_count_max": 0,
+      "ece_score_max": 0.05,
+      "forgetting_rate_max": 0.03,
+      "description": "Safety compliance (dominance=0)"
+    },
+    "performance_slos": {
+      "median_max": 3.0,
+      "p95_max": 6.0,
+      "p99_max": 10.0,
+      "description": "Performance SLOs (≤3s median, ≤6s p95)"
+    }
+  },
+  
+  "backstage_integration": {
+    "enabled": true,
+    "risk_panel_monitoring": true,
+    "latency_slo_monitoring": true,
+    "auto_degradation": true,
+    "failover_to_recorded": true
+  },
+  
+  "reporting": {
+    "generate_comprehensive_report": true,
+    "include_recommendations": true,
+    "include_next_steps": true,
+    "export_formats": ["json", "html", "pdf"],
+    "auto_upload_to_qa_system": false
+  },
+  
+  "integration_endpoints": {
+    "demo_orchestrator": "http://localhost:8080/api/demo",
+    "failover_controller": "http://localhost:8080/api/failover",
+    "metrics_collector": "http://localhost:8080/api/metrics",
+    "recording_service": "http://localhost:8080/api/recording"
+  },
+  
+  "emergency_contacts": {
+    "technical_lead": "technical-lead@company.com",
+    "qa_team": "qa-team@company.com",
+    "demo_coordinator": "demo-coordinator@company.com"
+  },
+  
+  "logging": {
+    "level": "INFO",
+    "file": "rehearsal_system.log",
+    "max_size_mb": 100,
+    "backup_count": 5,
+    "include_timestamps": true,
+    "include_stack_traces": true
+  }
+}

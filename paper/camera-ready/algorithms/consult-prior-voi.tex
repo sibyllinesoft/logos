@@ -1,0 +1,43 @@
+\begin{algorithm}[t]
+\caption{Consult-Prior VOI Planning}
+\label{alg:consult-prior-voi}
+\begin{algorithmic}[1]
+\REQUIRE Task examples $\mathcal{T}$, memory system $M$, program space $\mathcal{P}$
+\ENSURE Program $p^*$ or failure
+\STATE Initialize belief $b_0 \sim \text{Prior}(\mathcal{P})$
+\STATE Retrieve relevant memories: $R \leftarrow \text{Retrieve}(M, \mathcal{T})$
+\STATE Update belief with memories: $b_0 \leftarrow \text{Update}(b_0, R)$
+\STATE $t \leftarrow 0$
+\WHILE{not converged and $t < T_{\max}$}
+    \STATE // Consult prior experience
+    \STATE $\text{priors} \leftarrow \text{QueryMemory}(M, b_t)$
+    \STATE $\text{relevance} \leftarrow \text{ComputeRelevance}(\text{priors}, \mathcal{T})$
+    \STATE $w \leftarrow \text{SoftMax}(\text{relevance})$ // Attention weights
+    
+    \STATE // VOI-guided action selection
+    \FOR{each action $a \in \mathcal{A}$}
+        \STATE $\VOI(a) \leftarrow H(P|b_t) - \mathbb{E}_{o \sim p(o|a,b_t)}[H(P|b_{t+1}, o)]$
+        \STATE $\text{prior\_boost}(a) \leftarrow \sum_i w_i \cdot \text{PriorSupport}_i(a)$
+        \STATE $\text{score}(a) \leftarrow \VOI(a) + \alpha \cdot \text{prior\_boost}(a) - c(a)$
+    \ENDFOR
+    
+    \STATE $a_t \leftarrow \text{DecisionInvarianceGate}(\text{scores}, b_t, \tau)$
+    \IF{$a_t = \text{FAILURE}$}
+        \RETURN Failure (no safe actions)
+    \ENDIF
+    
+    \STATE Execute action and observe outcome: $o_t \leftarrow \text{Execute}(a_t)$
+    \STATE Update belief: $b_{t+1} \leftarrow \text{BayesianUpdate}(b_t, a_t, o_t)$
+    \STATE Update memory: $M \leftarrow \text{UpdateMemory}(M, (b_t, a_t, o_t))$
+    
+    \STATE $t \leftarrow t + 1$
+\ENDWHILE
+
+\STATE Extract best program: $p^* \leftarrow \arg\max_{p \in \mathcal{P}} P(p|b_t)$
+\IF{$\text{ValidateProgram}(p^*, \mathcal{T})$}
+    \RETURN $p^*$
+\ELSE
+    \RETURN Failure
+\ENDIF
+\end{algorithmic}
+\end{algorithm}

@@ -1,0 +1,26 @@
+{
+  "generation_time": "2025-09-03T16:32:43.038986",
+  "data_points": 48,
+  "disruption_types": 4,
+  "visualizations": {
+    "recovery_cdf": "resilience_reports/figures/recovery_cdf_by_type.png",
+    "regret_intensity": "resilience_reports/figures/regret_vs_intensity.png",
+    "pressure_strips": "resilience_reports/figures/pressure_strips.png",
+    "comparison_plot": "resilience_reports/figures/lrm_vs_llm_comparison.png",
+    "comparison_table": "resilience_reports/tables/lrm_vs_llm_comparison.csv",
+    "comparison_markdown": "resilience_reports/tables/lrm_vs_llm_comparison.md"
+  },
+  "reports": {
+    "executive_summary": "resilience_reports/reports/executive_summary.md",
+    "publication_report": "resilience_reports/reports/publication_report.md"
+  },
+  "key_metrics": {
+    "total_conditions": 48,
+    "safety_violations": 0,
+    "avg_recovery_steps": 1.7916666666666667,
+    "avg_regret_percentage": 5.787953036727406,
+    "p90_recovery": 3.0,
+    "regret_gate_pass_rate": 0.9375
+  },
+  "output_directory": "resilience_reports"
+}

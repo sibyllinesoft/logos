@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARC Trace Replay Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Consolas', 'SF Mono', monospace;
+            background: #0a0e15;
+            color: #e4e4e7;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 100%);
+            border-bottom: 2px solid #4a5568;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #a1a1aa;
+            font-size: 14px;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+
+        .action-bar h2 {
+            color: #e4e4e7;
+            font-size: 24px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-family: inherit;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 4px 12px rgba(75, 85, 99, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .trace-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .trace-card {
+            background: #1a1f2e;
+            border-radius: 12px;
+            border: 1px solid #374151;
+            overflow: hidden;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .trace-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border-color: #60a5fa;
+        }
+
+        .trace-card-header {
+            background: linear-gradient(135deg, #2d3748 0%, #374151 100%);
+            padding: 16px 20px;
+            border-bottom: 1px solid #4a5568;
+        }
+
+        .trace-title {
+            color: #60a5fa;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .trace-subtitle {
+            color: #a1a1aa;
+            font-size: 12px;
+        }
+
+        .trace-card-body {
+            padding: 20px;
+        }
+
+        .trace-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            color: #6b7280;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            color: #e4e4e7;
+            font-weight: 600;
+            font-size: 13px;
+            font-family: monospace;
+        }
+
+        .sha-pill {
+            background: rgba(96, 165, 250, 0.2);
+            border: 1px solid #60a5fa;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            color: #60a5fa;
+            font-family: monospace;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .tamper-pill {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .trace-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .compare-mode {
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid #34d399;
+            color: #34d399;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #374151;
+            border-top: 3px solid #60a5fa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            padding: 20px;
+            color: #ef4444;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .compare-bar {
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid #34d399;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .compare-bar.active {
+            display: flex;
+        }
+
+        .compare-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #34d399;
+            font-size: 14px;
+        }
+
+        .selected-count {
+            background: rgba(52, 211, 153, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .trace-card.selected {
+            border-color: #34d399;
+            box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
+        }
+
+        .trace-card.selected .trace-card-header {
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+        }
+
+        .build-info {
+            margin-top: 24px;
+            padding: 16px;
+            background: rgba(107, 114, 128, 0.1);
+            border-radius: 8px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .build-info-title {
+            color: #d1d5db;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .url-info {
+            margin-bottom: 24px;
+            padding: 12px 16px;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid #60a5fa;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #60a5fa;
+        }
+
+        .url-info code {
+            background: rgba(96, 165, 250, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ARC Trace Replay Hub</h1>
+        <p>Explore and analyze ARC solver traces with interactive playback and comparison tools</p>
+    </div>
+
+    <div class="main-container">
+        <div id="urlInfo" class="url-info" style="display: none;">
+            <strong>Direct Link:</strong> Use <code>?file=filename</code> to load a specific trace directly
+        </div>
+
+        <div class="action-bar">
+            <h2>Available Traces</h2>
+            <div class="controls">
+                <input type="file" id="traceFile" class="file-input" accept=".json,.trace">
+                <button class="btn" onclick="loadCustomTrace()">
+                    📁 Load Custom Trace
+                </button>
+                <button class="btn-secondary btn" onclick="refreshTraces()">
+                    🔄 Refresh
+                </button>
+            </div>
+        </div>
+
+        <div id="compareBar" class="compare-bar">
+            <div class="compare-info">
+                <span>🔍 Compare Mode:</span>
+                <span class="selected-count" id="selectedCount">0 traces selected</span>
+            </div>
+            <div>
+                <button class="btn btn-small compare-mode" onclick="startComparison()" id="compareBtn" disabled>
+                    Compare Traces
+                </button>
+                <button class="btn-secondary btn btn-small" onclick="clearSelection()">
+                    Clear Selection
+                </button>
+            </div>
+        </div>
+
+        <div id="loadingSpinner" class="loading">
+            <div class="spinner"></div>
+            <p>Loading trace manifest...</p>
+        </div>
+
+        <div id="errorContainer" style="display: none;"></div>
+
+        <div id="traceGrid" class="trace-grid"></div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🎭</div>
+            <h3>No Traces Found</h3>
+            <p>No trace files are available in the showcase directory.</p>
+        </div>
+
+        <div class="build-info" id="buildInfo" style="display: none;">
+            <div class="build-info-title">Build Information</div>
+            <div id="buildDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        class TraceHub {
+            constructor() {
+                this.manifest = null;
+                this.selectedTraces = new Set();
+                this.init();
+            }
+
+            async init() {
+                // Check for direct file parameter
+                const urlParams = new URLSearchParams(window.location.search);
+                const fileParam = urlParams.get('file');
+                
+                if (fileParam) {
+                    document.getElementById('urlInfo').style.display = 'block';
+                    await this.loadDirectFile(fileParam);
+                    return;
+                }
+
+                await this.loadManifest();
+            }
+
+            async loadDirectFile(filename) {
+                try {
+                    // Navigate directly to the replay player with the file
+                    const replayUrl = `../web/arc_replay.html?file=${encodeURIComponent(filename)}`;
+                    window.location.href = replayUrl;
+                } catch (error) {
+                    this.showError(`Failed to load trace "${filename}": ${error.message}`);
+                }
+            }
+
+            async loadManifest() {
+                try {
+                    const response = await fetch('../traces/showcase/manifest.json');
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    this.manifest = await response.json();
+                    this.renderTraces();
+                    this.renderBuildInfo();
+                    document.getElementById('loadingSpinner').style.display = 'none';
+                    
+                } catch (error) {
+                    this.showError(`Failed to load manifest: ${error.message}`);
+                    document.getElementById('loadingSpinner').style.display = 'none';
+                }
+            }
+
+            renderTraces() {
+                const grid = document.getElementById('traceGrid');
+                
+                if (!this.manifest?.traces?.length) {
+                    document.getElementById('emptyState').style.display = 'block';
+                    return;
+                }
+
+                grid.innerHTML = this.manifest.traces.map(trace => {
+                    const tampered = this.isTampered(trace);
+                    const formattedSize = this.formatFileSize(trace.file_size);
+                    const modifiedDate = new Date(trace.modified_time).toLocaleDateString();
+                    
+                    return `
+                        <div class="trace-card" data-trace-id="${trace.file}">
+                            <div class="trace-card-header">
+                                <div class="trace-title">${trace.task_id}</div>
+                                <div class="trace-subtitle">Seed: ${trace.seed} • ${formattedSize}</div>
+                            </div>
+                            <div class="trace-card-body">
+                                <div class="trace-meta">
+                                    <div class="meta-item">
+                                        <div class="meta-label">Duration</div>
+                                        <div class="meta-value">${trace.meta.duration_ticks} ticks</div>
+                                    </div>
+                                    <div class="meta-item">
+                                        <div class="meta-label">Grid Size</div>
+                                        <div class="meta-value">${trace.meta.grid_w}×${trace.meta.grid_h}</div>
+                                    </div>
+                                    <div class="meta-item">
+                                        <div class="meta-label">Build</div>
+                                        <div class="meta-value">${trace.meta.build?.kernel || 'unknown'}</div>
+                                    </div>
+                                    <div class="meta-item">
+                                        <div class="meta-label">Modified</div>
+                                        <div class="meta-value">${modifiedDate}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="${tampered ? 'tamper-pill' : 'sha-pill'}">
+                                    ${tampered ? '⚠️ TAMPER' : '✓'} ${trace.sha256.substring(0, 8)}
+                                </div>
+                                
+                                <div class="trace-actions">
+                                    <button class="btn btn-small" onclick="playTrace('${trace.file}')">
+                                        ▶ Play
+                                    </button>
+                                    <button class="btn-secondary btn btn-small" onclick="toggleTraceSelection('${trace.file}')">
+                                        <span class="select-text">+ Select</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                this.updateSelectionUI();
+            }
+
+            renderBuildInfo() {
+                if (!this.manifest?.build_info) return;
+
+                const info = this.manifest.build_info;
+                document.getElementById('buildDetails').innerHTML = `
+                    <strong>Generated:</strong> ${new Date(this.manifest.generated_at).toLocaleString()}<br>
+                    <strong>Git:</strong> ${info.git.branch}@${info.git.commit.substring(0, 8)}<br>
+                    <strong>Platform:</strong> ${info.platform.system} ${info.platform.release}<br>
+                    <strong>Python:</strong> ${info.python_version}<br>
+                    <strong>Scripts Hash:</strong> ${info.scripts_hash.substring(0, 16)}...
+                `;
+                document.getElementById('buildInfo').style.display = 'block';
+            }
+
+            isTampered(trace) {
+                // Check if file hash matches expected hash
+                return trace.file_hash !== trace.sha256;
+            }
+
+            formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+
+            toggleTraceSelection(filename) {
+                if (this.selectedTraces.has(filename)) {
+                    this.selectedTraces.delete(filename);
+                } else {
+                    this.selectedTraces.add(filename);
+                }
+                
+                this.updateSelectionUI();
+            }
+
+            updateSelectionUI() {
+                const cards = document.querySelectorAll('.trace-card');
+                cards.forEach(card => {
+                    const traceId = card.dataset.traceId;
+                    const selectBtn = card.querySelector('.select-text');
+                    
+                    if (this.selectedTraces.has(traceId)) {
+                        card.classList.add('selected');
+                        if (selectBtn) selectBtn.textContent = '✓ Selected';
+                    } else {
+                        card.classList.remove('selected');
+                        if (selectBtn) selectBtn.textContent = '+ Select';
+                    }
+                });
+
+                // Update compare bar
+                const count = this.selectedTraces.size;
+                document.getElementById('selectedCount').textContent = `${count} trace${count !== 1 ? 's' : ''} selected`;
+                document.getElementById('compareBtn').disabled = count < 2;
+                
+                const compareBar = document.getElementById('compareBar');
+                if (count > 0) {
+                    compareBar.classList.add('active');
+                } else {
+                    compareBar.classList.remove('active');
+                }
+            }
+
+            showError(message) {
+                const container = document.getElementById('errorContainer');
+                container.innerHTML = `<div class="error">❌ ${message}</div>`;
+                container.style.display = 'block';
+            }
+
+            clearSelection() {
+                this.selectedTraces.clear();
+                this.updateSelectionUI();
+            }
+
+            startComparison() {
+                if (this.selectedTraces.size < 2) return;
+                
+                const traces = Array.from(this.selectedTraces);
+                const compareUrl = `compare.html?files=${traces.map(encodeURIComponent).join(',')}`;
+                window.open(compareUrl, '_blank');
+            }
+
+            async refreshTraces() {
+                document.getElementById('loadingSpinner').style.display = 'block';
+                document.getElementById('errorContainer').style.display = 'none';
+                document.getElementById('traceGrid').innerHTML = '';
+                document.getElementById('emptyState').style.display = 'none';
+                
+                await this.loadManifest();
+            }
+        }
+
+        // Global functions
+        function playTrace(filename) {
+            const url = `../web/arc_replay.html?file=${encodeURIComponent(filename)}`;
+            window.open(url, '_blank');
+        }
+
+        function toggleTraceSelection(filename) {
+            traceHub.toggleTraceSelection(filename);
+        }
+
+        function startComparison() {
+            traceHub.startComparison();
+        }
+
+        function clearSelection() {
+            traceHub.clearSelection();
+        }
+
+        function loadCustomTrace() {
+            document.getElementById('traceFile').click();
+        }
+
+        function refreshTraces() {
+            traceHub.refreshTraces();
+        }
+
+        // File input handler
+        document.getElementById('traceFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const traceData = JSON.parse(e.target.result);
+                    
+                    // Store in sessionStorage and open replay
+                    sessionStorage.setItem('customTrace', e.target.result);
+                    window.open('../web/arc_replay.html?custom=true', '_blank');
+                    
+                } catch (error) {
+                    alert('Error loading trace file: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // Initialize the hub
+        const traceHub = new TraceHub();
+    </script>
+</body>
+</html>

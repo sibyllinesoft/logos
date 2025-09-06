@@ -1,0 +1,15 @@
+seed: 2025
+floors_per_template: 80
+templates: ["numeric","symbolic","blocks"]
+puzzles_per_floor: [5,7]
+noise_regimes: {"none":1.0}
+teacher:
+  probe_selector: "optimal"
+  max_probes: 1
+latent_separability:
+  numeric_multiplier: [0.8, 1.6]     # far apart
+  hanoi_rules: ["A","B"]             # first-move discriminative
+  blocks_rules: ["ban-heavy-on-light","ban-nonclear"]
+outputs:
+  dir: data/floors_golden
+  log_file: logs/floors/golden_gen.log

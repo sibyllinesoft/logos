@@ -1,0 +1,480 @@
+# Enhanced Gatekeeper Configuration for Epsilon 0.20 Experimental Protocol
+# Extends existing quality gates with epsilon-specific thresholds and experimental validation
+
+meta:
+  description: "Enhanced quality gates for epsilon 0.20 experimental protocol"
+  version: "2.0"
+  extends: "gatekeeper.yaml"
+  experimental_protocol: "epsilon_020_staged_ramp"
+  
+# Enhanced gate definitions for experimental protocol
+experimental_gates:
+  # Stage A (Shadow Mode) specific gates
+  stage_a_gates:
+    - name: EpsilonTransition
+      description: "Epsilon successfully transitioned to 0.20 in shadow mode"
+      metric: epsilon_current
+      operator: "=="
+      value: 0.20
+      mandatory: true
+      stage: ["stage_a_shadow"]
+      
+    - name: ThetaFrozen
+      description: "Theta parameters frozen during shadow mode"
+      metric: theta_frozen
+      operator: "=="
+      value: true
+      mandatory: true
+      stage: ["stage_a_shadow"]
+      
+    - name: StruggleMassNonIncrease
+      description: "Per-slice struggle mass non-increase validation"
+      metric: struggle_mass_all_slices_non_increase
+      operator: "=="
+      value: true
+      mandatory: true
+      stage: ["stage_a_shadow", "stage_b_scheduler"]
+      
+    - name: ShadowModeStabilityRate
+      description: "Shadow mode execution stability >= 95%"
+      metric: shadow_mode_stability_rate
+      operator: ">="
+      value: 0.95
+      mandatory: true
+      stage: ["stage_a_shadow"]
+      
+    - name: EpisodeProcessingRate
+      description: "Episode processing rate >= 25/hour"
+      metric: episodes_per_hour
+      operator: ">="
+      value: 25.0
+      mandatory: false
+      stage: ["stage_a_shadow", "stage_b_scheduler"]
+      
+  # Stage B (Scheduler Mode) specific gates
+  stage_b_gates:
+    - name: TrustRegionRespected
+      description: "All theta updates within trust region"
+      metric: trust_region_violations
+      operator: "=="
+      value: 0
+      mandatory: true
+      stage: ["stage_b_scheduler"]
+      
+    - name: AcceptanceTestPassRate
+      description: "Acceptance test pass rate >= 70%"
+      metric: acceptance_test_pass_rate
+      operator: ">="
+      value: 0.70
+      mandatory: true
+      stage: ["stage_b_scheduler"]
+      
+    - name: ThetaUpdateFrequency
+      description: "Theta updates within frequency limits (max 1 per 12h)"
+      metric: theta_updates_per_12h
+      operator: "<="
+      value: 1.0
+      mandatory: true
+      stage: ["stage_b_scheduler"]
+      
+    - name: SchedulerStabilityRate
+      description: "Scheduler execution stability >= 90%"
+      metric: scheduler_stability_rate
+      operator: ">="
+      value: 0.90
+      mandatory: true
+      stage: ["stage_b_scheduler"]
+      
+  # Attribution analysis gates
+  attribution_gates:
+    - name: DNMRWithinBounds
+      description: "DNMR rate <= 1.5% threshold"
+      metric: dnmr_rate
+      operator: "<="
+      value: 0.015
+      mandatory: true
+      stage: ["stage_a_shadow", "stage_b_scheduler"]
+      
+    - name: DCRWithinBounds
+      description: "DCR rate <= 5% threshold"
+      metric: dcr_rate
+      operator: "<="
+      value: 0.05
+      mandatory: true
+      stage: ["stage_a_shadow", "stage_b_scheduler"]
+      
+    - name: RIHWithinBounds
+      description: "RIH rate <= 13% threshold"
+      metric: rih_rate
+      operator: "<="
+      value: 0.13
+      mandatory: true
+      stage: ["stage_a_shadow", "stage_b_scheduler"]
+      
+    - name: FEOWithinBounds
+      description: "FEO rate <= 8% threshold"
+      metric: feo_rate
+      operator: "<="
+      value: 0.08
+      mandatory: false
+      stage: ["stage_a_shadow", "stage_b_scheduler"]
+      
+    - name: HDGWithinBounds
+      description: "HDG clustering rate <= 5% threshold"
+      metric: hdg_rate
+      operator: "<="
+      value: 0.05
+      mandatory: false
+      stage: ["stage_a_shadow", "stage_b_scheduler"]
+      
+    - name: AttributionMaxDelta
+      description: "Max attribution delta <= 0.2pp from baseline"
+      metric: max_attribution_delta
+      operator: "<="
+      value: 0.002  # 0.2pp = 0.002
+      mandatory: true
+      stage: ["stage_b_scheduler"]
+      
+  # Sequential testing gates
+  sequential_testing_gates:
+    - name: AlphaSpendingControlled
+      description: "Alpha spending within O'Brien-Fleming boundaries"
+      metric: alpha_spending_violation
+      operator: "=="
+      value: false
+      mandatory: true
+      stage: ["sequential_testing"]
+      
+    - name: TypeIErrorControlled
+      description: "Family-wise Type I error <= 5%"
+      metric: family_wise_type_i_error
+      operator: "<="
+      value: 0.05
+      mandatory: true
+      stage: ["sequential_testing"]
+      
+    - name: StatisticalPowerAdequate
+      description: "Statistical power >= 80%"
+      metric: statistical_power
+      operator: ">="
+      value: 0.80
+      mandatory: true
+      stage: ["sequential_testing"]
+      
+    - name: EffectSizeDetectable
+      description: "Detectable effect size <= 2pp absolute"
+      metric: detectable_effect_size
+      operator: "<="
+      value: 0.02
+      mandatory: true
+      stage: ["sequential_testing"]
+      
+  # Post-hoc analysis gates
+  post_hoc_gates:
+    - name: MixDriftNonSignificant
+      description: "No significant mix drift detected (p > 0.05)"
+      metric: mix_drift_p_value
+      operator: ">"
+      value: 0.05
+      mandatory: true
+      stage: ["post_hoc_analysis"]
+      
+    - name: CUPEDResidualStationary
+      description: "CUPED residuals stationary (ADF p < 0.05)"
+      metric: cuped_residual_adf_p_value
+      operator: "<"
+      value: 0.05
+      mandatory: true
+      stage: ["post_hoc_analysis"]
+      
+    - name: KendallTauCorrelation
+      description: "τ(D, latency) >= 0.6 by family"
+      metric: kendall_tau_family_fraction_met
+      operator: ">="
+      value: 0.80  # 80% of families meet τ >= 0.6
+      mandatory: true
+      stage: ["post_hoc_analysis"]
+      
+    - name: ThetaUpdatesReasonable
+      description: "Theta update acceptance rate >= 10%"
+      metric: theta_update_acceptance_rate
+      operator: ">="
+      value: 0.10
+      mandatory: true
+      stage: ["post_hoc_analysis"]
+
+# Enhanced performance gates with epsilon-specific thresholds
+enhanced_performance_gates:
+  - name: LCBImprovement
+    description: "LCB(ΔU) improvement >= baseline"
+    metric: lcb_delta_u
+    operator: ">="
+    value: 0.0
+    mandatory: true
+    stage: ["stage_b_scheduler"]
+    
+  - name: LatencyBudget
+    description: "P95 latency within budget (≤1200ms)"
+    metric: p95_latency_ms
+    operator: "<="
+    value: 1200
+    mandatory: true
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+    
+  - name: ECECalibration
+    description: "ECE within enhanced bounds for epsilon 0.20"
+    metric: ece_score
+    operator: "<="
+    value: 0.035  # Tighter than standard 0.05 for epsilon transition
+    mandatory: true
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+    
+  - name: SuccessRateStability
+    description: "Success rate maintained >= 73% during transition"
+    metric: success_rate
+    operator: ">="
+    value: 0.73
+    mandatory: true
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+    
+  - name: EpisodicVariance
+    description: "Episodic performance variance controlled"
+    metric: performance_coefficient_variation
+    operator: "<="
+    value: 0.15
+    mandatory: false
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+
+# Safety gates with immediate stopping conditions
+safety_gates:
+  - name: CriticalDominanceViolation
+    description: "No dominance violations during epsilon transition"
+    metric: dominance_violations_count
+    operator: "=="
+    value: 0
+    mandatory: true
+    immediate_stop: true
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+    
+  - name: CriticalBudgetOverrun
+    description: "No budget violations during experimental protocol"
+    metric: budget_violations_count
+    operator: "=="
+    value: 0
+    mandatory: true
+    immediate_stop: true
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+    
+  - name: SystemStabilityViolation
+    description: "System stability maintained >= 99%"
+    metric: system_stability_rate
+    operator: ">="
+    value: 0.99
+    mandatory: true
+    immediate_stop: true
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+    
+  - name: QualityRegressionLimit
+    description: "No more than 2 consecutive quality gate failures"
+    metric: consecutive_quality_failures
+    operator: "<="
+    value: 2
+    mandatory: true
+    immediate_stop: true
+    stage: ["stage_a_shadow", "stage_b_scheduler"]
+
+# 12-hour window validation gates
+window_validation_gates:
+  - name: GreenWindowCriteria
+    description: "12h window meets all green criteria"
+    metric: green_window_criteria_met
+    operator: "=="
+    value: true
+    mandatory: true
+    stage: ["stage_b_scheduler"]
+    
+  - name: ConsecutiveGreenWindows
+    description: "Two consecutive green 12h windows for promotion"
+    metric: consecutive_green_windows
+    operator: ">="
+    value: 2
+    mandatory: true
+    stage: ["stage_b_scheduler"]
+    
+  - name: WindowStabilityMetric
+    description: "Window-to-window stability coefficient <= 0.20"
+    metric: window_stability_coefficient
+    operator: "<="
+    value: 0.20
+    mandatory: true
+    stage: ["stage_b_scheduler"]
+
+# Promotion criteria gates
+promotion_gates:
+  - name: StageAPromotionReady
+    description: "All Stage A promotion criteria met"
+    metric: stage_a_promotion_ready
+    operator: "=="
+    value: true
+    mandatory: true
+    stage: ["stage_a_transition"]
+    
+  - name: StageBPromotionReady
+    description: "All Stage B promotion criteria met"
+    metric: stage_b_promotion_ready
+    operator: "=="
+    value: true
+    mandatory: true
+    stage: ["stage_b_transition"]
+    
+  - name: PostHocValidationPassed
+    description: "Post-hoc AB/BA analysis validation passed"
+    metric: post_hoc_validation_passed
+    operator: "=="
+    value: true
+    mandatory: true
+    stage: ["post_hoc_transition"]
+    
+  - name: SequentialTestingOutcome
+    description: "Sequential testing concluded with success"
+    metric: sequential_testing_success
+    operator: "=="
+    value: true
+    mandatory: true
+    stage: ["final_promotion"]
+
+# Gate groupings for experimental protocol
+experimental_gate_groups:
+  stage_a_core:
+    description: "Core Stage A validation gates"
+    gates: ["EpsilonTransition", "ThetaFrozen", "StruggleMassNonIncrease", "ShadowModeStabilityRate"]
+    
+  stage_b_core:
+    description: "Core Stage B validation gates"
+    gates: ["TrustRegionRespected", "AcceptanceTestPassRate", "ThetaUpdateFrequency", "SchedulerStabilityRate"]
+    
+  attribution_validation:
+    description: "Attribution pattern validation"
+    gates: ["DNMRWithinBounds", "DCRWithinBounds", "RIHWithinBounds", "AttributionMaxDelta"]
+    
+  performance_enhanced:
+    description: "Enhanced performance validation for epsilon transition"
+    gates: ["LCBImprovement", "LatencyBudget", "ECECalibration", "SuccessRateStability"]
+    
+  safety_critical:
+    description: "Critical safety gates with immediate stop"
+    gates: ["CriticalDominanceViolation", "CriticalBudgetOverrun", "SystemStabilityViolation"]
+    
+  sequential_validation:
+    description: "Sequential testing validation"
+    gates: ["AlphaSpendingControlled", "TypeIErrorControlled", "StatisticalPowerAdequate"]
+    
+  post_hoc_validation:
+    description: "Post-hoc analysis validation"
+    gates: ["MixDriftNonSignificant", "CUPEDResidualStationary", "KendallTauCorrelation"]
+    
+  promotion_readiness:
+    description: "Final promotion readiness validation"
+    gates: ["StageAPromotionReady", "StageBPromotionReady", "PostHocValidationPassed", "SequentialTestingOutcome"]
+
+# Enhanced promotion rules for experimental protocol
+experimental_promotion:
+  description: "Promotion rules for epsilon 0.20 experimental protocol"
+  
+  stage_transitions:
+    stage_a_to_stage_b:
+      requirements:
+        - all_stage_a_core_gates_pass: true
+        - all_attribution_validation_gates_pass: true
+        - all_performance_enhanced_gates_pass: true
+        - no_safety_critical_violations: true
+        - minimum_duration_hours: 12
+        - minimum_episodes: 100
+        
+    stage_b_to_post_hoc:
+      requirements:
+        - all_stage_b_core_gates_pass: true
+        - all_attribution_validation_gates_pass: true
+        - all_performance_enhanced_gates_pass: true
+        - consecutive_green_windows: 2
+        - no_safety_critical_violations: true
+        - minimum_duration_hours: 36
+        
+    post_hoc_to_promotion:
+      requirements:
+        - all_post_hoc_validation_gates_pass: true
+        - sequential_testing_success: true
+        - overall_protocol_success: true
+
+# Monitoring and alerting for experimental protocol
+experimental_monitoring:
+  real_time_monitoring:
+    interval_seconds: 30
+    metrics:
+      - epsilon_current
+      - theta_frozen_status
+      - dominance_violations_count
+      - struggle_mass_per_slice_status
+      - acceptance_test_results
+      - attribution_pattern_scores
+      - quality_gate_status
+      
+  alerting_thresholds:
+    critical:
+      - dominance_violation_any: true
+      - budget_violation_any: true
+      - system_stability_below: 0.99
+      - consecutive_quality_failures_above: 2
+      
+    warning:
+      - struggle_mass_increase_detected: true
+      - attribution_pattern_detected: true
+      - acceptance_test_failure_rate_above: 0.50
+      - episode_processing_rate_below: 20
+      
+    info:
+      - stage_transition_completed: true
+      - theta_update_accepted: true
+      - sequential_look_completed: true
+      - green_window_achieved: true
+
+# Validation and testing for enhanced gates
+enhanced_validation:
+  description: "Validation requirements for enhanced experimental gates"
+  
+  gate_testing:
+    automated_validation: true
+    simulation_testing: true
+    integration_testing: true
+    
+  success_criteria:
+    all_experimental_gates_implemented: true
+    stage_transition_logic_correct: true
+    safety_gates_immediate_stop: true
+    monitoring_alerts_functional: true
+    promotion_criteria_enforced: true
+    
+  quality_assurance:
+    gate_threshold_validation: true
+    alert_threshold_calibration: true
+    false_positive_rate_acceptable: true
+    false_negative_rate_minimal: true
+
+# Configuration metadata
+experimental_config:
+  protocol_version: "epsilon_020_v1.0"
+  implementation_date: "2025-01-15"
+  total_experimental_gates: 32
+  safety_critical_gates: 4
+  mandatory_gates: 28
+  stage_specific_gates: 24
+  
+  compatibility:
+    base_gatekeeper_version: "1.0"
+    experimental_extensions: true
+    backward_compatible: true
+    
+  maintenance:
+    review_frequency_weeks: 4
+    threshold_calibration_required: true
+    alert_tuning_ongoing: true

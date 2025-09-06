@@ -1,0 +1,18 @@
+seed: 2025
+inputs:
+  epistemic_clean: ["data/epistemic_traces/*.jsonl"]
+  epistemic_noisy: ["data/epistemic_traces_noisy/*.jsonl"]
+risk_eval:
+  # Recompute ΔRisk with an independent path (no shared code with original labels)
+  world_planner: "teacher_or_exact"    # use teacher/A* where available
+  lookahead_depth: 1
+  branch_cap: 32
+  time_cap_ms: 15
+cost_units: dt_ms                      # normalize VOI_true = ΔRisk / dt_ms
+filters:
+  dominance_required: true
+  epsilon_ambiguous: 1.0e-3            # drop if top-2 VOI_true within ε
+outputs:
+  labels_dir: "artifacts/voi_labels_fixed/"
+  audit_sample: "artifacts/diag/voi_labels_recheck.json"
+  log_file: "logs/voi_recompute.log"

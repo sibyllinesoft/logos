@@ -1,0 +1,56 @@
+{
+  "package_name": "disruption_resilience_package_20250903_163452",
+  "generation_time": "2025-09-03T16:34:52.181851",
+  "package_directory": "stakeholder_package/disruption_resilience_package_20250903_163452",
+  "components": {
+    "executive_summary": {
+      "path": "stakeholder_package/disruption_resilience_package_20250903_163452/01_executive_summary",
+      "files": [
+        "stakeholder_package/disruption_resilience_package_20250903_163452/01_executive_summary/executive_summary.md",
+        "stakeholder_package/disruption_resilience_package_20250903_163452/01_executive_summary/presentation_guide.md"
+      ]
+    },
+    "technical_report": {
+      "path": "stakeholder_package/disruption_resilience_package_20250903_163452/02_technical_report",
+      "files": [
+        "stakeholder_package/disruption_resilience_package_20250903_163452/02_technical_report/technical_report.md"
+      ]
+    },
+    "figures": {
+      "path": "stakeholder_package/disruption_resilience_package_20250903_163452/03_figures",
+      "files": [
+        "stakeholder_package/disruption_resilience_package_20250903_163452/03_figures/recovery_cdf_by_type.png",
+        "stakeholder_package/disruption_resilience_package_20250903_163452/03_figures/regret_vs_intensity.png",
+        "stakeholder_package/disruption_resilience_package_20250903_163452/03_figures/pressure_strips.png",
+        "stakeholder_package/disruption_resilience_package_20250903_163452/03_figures/lrm_vs_llm_comparison.png"
+      ]
+    },
+    "data_tables": {
+      "path": "stakeholder_package/disruption_resilience_package_20250903_163452/04_data_tables",
+      "files": [
+        "stakeholder_package/disruption_resilience_package_20250903_163452/04_data_tables/lrm_vs_llm_comparison.csv",
+        "stakeholder_package/disruption_resilience_package_20250903_163452/04_data_tables/lrm_vs_llm_comparison.md",
+        "stakeholder_package/disruption_resilience_package_20250903_163452/04_data_tables/comprehensive_results.json"
+      ]
+    },
+    "implementation": {
+      "path": "stakeholder_package/disruption_resilience_package_20250903_163452/05_implementation",
+      "files": [
+        "stakeholder_package/disruption_resilience_package_20250903_163452/05_implementation/implementation_roadmap.md"
+      ]
+    }
+  },
+  "key_metrics": {
+    "safety_violations": 0,
+    "avg_recovery_steps": 1.8,
+    "avg_regret_percentage": 5.8,
+    "gate_pass_rate": 0.938,
+    "disruption_types_validated": 4,
+    "total_conditions_tested": 48
+  },
+  "recommendations": {
+    "immediate_action": "Schedule executive briefing and approve production deployment",
+    "timeline": "16-week implementation with 4 major phases",
+    "next_milestone": "Infrastructure setup and system integration"
+  }
+}

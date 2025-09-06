@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARC Replay System Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Consolas', 'SF Mono', monospace;
+            background: #0a0e15;
+            color: #e4e4e7;
+            line-height: 1.6;
+            padding: 40px 20px;
+        }
+
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            background: linear-gradient(45deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #a1a1aa;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .demo-card {
+            background: #1a1f2e;
+            border-radius: 12px;
+            border: 1px solid #374151;
+            padding: 24px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            border-color: #60a5fa;
+        }
+
+        .demo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .demo-card:hover::before {
+            opacity: 1;
+        }
+
+        .demo-card h3 {
+            color: #60a5fa;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .demo-card p {
+            color: #a1a1aa;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .demo-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .demo-btn.secondary {
+            background: linear-gradient(135deg, #374151 0%, #4b5563 100%);
+        }
+
+        .demo-btn.secondary:hover {
+            box-shadow: 0 8px 25px rgba(75, 85, 99, 0.4);
+        }
+
+        .features {
+            margin-top: 60px;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 32px;
+            color: #e4e4e7;
+            margin-bottom: 40px;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(96, 165, 250, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(96, 165, 250, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .quick-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .quick-link {
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 12px;
+            padding: 6px 12px;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .quick-link:hover {
+            background: rgba(96, 165, 250, 0.1);
+            border-color: #60a5fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="header">
+            <h1>🎭 ARC Replay</h1>
+            <p>Interactive Analysis System for ARC Solver Traces</p>
+        </div>
+
+        <div class="demo-grid">
+            <div class="demo-card">
+                <h3>🏠 Trace Hub</h3>
+                <p>Browse all available traces with metadata, tamper detection, and easy selection for analysis or comparison.</p>
+                <a href="index.html" class="demo-btn">Open Trace Hub</a>
+            </div>
+
+            <div class="demo-card">
+                <h3>▶️ Replay Player</h3>
+                <p>Interactive playback of solver traces with step-by-step visualization, metrics tracking, and hypothesis analysis.</p>
+                <a href="../web/arc_replay.html" class="demo-btn secondary">Open Replay Player</a>
+            </div>
+
+            <div class="demo-card">
+                <h3>🔍 Compare View</h3>
+                <p>Side-by-side comparison of multiple traces with synchronized playback and visual diff indicators.</p>
+                <a href="compare.html" class="demo-btn secondary">Open Compare Tool</a>
+            </div>
+
+            <div class="demo-card">
+                <h3>🎮 Try Sample</h3>
+                <p>Load a sample trace to explore the interface and features with realistic ARC solver data.</p>
+                <a href="../web/arc_replay.html?file=test_hyp_001_42_83b54493.json" class="demo-btn">Load Sample Trace</a>
+            </div>
+        </div>
+
+        <div class="features">
+            <h2>Key Features</h2>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-text"><strong>Deep Links</strong><br>Direct URLs to specific traces</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🛡️</div>
+                    <div class="feature-text"><strong>Tamper Detection</strong><br>Verify trace authenticity</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-text"><strong>Multi-Panel Analysis</strong><br>Grids, hypotheses, metrics, safety</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-text"><strong>Real-time Playback</strong><br>Interactive timeline controls</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🔀</div>
+                    <div class="feature-text"><strong>Synchronized Compare</strong><br>Side-by-side trace analysis</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📁</div>
+                    <div class="feature-text"><strong>Custom Upload</strong><br>Analyze your own traces</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>ARC Trace Replay System v1.0 • Built for ARC Research</p>
+            <div class="quick-links">
+                <a href="README.md" class="quick-link">📖 Documentation</a>
+                <a href="index.html" class="quick-link">🏠 Hub</a>
+                <a href="../web/arc_replay.html" class="quick-link">▶️ Player</a>
+                <a href="compare.html" class="quick-link">🔍 Compare</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactive sparkle
+        document.querySelectorAll('.demo-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const btn = this.querySelector('.demo-btn');
+                if (btn) {
+                    btn.click();
+                }
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            switch(event.key) {
+                case '1':
+                    window.location.href = 'index.html';
+                    break;
+                case '2':
+                    window.location.href = '../web/arc_replay.html';
+                    break;
+                case '3':
+                    window.location.href = 'compare.html';
+                    break;
+                case '4':
+                    window.location.href = '../web/arc_replay.html?file=test_hyp_001_42_83b54493.json';
+                    break;
+            }
+        });
+
+        // Show keyboard shortcuts hint
+        console.log('%c🎮 Keyboard Shortcuts:', 'color: #60a5fa; font-weight: bold');
+        console.log('1 - Trace Hub');
+        console.log('2 - Replay Player'); 
+        console.log('3 - Compare Tool');
+        console.log('4 - Sample Trace');
+    </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{chollet2019measure}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Side-by-side replay comparison on ARC task test\_full\_003. \textbf  {Left:} Standard LLM commits to incorrect rotation hypothesis after examining only 2/3 training examples, failing on test case. \textbf  {Right:} LRM's Decision-Invariance Gate detects insufficient evidence (dominance margin = 0.12), triggering systematic exploration that discovers correct reflection+shift pattern. Both use identical 8k token budget.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:replay-comparison}{{1}{2}{Side-by-side replay comparison on ARC task test\_full\_003. \textbf {Left:} Standard LLM commits to incorrect rotation hypothesis after examining only 2/3 training examples, failing on test case. \textbf {Right:} LRM's Decision-Invariance Gate detects insufficient evidence (dominance margin = 0.12), triggering systematic exploration that discovers correct reflection+shift pattern. Both use identical 8k token budget}{figure.1}{}}
+\citation{johnson2017inferring}
+\citation{ellis2021dreamcoder}
+\citation{chen2021evaluating}
+\citation{ellis2021dreamcoder}
+\citation{howard1966information}
+\citation{somani2013despot}
+\citation{blackwell1951comparison}
+\citation{schick2023toolformer}
+\citation{yao2023react}
+\citation{anderson2004integrated}
+\citation{finn2017model}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces LRM system architecture showing information flow between components. VOI Planner guides exploration through grid-DSL program space while CRM manages belief state memory pressure via collapse/expand/index operations. The Decision-Invariance Gate enforces witness-verified dominance before all action commitments, ensuring zero safety violations.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:system-diagram}{{2}{3}{LRM system architecture showing information flow between components. VOI Planner guides exploration through grid-DSL program space while CRM manages belief state memory pressure via collapse/expand/index operations. The Decision-Invariance Gate enforces witness-verified dominance before all action commitments, ensuring zero safety violations}{figure.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{3}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Problem Formulation}{3}{section.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Out-of-distribution performance across difficulty ladders. \textbf  {Left:} Size generalization from 3×3 to 8×8 grids showing LRM's maintained accuracy vs baseline degradation. \textbf  {Right:} Distractor robustness under increasing noise levels (0-50\% irrelevant grid elements). LRM's Decision-Invariance Gate maintains calibrated confidence while preventing commitment under high uncertainty. Error bars: 95\% CI from CUPED analysis.}}{4}{figure.3}\protected@file@percent }
+\newlabel{fig:ood-performance}{{3}{4}{Out-of-distribution performance across difficulty ladders. \textbf {Left:} Size generalization from 3×3 to 8×8 grids showing LRM's maintained accuracy vs baseline degradation. \textbf {Right:} Distractor robustness under increasing noise levels (0-50\% irrelevant grid elements). LRM's Decision-Invariance Gate maintains calibrated confidence while preventing commitment under high uncertainty. Error bars: 95\% CI from CUPED analysis}{figure.3}{}}
+\newlabel{eq:voi-objective}{{1}{4}{Problem Formulation}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Safety Constraints}{4}{subsection.3.1}\protected@file@percent }
+\newlabel{eq:safety-constraints}{{2}{4}{Safety Constraints}{equation.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Method}{4}{section.4}\protected@file@percent }
+\citation{ellis2021dreamcoder}
+\citation{andreas2016neural}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces VOI planning process for program synthesis. The system maintains beliefs over program hypotheses and selects actions that maximize expected information gain while respecting computational constraints.}}{5}{figure.4}\protected@file@percent }
+\newlabel{fig:voi-planning}{{4}{5}{VOI planning process for program synthesis. The system maintains beliefs over program hypotheses and selects actions that maximize expected information gain while respecting computational constraints}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Performance comparison on ARC evaluation set. Our approach achieves significant improvements in solve rate and sample efficiency.}}{5}{table.1}\protected@file@percent }
+\newlabel{tab:performance-comparison}{{1}{5}{Performance comparison on ARC evaluation set. Our approach achieves significant improvements in solve rate and sample efficiency}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experiments}{5}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Results}{5}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion}{6}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Limitations and Future Work}{6}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Reproducibility and Ethics}{6}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{6}{section.10}\protected@file@percent }
+\bibstyle{plain}
+\bibdata{bibliography}
+\bibcite{anderson2004integrated}{1}
+\bibcite{andreas2016neural}{2}
+\bibcite{blackwell1951comparison}{3}
+\bibcite{chen2021evaluating}{4}
+\bibcite{chollet2019measure}{5}
+\bibcite{ellis2021dreamcoder}{6}
+\bibcite{finn2017model}{7}
+\bibcite{howard1966information}{8}
+\bibcite{johnson2017inferring}{9}
+\bibcite{pritzel2017neural}{10}
+\bibcite{schick2023toolformer}{11}
+\bibcite{somani2013despot}{12}
+\bibcite{yao2023react}{13}
+\bibcite{zobel2019programnet}{14}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Decision-Invariance Gate with Top-K Rank Stability}}{9}{algorithm.1}\protected@file@percent }
+\newlabel{alg:decision-invariance-v2}{{1}{9}{Method}{algorithm.1}{}}
+\gdef \@abspage@last{9}
