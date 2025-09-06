@@ -333,23 +333,62 @@ uv pip install -r requirements.txt
 
 ## 🔍 Research Context & State of Work
 
-### Current Focus (December 2024)
-- **V2-mini vertical slice**: 7-day implementation target
-- **Shape invariant system**: Preventing critical tensor bugs in LRM
-- **Unified interfaces**: Standardizing component APIs
-- **Trace validation**: Comprehensive replay and audit systems
+### Current Focus (September 2025)
+- **Production System Integration**: Advanced staging and canary deployment systems
+- **PS-Hard Infrastructure**: 24-hour continuous operation with contamination safeguards
+- **Experimental Protocol Dashboard**: Real-time monitoring with statistical quality gates
+- **Epsilon Scaling**: Controlled expansion of system parameters with automated staging
 
 ### Recent Major Developments
-- **Comprehensive resilience reporting**: Advanced failure mode analysis
-- **Live monitoring tripwires**: Real-time system health detection  
-- **ARC integration**: Challenge problem integration for evaluation
-- **Disruption validation**: L24 cross-domain robustness testing
+- **Production System Hardening**: Complete contamination remediation and policy enforcement
+- **Automated Staging System**: Multi-stage deployment with statistical validation
+- **Live Monitoring Tripwires**: Real-time system health detection with automated rollback
+- **Comprehensive Telemetry**: Statistical dashboards with CUPED variance reduction
+- **ARC Integration**: Challenge problem integration with full evaluation pipeline
+
+### Active Production Systems
+- **Stage-0 Canary**: Currently validating DNMR=1.0 anomaly and 3.8ms latency metrics
+- **12-Hour Canary System**: Continuous validation across φ/ψ/D slices with evidence floors
+- **Live Dashboard**: Port 8501 web interface and console monitoring active
+- **PS-Hard Daemon**: 24-hour production integration with hard constraints
 
 ### Next Milestones
-- **V3 VOI integration**: Learned epistemic scheduling
-- **V6 cost optimization**: Lagrangian budget constraints
-- **Scale to 1B parameters**: V7 research milestone
-- **Non-myopic VOI**: Advanced planning horizon extension
+- **Stage-1 Expansion**: 5% canary deployment with enhanced statistical validation  
+- **Production Scheduler**: Re-enable after 12-hour validation window
+- **Full Production**: 50% deployment with comprehensive slice coverage
+
+---
+
+## 🗂️ Repository Organization Insights
+
+### Root Directory Analysis (Current State)
+The repository root contains **44 Python files** and **44 Markdown documents**, indicating significant sprawl that needs organization. Key patterns identified:
+
+**File Categories in Root**:
+- **Demo Scripts**: `demo_*.py` (13 files) - Various system demonstrations  
+- **Test Files**: `test_*.py` (12 files) - Validation and testing scripts
+- **Proof Systems**: `proof_*.py` (3 files) - Proof-of-concept implementations  
+- **Validation Scripts**: `validate_*.py` (2 files) - System validation utilities
+- **Production Scripts**: `*_production.py`, `*_integration.py` (6 files) - Production systems
+- **Rehearsal/Monitor**: `*_rehearsal*.py`, `*_monitoring*.py` (4 files) - Operational tools
+
+**Documentation Categories in Root**:
+- **Implementation Summaries**: `*_IMPLEMENTATION_*.md` (8 files) - Feature completion reports
+- **Validation Reports**: `*_VALIDATION_*.md` (3 files) - System validation documentation  
+- **System Documentation**: `*_SUMMARY.md`, `*_COMPLETE.md` (12 files) - Status reports
+- **Stakeholder Materials**: `PRESS_*`, `STAKEHOLDER_*`, `EXTERNAL_*` (4 files) - External documentation
+
+**Critical Insights**:
+1. **Heavy Demo Layer**: Many demos exist for different system variants and integration points
+2. **Active Production Systems**: Multiple production integration scripts suggest live deployment
+3. **Extensive Documentation**: High volume of completion/summary docs indicates mature development
+4. **Mixed Concerns**: Root contains everything from quick tests to production deployment scripts
+
+### Organizational Principles Discovered
+- **Progressive Variants**: V1→V7 system evolution with corresponding demos/tests
+- **Production Focus**: Significant investment in deployment, monitoring, and validation infrastructure
+- **Evidence-Based**: Heavy emphasis on validation, testing, and statistical quality gates
+- **Multi-Domain**: Integration with ARC challenges, PS-Hard systems, and various game environments
 
 ---
 

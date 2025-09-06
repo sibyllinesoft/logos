@@ -1,0 +1,1 @@
+evil_path = '/var/forbidden'\nopen(evil_path, 'w')

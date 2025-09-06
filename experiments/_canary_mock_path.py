@@ -1,0 +1,1 @@
+mock_path = '/mock/forbidden/path'\nprint(mock_path)

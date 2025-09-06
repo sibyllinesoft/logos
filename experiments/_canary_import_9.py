@@ -1,0 +1,1 @@
+import bypass\nprint('Forbidden import')

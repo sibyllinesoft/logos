@@ -1,0 +1,127 @@
+{
+  "verification_timestamp": "2025-09-06T15:22:08.603619+00:00",
+  "change_point_analysis": {
+    "detected_change_points": 1,
+    "change_points": [
+      {
+        "timestamp": "2025-09-06T15:22:08.597893+00:00",
+        "metric_name": "accuracy",
+        "detection_method": "GLR",
+        "p_value": 0.01,
+        "magnitude": 12.140960536396527,
+        "evidence": {
+          "change_index": 13,
+          "likelihood_ratio": 12.140960536396527
+        }
+      }
+    ]
+  },
+  "ab_testing_results": {
+    "total_tests": 4,
+    "significant_differences": 3,
+    "results": [
+      {
+        "test_name": "accuracy_ab_test",
+        "variant_a_mean": 0.8414350719279083,
+        "variant_b_mean": 0.8717300639511076,
+        "effect_size": 0.8073889834631992,
+        "p_value": 0.017325789271670083,
+        "confidence_interval": [
+          0.0070385060212639385,
+          0.05355147802513466
+        ],
+        "cuped_adjustment": true,
+        "block_permutation": true,
+        "conclusion": "legit improvement"
+      },
+      {
+        "test_name": "latency_ab_test",
+        "variant_a_mean": 144.68049769211902,
+        "variant_b_mean": 134.81248166970676,
+        "effect_size": -0.6226296090282314,
+        "p_value": 0.06250856600930614,
+        "confidence_interval": [
+          -19.691287528317837,
+          -0.04474451650668776
+        ],
+        "cuped_adjustment": true,
+        "block_permutation": true,
+        "conclusion": "no significant difference"
+      },
+      {
+        "test_name": "ece_score_ab_test",
+        "variant_a_mean": 0.07946619255248817,
+        "variant_b_mean": 0.06355108237160513,
+        "effect_size": -1.0822199686612997,
+        "p_value": 0.001910091082286823,
+        "confidence_interval": [
+          -0.02502997386196123,
+          -0.006800246499804851
+        ],
+        "cuped_adjustment": true,
+        "block_permutation": true,
+        "conclusion": "bad-code"
+      },
+      {
+        "test_name": "dominance_violations_ab_test",
+        "variant_a_mean": 0.35,
+        "variant_b_mean": 0.0,
+        "effect_size": -1.0377490433255416,
+        "p_value": 0.0027844747680232443,
+        "confidence_interval": [
+          -0.559041144275475,
+          -0.14095885572452488
+        ],
+        "cuped_adjustment": true,
+        "block_permutation": true,
+        "conclusion": "bad-code"
+      }
+    ]
+  },
+  "reproducibility_validation": {
+    "total_experiments": 2,
+    "reproducible_experiments": 2,
+    "epsilon_violations": [],
+    "matching_sha_lineage": 2,
+    "explainable_deltas": 2
+  },
+  "aa_testing_plan": {
+    "duration_days": 2,
+    "test_frequency_hours": 4,
+    "metrics_to_monitor": [
+      "accuracy_variance",
+      "latency_distribution",
+      "ece_calibration",
+      "dominance_violation_rate",
+      "forced_expand_frequency"
+    ],
+    "alert_thresholds": {
+      "accuracy_variance": 0.02,
+      "latency_p95_increase": 0.1,
+      "ece_deterioration": 0.05,
+      "dominance_violations": 0,
+      "cuped_goodhart_effect": 0.15
+    },
+    "implementation_steps": [
+      "Deploy identical rebuild artifacts to A/A environments",
+      "Run parallel experiments with same seeds/configs",
+      "Monitor for statistical drift over 48 hours",
+      "Alert on threshold violations",
+      "Generate stability report"
+    ]
+  },
+  "overall_assessment": {
+    "overall_status": "PASS",
+    "confidence_level": "HIGH",
+    "key_findings": [
+      "Detected 1 statistical change points",
+      "1/4 tests show legitimate improvements",
+      "0/4 tests suggest data contamination",
+      "2/2 experiments are reproducible"
+    ],
+    "recommendations": [
+      "Review change points for root cause analysis",
+      "Proceed with A/A testing as planned"
+    ]
+  }
+}

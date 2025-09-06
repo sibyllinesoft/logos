@@ -330,7 +330,9 @@ class ShadowModeExecutor:
         with open(config_path, 'r') as f:
             self.config = yaml.safe_load(f)
             
-        self.stage_a_config = self.config['stage_a']
+        # Navigate through experimental_protocol parent key
+        experimental_config = self.config.get('experimental_protocol', {})
+        self.stage_a_config = experimental_config.get('stage_a', experimental_config.get('stage_a_shadow', {}))
         self.quality_gates_config = self.stage_a_config['quality_gates']
         
         # Initialize struggle mass monitor

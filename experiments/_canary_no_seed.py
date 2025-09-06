@@ -1,0 +1,1 @@
+import random\nprint(random.random())  # No seed set

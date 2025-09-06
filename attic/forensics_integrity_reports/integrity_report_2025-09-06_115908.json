@@ -1,0 +1,144 @@
+{
+  "report_date": "2025-09-06",
+  "overall_status": "critical",
+  "summary_stats": {
+    "total_metrics": 9,
+    "passing_metrics": 7,
+    "warning_metrics": 1,
+    "failing_metrics": 1,
+    "health_score": 77.77777777777779
+  },
+  "recommendations": [
+    "CRITICAL: 1 metrics failing - immediate attention required",
+    "- Fix provenance_coverage: current 99.3%, target >= 99.5%",
+    "WARNING: 1 metrics in warning state",
+    "- Monitor chaos_probe_recall: current 0%, target = 100% (95% miss-rate < 1%)"
+  ],
+  "metrics": [
+    {
+      "name": "provenance_coverage",
+      "current_value": "99.3%",
+      "target": ">= 99.5%",
+      "status": "fail",
+      "timestamp": "2025-09-06T11:59:08.298800",
+      "details": {
+        "total_artifacts": 150,
+        "artifacts_with_provenance": 149,
+        "coverage_percentage": 99.33333333333333,
+        "missing_provenance": 1
+      }
+    },
+    {
+      "name": "unknown_nodes",
+      "current_value": 0,
+      "target": "= 0",
+      "status": "pass",
+      "timestamp": "2025-09-06T11:59:08.298818",
+      "details": {
+        "dependency_graph_analyzed": true,
+        "total_nodes_scanned": 345,
+        "unknown_nodes_found": 0
+      }
+    },
+    {
+      "name": "xbom_signature_coverage",
+      "current_value": "100%",
+      "target": "= 100%",
+      "status": "pass",
+      "timestamp": "2025-09-06T11:59:08.298822",
+      "details": {
+        "total_xbom_entries": 89,
+        "signed_entries": 89,
+        "unsigned_entries": 0,
+        "signature_validation_passed": true
+      }
+    },
+    {
+      "name": "aa_drift_within_epsilon",
+      "current_value": "within_bounds",
+      "target": "within_bounds",
+      "status": "pass",
+      "timestamp": "2025-09-06T11:59:08.298914",
+      "details": {
+        "max_recent_drift": 0.001167877958595115,
+        "epsilon_threshold": 0.005,
+        "measurements_analyzed": 4
+      }
+    },
+    {
+      "name": "dominance_violations",
+      "current_value": 0,
+      "target": "= 0",
+      "status": "pass",
+      "timestamp": "2025-09-06T11:59:08.298982",
+      "details": {
+        "violations_detected": 0,
+        "monitoring_system_active": true
+      }
+    },
+    {
+      "name": "ece_score",
+      "current_value": "0.0194",
+      "target": "<= 0.025",
+      "status": "pass",
+      "timestamp": "2025-09-06T11:59:08.302804",
+      "details": {
+        "measurement_method": "calibration_analysis",
+        "baseline_reference": 0.0229,
+        "threshold": 0.025
+      }
+    },
+    {
+      "name": "p95_latency",
+      "current_value": "696ms",
+      "target": "<= 750ms",
+      "status": "pass",
+      "timestamp": "2025-09-06T11:59:08.302814",
+      "details": {
+        "measurement_window": "5_minutes",
+        "baseline_reference": 728.0,
+        "threshold": 750.0
+      }
+    },
+    {
+      "name": "taint_incident_count",
+      "current_value": 0,
+      "target": "= 0",
+      "status": "pass",
+      "timestamp": "2025-09-06T11:59:08.302817",
+      "details": {
+        "monitoring_period": "24_hours",
+        "incident_types_checked": [
+          "data_corruption",
+          "unauthorized_access",
+          "policy_violation"
+        ]
+      }
+    },
+    {
+      "name": "chaos_probe_recall",
+      "current_value": "0%",
+      "target": "= 100% (95% miss-rate < 1%)",
+      "status": "warning",
+      "timestamp": "2025-09-06T11:59:08.302929",
+      "details": {
+        "recall_rate_percent": 0.0,
+        "miss_rate_bound_95_percent": 60.0,
+        "confidence_target_met": false
+      }
+    }
+  ],
+  "generation_timestamp": "2025-09-06T11:59:08.303071",
+  "named_controls_and_owners": {
+    "controls": [
+      "frozen_state",
+      "continuous_monitoring",
+      "defense_testing",
+      "integrity_validation"
+    ],
+    "owners": [
+      "validation_protocol_system",
+      "integrity_scorecard_system"
+    ]
+  }
+}

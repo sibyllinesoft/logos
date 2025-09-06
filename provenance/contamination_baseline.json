@@ -1,0 +1,76 @@
+{
+  "dependencies": {
+    "config_patterns": [],
+    "dataset_patterns": [
+      "read",
+      "write"
+    ],
+    "env_vars": [
+      "BATCH_SIZE",
+      "EXPERIMENT_DIR",
+      "GAMMA",
+      "GYM_ENV_NAME",
+      "LEARNING_RATE",
+      "LR",
+      "NUM_EPISODES",
+      "RL_CONFIG_FILE",
+      "RUN_ID",
+      "USE_CUDA"
+    ],
+    "seed_patterns": [
+      "random",
+      "torch"
+    ],
+    "unique_imports": [
+      "argparse",
+      "common.logging.setup_logger",
+      "configparser",
+      "gym",
+      "json",
+      "numpy",
+      "os",
+      "pandas",
+      "pathlib.Path",
+      "pickle",
+      "random",
+      "sklearn.metrics.accuracy_score",
+      "sklearn.model_selection.train_test_split",
+      "sys",
+      "torch",
+      "torch.nn",
+      "torch.optim",
+      "typing.Dict",
+      "typing.List",
+      "typing.Optional",
+      "utils.reward_utils",
+      "yaml"
+    ]
+  },
+  "experiments": {
+    "example_ml_experiment": {
+      "git_sha": "09239f94be2616913781797cde5d2349744f90dd",
+      "scan_timestamp": 1757165521.7852395,
+      "script_path": "experiments/example_ml_experiment.py",
+      "script_sha256": "7e27766e0e0c49e1adde774bcdaaa2ff45881954727db9b60107dafb14028903"
+    },
+    "reinforcement_learning_experiment": {
+      "git_sha": "09239f94be2616913781797cde5d2349744f90dd",
+      "scan_timestamp": 1757165521.792702,
+      "script_path": "experiments/reinforcement_learning_experiment.py",
+      "script_sha256": "5a6dc0922a13ea43dc4d9a9a2f27230d29802a056978f91f3ebee00ef1b9e766"
+    }
+  },
+  "signatures": {
+    "example_ml_experiment": "NGjfgPqWz5uh2XL1sddGdZpIlhhBNLJnqhlPz4flmgrNEmm/qnq77De2mV52zXmm4lBSVKObLDPxaYzL+dvUkCracH6nPP90CMTMFr9oOWNfC+BNssbEXgRGJczD/Dq8CCHogrZuVJAKBkGLKH+Aho+6ezgybQcHFoeCMLiUpxvALazKpC7R1iegObgCGjpfLfrvm39Hj6tvQRWk0+sCu4wIWSMa1xIAONQJqu3kJvNxLs1Vo7Zzh/S06qAvSfhxX4FlKo3qgw+J0Y/OAIyxKmyURHFouw+n7kG6B8J64Ft0bSzCceCGKV3HktQ/Kqk8F1wEFqhN1iCSsGJjZQJmLQ==",
+    "reinforcement_learning_experiment": "kOX6P8kL/O6NZmA8+y71gytRQ4dByZ2Q0pKQMLNF6uil7pkqCsN9AYZmzyCsCDaB4dB4zARVot+c1A09+s/b4FQB5gWbyZoNaHHO58jPlr56AEUWks5AGRgvv9QNuR24SqoCQkrUlfqQvxK3Jyx0BwAsozYOXeahnYQTLqd1AEJhZYqSsDdc+/wjck+yKdPpSgpxMQnB/rbsMvrhKIPIksPZb04Ohp8/4w/L9dddLJIC4JJ3K9DtN8760hjlqSUvWG2MACPdVCRchKQm9fYxjllN8ikXuhHRJoVFRxxh82qkxctD+VMbWYy2XBd0gfonbDhnsh6youGhOSM1BAw9PQ=="
+  },
+  "statistics": {
+    "config_file_types": 0,
+    "dataset_access_types": 2,
+    "environment_variables": 10,
+    "seed_types": 2,
+    "total_experiments": 2,
+    "unique_imports": 22
+  },
+  "timestamp": 1757165522.307793
+}

@@ -1,0 +1,9 @@
+{
+  "start_time": 1757007227.8123581,
+  "end_time": 1757266427.8123581,
+  "duration_hours": 72,
+  "epsilon": 0.1,
+  "monitoring_active": true,
+  "safety_systems_active": true,
+  "automatic_rollback_enabled": true
+}

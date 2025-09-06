@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-Data Contract Validation System for LRM V5
+Data Contract Validation System for LRM V5 + Production Episode Collection
 
 Implements comprehensive data/label contract validation including:
 - JSONL Schema Validator with listwise group validation
 - Golden Alignment Verification with statistical validation
 - Dataset Versioning with SHA256 content hashing
 - Data Quality Assurance pipeline
+- Production Episode Schema Validation with Evidence Gates
+- Freshness, Completeness, and Idempotency Monitoring
 """
 
 import json
@@ -981,18 +983,279 @@ def validate_training_data(config_path: str, stage: str = "stage1") -> bool:
         return False
 
 
+# ============================================================================
+# Production Episode Data Contracts (NEW)
+# ============================================================================
+
+class InsufficientEvidence(Exception):
+    """Raised when evidence floor is not met for aggregation"""
+    pass
+
+class DataContractViolation(Exception):
+    """Raised when data doesn't conform to required schema"""
+    pass
+
+class FreshnessViolation(Exception):
+    """Raised when data is too old for processing"""
+    pass
+
+class IdempotencyViolation(Exception):
+    """Raised when duplicate records are detected"""
+    pass
+
+@dataclass
+class EpisodeDataSchema:
+    """Production episode data schema"""
+    required_fields: Set[str]
+    field_types: Dict[str, type]
+    field_constraints: Dict[str, Any]
+    
+    @classmethod
+    def production_episode_schema(cls) -> 'EpisodeDataSchema':
+        """Standard production episode data schema"""
+        return cls(
+            required_fields={
+                'episode_id', 'timestamp', 'phi', 'psi', 'D', 
+                'success', 'struggle_mass', 'latency_ms', 'sha_witness', 'xrun_id'
+            },
+            field_types={
+                'episode_id': str,
+                'timestamp': float,
+                'phi': float,
+                'psi': float,
+                'D': str,
+                'success': bool,
+                'struggle_mass': float,
+                'latency_ms': float,
+                'sha_witness': str,
+                'xrun_id': str
+            },
+            field_constraints={
+                'phi': {'min': 0.0, 'max': 1.0},
+                'psi': {'min': 0.0, 'max': 1.0},
+                'struggle_mass': {'min': 0.0, 'max': 10.0},
+                'latency_ms': {'min': 0.0, 'max': 30000.0},
+                'timestamp': {'min_age_hours': 0, 'max_age_hours': 24}
+            }
+        )
+
+@dataclass
+class SliceDefinition:
+    """Definition of a data slice for aggregation"""
+    phi_range: Tuple[float, float]
+    psi_range: Tuple[float, float] 
+    domain_filter: Optional[str] = None
+    
+    def matches(self, episode: Dict[str, Any]) -> bool:
+        """Check if episode matches this slice"""
+        phi_match = self.phi_range[0] <= episode['phi'] <= self.phi_range[1]
+        psi_match = self.psi_range[0] <= episode['psi'] <= self.psi_range[1]
+        
+        if self.domain_filter is None:
+            domain_match = True
+        else:
+            domain_match = episode['D'] == self.domain_filter
+            
+        return phi_match and psi_match and domain_match
+    
+    def slice_key(self) -> str:
+        """Unique identifier for this slice"""
+        domain_str = f"_D_{self.domain_filter}" if self.domain_filter else ""
+        return f"phi_{self.phi_range[0]:.2f}_{self.phi_range[1]:.2f}_psi_{self.psi_range[0]:.2f}_{self.psi_range[1]:.2f}{domain_str}"
+
+class ProductionDataValidator:
+    """Validates production episode data against contracts and enforces evidence gates"""
+    
+    def __init__(self, schema: EpisodeDataSchema, min_evidence_per_slice: int = 50):
+        self.schema = schema
+        self.min_evidence_per_slice = min_evidence_per_slice
+        self.seen_witnesses: Set[str] = set()
+        
+    def validate_episode(self, episode: Dict[str, Any]) -> bool:
+        """Validate single episode against schema"""
+        import time
+        
+        # Check required fields
+        missing_fields = self.schema.required_fields - set(episode.keys())
+        if missing_fields:
+            raise DataContractViolation(f"Missing required fields: {missing_fields}")
+        
+        # Check field types
+        for field, expected_type in self.schema.field_types.items():
+            if field in episode:
+                value = episode[field]
+                if not isinstance(value, expected_type):
+                    raise DataContractViolation(f"Field {field} has type {type(value)}, expected {expected_type}")
+        
+        # Check field constraints
+        for field, constraints in self.schema.field_constraints.items():
+            if field in episode:
+                value = episode[field]
+                
+                # Range constraints
+                if 'min' in constraints and value < constraints['min']:
+                    raise DataContractViolation(f"Field {field} value {value} below minimum {constraints['min']}")
+                if 'max' in constraints and value > constraints['max']:
+                    raise DataContractViolation(f"Field {field} value {value} above maximum {constraints['max']}")
+                
+                # Timestamp age constraints
+                if field == 'timestamp' and 'max_age_hours' in constraints:
+                    age_hours = (time.time() - value) / 3600
+                    max_age = constraints['max_age_hours']
+                    if age_hours > max_age:
+                        raise FreshnessViolation(f"Episode timestamp {age_hours:.1f} hours old, max allowed: {max_age}")
+        
+        return True
+    
+    def validate_episodes(self, episodes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Validate list of episodes, return valid ones"""
+        valid_episodes = []
+        
+        for episode in episodes:
+            try:
+                self.validate_episode(episode)
+                
+                # Check for duplicates via witness hash
+                witness = episode['sha_witness']
+                if witness in self.seen_witnesses:
+                    logger.warning(f"Duplicate episode with witness {witness[:8]}..., skipping")
+                    continue
+                
+                self.seen_witnesses.add(witness)
+                valid_episodes.append(episode)
+                
+            except (DataContractViolation, FreshnessViolation) as e:
+                logger.warning(f"Episode {episode.get('episode_id', 'unknown')} failed validation: {e}")
+                continue
+        
+        logger.info(f"Validated {len(valid_episodes)} of {len(episodes)} episodes")
+        return valid_episodes
+    
+    def enforce_evidence_gates(self, episodes: List[Dict[str, Any]], slices: List[SliceDefinition]) -> Dict[str, List[Dict[str, Any]]]:
+        """Enforce minimum evidence requirements per slice"""
+        
+        slice_episodes = {}
+        
+        for slice_def in slices:
+            slice_key = slice_def.slice_key()
+            matching_episodes = [ep for ep in episodes if slice_def.matches(ep)]
+            
+            if len(matching_episodes) < self.min_evidence_per_slice:
+                raise InsufficientEvidence(
+                    f"Slice {slice_key} has {len(matching_episodes)} episodes, minimum required: {self.min_evidence_per_slice}"
+                )
+            
+            slice_episodes[slice_key] = matching_episodes
+            logger.info(f"Slice {slice_key}: {len(matching_episodes)} episodes (✓)")
+        
+        return slice_episodes
+
+def mean_safe(values: List[float], min_count: int = 1) -> float:
+    """Safe mean calculation with minimum count requirement"""
+    if len(values) < min_count:
+        raise InsufficientEvidence(f"Cannot compute mean: {len(values)} values, minimum required: {min_count}")
+    
+    if len(values) == 0:
+        raise InsufficientEvidence("Cannot compute mean of empty array")
+    
+    return sum(values) / len(values)
+
+def compute_struggle_mass_safe(episodes: List[Dict[str, Any]], min_count: int = 50) -> float:
+    """Safely compute struggle mass with evidence gate"""
+    
+    if len(episodes) < min_count:
+        raise InsufficientEvidence(f"Insufficient episodes for struggle mass: {len(episodes)}, minimum: {min_count}")
+    
+    struggle_masses = [ep['struggle_mass'] for ep in episodes if 'struggle_mass' in ep]
+    
+    if not struggle_masses:
+        raise InsufficientEvidence("No struggle mass values found in episodes")
+    
+    return mean_safe(struggle_masses, min_count=min_count)
+
+class ProductionQualityGateMonitor:
+    """Monitors quality gates with tripwires for production episodes"""
+    
+    def __init__(self):
+        self.freshness_slo_minutes = 10
+        self.completeness_min_per_slice = 50
+        self.max_duplicate_rate = 0.01  # 1% duplicates allowed
+        
+    def check_freshness_slo(self, episodes: List[Dict[str, Any]]) -> bool:
+        """Check freshness SLO: newest record age <= 10 min"""
+        import time
+        
+        if not episodes:
+            logger.error("No episodes for freshness check")
+            return False
+        
+        newest_timestamp = max(ep['timestamp'] for ep in episodes)
+        age_minutes = (time.time() - newest_timestamp) / 60
+        
+        is_fresh = age_minutes <= self.freshness_slo_minutes
+        logger.info(f"Freshness SLO: {age_minutes:.1f} min age (limit: {self.freshness_slo_minutes}) - {'✓' if is_fresh else '✗'}")
+        
+        return is_fresh
+    
+    def check_completeness_gate(self, episodes: List[Dict[str, Any]], slices: List[SliceDefinition]) -> bool:
+        """Check completeness: per-slice counts >= min threshold"""
+        
+        all_complete = True
+        
+        for slice_def in slices:
+            matching = [ep for ep in episodes if slice_def.matches(ep)]
+            is_complete = len(matching) >= self.completeness_min_per_slice
+            
+            if not is_complete:
+                all_complete = False
+            
+            logger.info(f"Completeness {slice_def.slice_key()}: {len(matching)} episodes (min: {self.completeness_min_per_slice}) - {'✓' if is_complete else '✗'}")
+        
+        return all_complete
+    
+    def check_idempotency_gate(self, episodes: List[Dict[str, Any]]) -> bool:
+        """Check idempotency: duplicates drop silently, counts don't inflate"""
+        
+        witnesses = [ep.get('sha_witness', '') for ep in episodes]
+        unique_witnesses = set(w for w in witnesses if w)  # Filter out empty witnesses
+        
+        if len(witnesses) == 0:
+            logger.error("No witnesses found for idempotency check")
+            return False
+        
+        duplicate_rate = 1 - (len(unique_witnesses) / len(witnesses))
+        is_idempotent = duplicate_rate <= self.max_duplicate_rate
+        
+        logger.info(f"Idempotency gate: {duplicate_rate:.3%} duplicate rate (limit: {self.max_duplicate_rate:.1%}) - {'✓' if is_idempotent else '✗'}")
+        
+        return is_idempotent
+
+# Standard slice definitions for experimental protocol
+PRODUCTION_STANDARD_SLICES = [
+    SliceDefinition(phi_range=(0.15, 0.25), psi_range=(0.7, 0.9), domain_filter="arc"),
+    SliceDefinition(phi_range=(0.15, 0.25), psi_range=(0.5, 0.7), domain_filter="arc"),
+    SliceDefinition(phi_range=(0.10, 0.20), psi_range=(0.7, 0.9), domain_filter="arc"),
+    SliceDefinition(phi_range=(0.10, 0.20), psi_range=(0.5, 0.7), domain_filter="arc"),
+    SliceDefinition(phi_range=(0.15, 0.25), psi_range=(0.7, 0.9), domain_filter="toyworld"),
+    SliceDefinition(phi_range=(0.15, 0.25), psi_range=(0.5, 0.7), domain_filter="toyworld"),
+    SliceDefinition(phi_range=(0.10, 0.20), psi_range=(0.7, 0.9), domain_filter="toyworld"),
+    SliceDefinition(phi_range=(0.10, 0.20), psi_range=(0.5, 0.7), domain_filter="toyworld"),
+]
+
+
 if __name__ == "__main__":
     # Example usage
     logging.basicConfig(level=logging.INFO)
 
+    # Test original LRM validation
     config = ValidationConfig()
     qa_pipeline = DataQualityAssurance(config)
 
     # Run validation on test data
-    data_paths = ["data/floors/*.jsonl"]
+    data_paths = ["data/floors/*.jsonl"] 
     result = qa_pipeline.run_full_validation(data_paths)
 
-    print(f"Validation {'PASSED' if result.passed else 'FAILED'}")
+    print(f"LRM Validation {'PASSED' if result.passed else 'FAILED'}")
     if result.errors:
         print("Errors:")
         for error in result.errors:
@@ -1001,3 +1264,59 @@ if __name__ == "__main__":
         print("Warnings:")
         for warning in result.warnings:
             print(f"  - {warning}")
+    
+    # Test new production episode validation
+    print("\n" + "="*60)
+    print("Testing Production Episode Validation")
+    print("="*60)
+    
+    # Create production validator
+    episode_schema = EpisodeDataSchema.production_episode_schema()
+    prod_validator = ProductionDataValidator(episode_schema, min_evidence_per_slice=10)  # Lower threshold for test
+    
+    # Create test episodes
+    test_episodes = []
+    for i in range(100):
+        episode = {
+            'episode_id': f'test_{i}',
+            'timestamp': time.time() - i * 60,  # 1 minute intervals
+            'phi': 0.20 if i % 2 == 0 else 0.15,
+            'psi': 0.8 if i % 3 == 0 else 0.6,
+            'D': 'arc' if i % 4 == 0 else 'toyworld',
+            'success': i % 5 != 0,
+            'struggle_mass': 0.3 + (i % 10) * 0.05,
+            'latency_ms': 150 + (i % 20) * 10,
+            'sha_witness': hashlib.sha256(f'witness_{i}'.encode()).hexdigest(),
+            'xrun_id': f'xrun_{i}'
+        }
+        test_episodes.append(episode)
+    
+    try:
+        # Validate episodes
+        valid_episodes = prod_validator.validate_episodes(test_episodes)
+        print(f"✓ Validated {len(valid_episodes)} production episodes")
+        
+        # Enforce evidence gates
+        slice_episodes = prod_validator.enforce_evidence_gates(valid_episodes, PRODUCTION_STANDARD_SLICES[:2])  # Test with 2 slices
+        print(f"✓ Evidence gates passed for {len(slice_episodes)} slices")
+        
+        # Test quality gates
+        monitor = ProductionQualityGateMonitor()
+        monitor.completeness_min_per_slice = 10  # Lower for test
+        
+        freshness_ok = monitor.check_freshness_slo(valid_episodes)
+        completeness_ok = monitor.check_completeness_gate(valid_episodes, PRODUCTION_STANDARD_SLICES[:2])
+        idempotency_ok = monitor.check_idempotency_gate(valid_episodes)
+        
+        all_gates_pass = freshness_ok and completeness_ok and idempotency_ok
+        print(f"✓ Production quality gates: {'PASS' if all_gates_pass else 'FAIL'}")
+        
+        # Test safe aggregation
+        for slice_key, slice_eps in slice_episodes.items():
+            struggle_mass = compute_struggle_mass_safe(slice_eps, min_count=10)
+            print(f"✓ Slice {slice_key}: struggle_mass = {struggle_mass:.3f}")
+        
+        print("\nProduction episode validation PASSED")
+        
+    except (InsufficientEvidence, DataContractViolation, FreshnessViolation) as e:
+        print(f"✗ Production episode validation failed: {e}")

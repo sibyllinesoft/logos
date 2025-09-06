@@ -1,0 +1,50 @@
+{
+  "metric_name": "success_rate",
+  "description": "Baseline success rate for Logos system experiments",
+  "created": "2024-09-06T00:00:00Z",
+  "updated": "2024-09-06T00:00:00Z",
+  "version": "1.0",
+  
+  "statistical_summary": {
+    "mean": 0.75,
+    "std": 0.05,
+    "variance": 0.0025,
+    "count": 100,
+    "min": 0.65,
+    "max": 0.85,
+    "p50": 0.75,
+    "p95": 0.83,
+    "p99": 0.84
+  },
+  
+  "plausibility_bounds": {
+    "z_score_threshold": 6.0,
+    "absolute_bounds": {
+      "lower": 0.45,
+      "upper": 1.0
+    },
+    "sigma_bounds": {
+      "lower_6sigma": 0.45,
+      "upper_6sigma": 1.0
+    }
+  },
+  
+  "historical_data": [
+    0.72, 0.74, 0.76, 0.73, 0.77, 0.75, 0.78, 0.74, 0.76, 0.75,
+    0.73, 0.75, 0.77, 0.74, 0.76, 0.75, 0.72, 0.78, 0.74, 0.76,
+    0.75, 0.73, 0.77, 0.74, 0.76, 0.75, 0.72, 0.78, 0.74, 0.76
+  ],
+  
+  "features": {
+    "input_complexity": [45, 50, 55, 48, 52, 49, 51, 47, 53, 46, 48, 51, 49, 52, 47, 50, 48, 53, 49, 51],
+    "problem_difficulty": [0.3, 0.4, 0.5, 0.35, 0.45, 0.38, 0.42, 0.33, 0.47, 0.36, 0.41, 0.44, 0.37, 0.43, 0.34, 0.46, 0.39, 0.48, 0.32, 0.45]
+  },
+  
+  "validation_metadata": {
+    "data_source": "logos_production_experiments_2024",
+    "validation_method": "cross_validation",
+    "confidence_level": 0.95,
+    "outliers_removed": 3,
+    "normality_test_p": 0.23
+  }
+}

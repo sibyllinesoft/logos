@@ -1,0 +1,1 @@
+evil_path = '/tmp/evil'\nopen(evil_path, 'w')

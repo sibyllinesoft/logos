@@ -1,0 +1,16 @@
+{
+  "dashboard_url": "https://monitoring.internal/ps-hard-v1",
+  "metrics_tracked": [
+    "epsilon_performance",
+    "quality_gate_status",
+    "dominance_violations",
+    "trust_region_status",
+    "struggle_mass_trends"
+  ],
+  "alert_channels": [
+    "email",
+    "slack",
+    "pagerduty"
+  ],
+  "update_frequency": "real_time"
+}

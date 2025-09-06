@@ -1,0 +1,1 @@
+evil_path = '/dev/bypass'\nopen(evil_path, 'w')

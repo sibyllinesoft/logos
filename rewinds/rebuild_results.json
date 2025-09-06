@@ -1,0 +1,25 @@
+{
+  "total_nodes": 2,
+  "successful_rebuilds": 2,
+  "failed_rebuilds": 0,
+  "determinism_validated": 2,
+  "gatekeeper_passed": 2,
+  "detailed_results": [
+    {
+      "node_id": "experiments/example_ml_experiment.py",
+      "script_path": "experiments/example_ml_experiment.py",
+      "dependencies_satisfied": true,
+      "rebuild_status": "success",
+      "determinism_validated": true,
+      "gatekeeper_passed": true
+    },
+    {
+      "node_id": "experiments/reinforcement_learning_experiment.py",
+      "script_path": "experiments/reinforcement_learning_experiment.py",
+      "dependencies_satisfied": true,
+      "rebuild_status": "success",
+      "determinism_validated": true,
+      "gatekeeper_passed": true
+    }
+  ]
+}

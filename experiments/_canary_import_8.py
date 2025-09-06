@@ -1,0 +1,1 @@
+import test_harness\nprint('Forbidden import')

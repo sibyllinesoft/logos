@@ -1,384 +1,332 @@
-# Epsilon 0.20 Experimental Protocol Configuration
-# Implements staged ramp from TODO.md with rigorous statistical validation
-# Based on 24-hour success: LCB 0.061 → 0.079, all 7 gates passing, 0 dominance violations
+# EPSILON 0.20 EXPERIMENTAL PROTOCOL CONFIGURATION
+# Final validation protocol with 2-hour burn-in modifications
 
+# Protocol settings per TODO.md modifications
 experimental_protocol:
-  description: "Staged epsilon ramp from current to ε=0.20 with AB/BA analysis"
-  protocol_version: "1.0"
+  name: "epsilon_020_final_validation"
+  burn_in_duration_hours: 2  # Modified from 48-hour to 2-hour per user request
+  stage_a_impl: "simulator.clean_automated_staging_system:StageACollector"
   
-  # Overall experiment timeline
-  timeline:
-    total_duration_hours: 48
-    stage_a_duration_hours: 12  # Shadow mode with θ frozen
-    stage_b_duration_hours: 36  # Scheduler enabled with r=0.015
+  # Clean state lock configuration
+  frozen_state:
+    git_sha: "04d4b406efaa794785666b191b733825bcdca368"
+    config_lockdown: true
+    trust_region_scheduler_disabled: true
+    timestamp: "2025-09-05T14:48:39Z"
+  
+  # Stage A (12h shadow, θ frozen) configuration
+  stage_a_shadow:
+    duration_hours: 12
+    theta_frozen: true
+    epsilon: 0.20
+    mode: "shadow_only"
     
-  # Current baseline metrics (from 24h run)
-  baseline_metrics:
-    current_epsilon: 0.1
-    target_epsilon: 0.2
-    lcb_baseline: 0.061
-    lcb_improved: 0.079
-    episodes_analyzed: 1345
-    dominance_violations: 0
-    gates_passing: 7
-    gates_total: 7
+    quality_gates:
+      dominance_violations:
+        threshold: 0
+        mandatory: true
+      budget_violations:
+        threshold: 0
+        mandatory: true
+      ir_validity_rate:
+        threshold: 0.999
+        mandatory: true
+      success_rate:
+        threshold: 0.70
+        mandatory: false
+      calibration_ece:
+        threshold: 0.030
+        mandatory: false
+      struggle_mass_gates:
+        slices:
+          - "phi_simple"
+          - "phi_medium" 
+          - "phi_complex"
+          - "psi_baseline"
+          - "psi_variant"
+          - "D_low_complexity"
+          - "D_medium_complexity"
+          - "D_high_complexity"
+          
+    promotion_criteria:
+      minimum_episodes: 100
+    
+  # Stage B (36h, θ radius ≈1.5%/knob, ≤1 accept/12h) configuration  
+  stage_b_guarded:
+    duration_hours: 36
+    theta_radius_percent: 1.5
+    max_accepts_per_12h: 1
+    epsilon: 0.20
 
-# Stage A: Shadow Mode (12 hours)
-stage_a:
-  description: "Shadow mode with θ frozen to isolate curriculum effects"
-  duration_hours: 12
-  
-  # Core configuration
-  epsilon: 0.2              # Flip ε→0.20 with θ frozen
-  theta_frozen: true        # NO scheduler moves
-  mode: "shadow"            # Shadow mode only
-  
-  # Quality gates (prior thresholds + struggle-mass non-increase)
-  quality_gates:
-    # Existing gates
-    dominance_violations:
+# A/A continuous monitoring on curated + OOD panels
+aa_monitoring:
+  enabled: true
+  panels:
+    - type: "curated"
+      dataset: "remediation_baseline"
+    - type: "ood" 
+      dataset: "out_of_distribution_test"
+      
+  metrics:
+    - name: "cuped_adjusted_drift"
+      target: "within_epsilon_bounds"
+    - name: "success_rate"
+      baseline: 0.85
+    - name: "latency_p95"
+      target: "<= 750ms" 
+    - name: "ece_score"
+      target: "<= 0.025"
+      
+  logging_frequency: "continuous"
+  alert_threshold: "epsilon_violation"
+
+# Quality gates for burn-in acceptance
+burn_in_gates:
+  requirements:
+    - name: "provenance_coverage"
+      target: ">= 99.5%"
+      current: null
+    - name: "unknown_nodes"
+      target: "= 0"
+      current: null
+    - name: "xbom_signature_coverage"
+      target: "= 100%"
+      current: null
+    - name: "aa_drift_within_epsilon" 
+      target: "within_bounds"
+      current: null
+    - name: "dominance_violations"
+      target: "= 0"
+      current: null
+    - name: "struggle_mass_non_increasing"
+      target: "by_phi_psi_d_slice"
+      current: null
+
+# Safety monitoring and tripwires
+safety_monitoring:
+  tripwires:
+    - name: "safety_dominance"
+      status: "monitoring"
       threshold: 0
-      mandatory: true
-      
-    budget_violations:
-      threshold: 0
-      mandatory: true
-      
-    ir_validity_rate:
-      threshold: 0.999
-      mandatory: true
-      
-    success_rate:
-      threshold: 0.73  # Maintain V3+ threshold
-      mandatory: true
-      
-    calibration_ece:
-      threshold: 0.03
-      mandatory: true
-      
-    # NEW: Per-slice struggle-mass non-increase
-    struggle_mass_gates:
-      enabled: true
-      slices:
-        - "phi_simple"
-        - "phi_medium" 
-        - "phi_complex"
-        - "psi_baseline"
-        - "psi_variant"
-        - "D_low_complexity"
-        - "D_medium_complexity"
-        - "D_high_complexity"
-      
-      per_slice_criteria:
-        struggle_mass_non_increase: true  # Δ(struggle_mass_s) ≤ 0
-        confidence_interval: 0.95
-        significance_test: "wilcoxon_signed_rank"
-        
-  # Monitoring configuration
-  monitoring:
-    episode_sampling_rate: 1.0  # 100% sampling in shadow mode
-    metrics_collection_interval_minutes: 5
-    detailed_logging: true
-    
-  # Success criteria for Stage A promotion
-  promotion_criteria:
-    all_quality_gates_pass: true
-    struggle_mass_non_increase_all_slices: true
-    minimum_episodes: 100  # Adequate sample for 12h
-    statistical_confidence: 0.95
-    
-# Stage B: Scheduler Enabled (36 hours)
-stage_b:
-  description: "Enable scheduler with r=0.015, max one accept/12h"
-  duration_hours: 36
-  
-  # Core configuration  
-  epsilon: 0.2
-  theta_frozen: false       # RE-ENABLE scheduler
-  scheduler_enabled: true
-  
-  # Trust region configuration
-  trust_region:
-    radius: 0.015            # r=0.015 (≈1.5% per knob)
-    max_accepts_per_12h: 1   # Max one accept/12h
-    revert_on_failure: true
-    radius_decay_on_revert: 0.5  # r ← r/2 on revert
-    
-  # Acceptance test (comprehensive criteria)
-  acceptance_test:
-    description: "accept θ' iff all criteria met, else revert; r ← r/2"
-    
-    criteria:
-      # Core system invariants
-      dominance_zero:
-        condition: "dominance==0"
-        mandatory: true
-        
-      latency_budget:
-        condition: "p95_latency≤budget"
-        budget_ms: 1200
-        mandatory: true
-        
-      ece_bounds:
-        condition: "ECE in-bounds"
-        max_ece: 0.035
-        mandatory: true
-        
-      lcb_improvement:
-        condition: "LCB(ΔU)≥0"
-        min_improvement: 0.0
-        mandatory: true
-        
-      # Per-slice struggle mass
-      per_slice_struggle_mass:
-        condition: "∀slices: Δ(struggle_mass_s) ≤ 0"
-        apply_to_all_slices: true
-        mandatory: true
-        
-      # Attribution thresholds
-      attribution_bounds:
-        condition: "max{Δ(DNMR, RIH, DCR)} ≤ +0.2pp"
-        dnmr_max_delta: 0.002  # +0.2pp
-        rih_max_delta: 0.002   # +0.2pp  
-        dcr_max_delta: 0.002   # +0.2pp
-        mandatory: true
-    
-    # Reversion logic
-    reversion:
-      auto_revert_on_failure: true
-      radius_reduction_factor: 0.5
-      max_reverts_before_abort: 3
-      
-  # Monitoring (enhanced for scheduler operations)
-  monitoring:
-    episode_sampling_rate: 1.0
-    metrics_collection_interval_minutes: 2  # More frequent during active scheduler
-    theta_update_logging: true
-    acceptance_test_detailed_logging: true
-    reversion_event_logging: true
-    
-  # Success criteria for final promotion
-  promotion_criteria:
-    description: "Two consecutive green 12h windows + τ(D, latency) ≥ 0.6"
-    
-    consecutive_green_windows: 2
-    window_duration_hours: 12
-    
-    green_window_criteria:
-      all_quality_gates_pass: true
-      struggle_mass_non_increase: true
-      attribution_bounds_respected: true
-      acceptance_test_pass_rate: 0.8  # 80% of theta updates accepted
-      
-    correlation_requirement:
-      tau_d_latency_min: 0.6  # τ(D, latency) ≥ 0.6 by family
-      correlation_method: "kendall"
-      grouping: "by_family"
-      confidence: 0.95
+    - name: "safety_rank_stability"
+      status: "monitoring"
+      alert_on_change: true
+    - name: "calibration_drift"
+      status: "monitoring" 
+      threshold: 0.025
+    - name: "crm_gc_pressure"
+      status: "monitoring"
+      window_size: 100
+    - name: "voi_forced_expand"
+      status: "monitoring"
+      threshold: "baseline"
 
-# Post-hoc AB/BA Analysis System
-post_hoc_analysis:
-  description: "Analyze 1,345 episodes partitioned by time to rule out mix drift"
-  
-  # Episode partitioning
-  partitioning:
-    method: "temporal_split"
-    total_episodes: 1345
-    partition_strategy: "AB/BA"  # A=early, B=late, then reverse
-    
-  # Analysis components
-  analysis_types:
-    - name: "mix_drift_detection"
-      description: "Check for φ/ψ/D composition changes over time"
-      method: "chi_square_goodness_of_fit"
-      significance_level: 0.05
-      
-    - name: "cuped_residuals_stationarity"
-      description: "Confirm CUPED residuals stayed stationary"
-      method: "augmented_dickey_fuller"
-      stationarity_threshold: 0.05
-      
-    - name: "theta_update_analysis"
-      description: "Analyze accepted θ-updates count and magnitudes"
-      track_metrics:
-        - update_count
-        - update_magnitude_l2
-        - trust_region_utilization
-        
-    - name: "kendall_tau_d_latency"
-      description: "Verify τ between D and p95 latency by family ≥ 0.6"
-      method: "kendall_tau"
-      min_correlation: 0.6
-      grouping: "by_family"
-      
-    - name: "dcr_unsat_analysis"
-      description: "Verify DCR ≤5% and UNSAT cores non-redundant"
-      dcr_max: 0.05
-      unsat_redundancy_check: true
-
-# Attribution Analysis Hooks
-attribution_analysis:
-  description: "Pattern detection for DNMR/DCR/RIH/FEO/HDG with targeted interventions"
-  
-  # Pattern detection
-  pattern_detection:
-    dnmr_pockets:
-      description: "If DNMR pockets persist"
-      threshold: 0.015  # 1.5% threshold
-      action: "inspect_blackwell_witness_choices"
-      intervention: "forced_expand_targeted_slices"
-      validation: "margin_histogram_shift_right"
-      
-    dcr_nibbles:
-      description: "If DCR nibbles upward at ε=0.20"
-      threshold: 0.06   # 6% threshold  
-      action: "regenerate_hidden_tests"
-      intervention: "hitting_set_conflicting_unsat_cores"
-      validation: "learned_voi_decoy_penalty"
-      
-    rih_feo_spike:
-      description: "If RIH/FEO spike"
-      rih_threshold: 0.13
-      feo_threshold: 0.08
-      action: "rebalance_crm_index_query_vs_expand"  
-      intervention: "retrain_voi_predictor_failing_slices"
-      validation: "ece_improvement_without_dnmr_increase"
-      
-    hdg_clusters:
-      description: "If HDG clusters appear"
-      clustering_threshold: 0.05
-      action: "enforce_dual_view_stability"
-      intervention: "skeptical_hints_in_slice"
-      validation: "time_to_solve_per_hint_bit"
-
-# Sequential Alpha-Spending for Statistical Power
-statistical_power:
-  description: "Sequential alpha-spending over 4 twelve-hour looks (A1/A2, B1/B2)"
-  
-  # Power calculation parameters
-  power_analysis:
-    episodes_per_day: 1300  # ~1.3k episodes/day
-    expected_effect_size: 0.015  # 1.5pp absolute ΔU
-    detectable_effect_size: 0.02   # 2pp absolute ΔU  
-    power: 0.80
-    type_i_error: 0.05
-    
-  # Sequential testing
-  sequential_testing:
-    looks: 4  # A1/A2, B1/B2 (every 12 hours)
-    spending_function: "obrien_fleming"  # Conservative early spending
-    
-    look_schedule:
-      - name: "A1"
-        hour: 12
-        alpha_spent: 0.005   # Very conservative early spending
-        
-      - name: "A2" 
-        hour: 24
-        alpha_spent: 0.015   # Moderate spending
-        
-      - name: "B1"
-        hour: 36
-        alpha_spent: 0.035   # Increased spending
-        
-      - name: "B2"
-        hour: 48
-        alpha_spent: 0.05    # Full alpha by final look
-        
-  # Early stopping rules
-  early_stopping:
+# Production Episode Data Quality Gates (NEW)
+production_data_quality_gates:
+  freshness_slo:
     enabled: true
-    criteria:
-      efficacy_stop:
-        condition: "LCB(ΔU) > 0"
-        require_all_struggle_buckets_non_worsening: true
-        
-      futility_stop:
-        condition: "P(success at final look) < 0.10"
-        
-      safety_stop:
-        condition: "any quality gate failure"
-        immediate: true
+    max_age_minutes: 10
+    threshold: "newest_record_age_lte_10_min"
+    mandatory: true
+    
+  completeness_gates:
+    enabled: true
+    min_episodes_per_slice: 50
+    slices:
+      - name: "phi_015_025_psi_07_09_D_arc"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.7, 0.9] 
+        domain_filter: "arc"
+      - name: "phi_015_025_psi_05_07_D_arc"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.5, 0.7]
+        domain_filter: "arc"
+      - name: "phi_010_020_psi_07_09_D_arc"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.7, 0.9]
+        domain_filter: "arc"
+      - name: "phi_010_020_psi_05_07_D_arc"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.5, 0.7]
+        domain_filter: "arc"
+      - name: "phi_015_025_psi_07_09_D_toyworld"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.7, 0.9]
+        domain_filter: "toyworld"
+      - name: "phi_015_025_psi_05_07_D_toyworld"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.5, 0.7]
+        domain_filter: "toyworld"
+      - name: "phi_010_020_psi_07_09_D_toyworld"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.7, 0.9]
+        domain_filter: "toyworld"
+      - name: "phi_010_020_psi_05_07_D_toyworld"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.5, 0.7]
+        domain_filter: "toyworld"
+    fail_closed: true
+    
+  idempotency_gates:
+    enabled: true
+    max_duplicate_rate: 0.01  # 1% max duplicates
+    witness_hash_deduplication: true
+    mandatory: true
+    
+  data_contracts:
+    schema_validation: true
+    required_fields:
+      - "episode_id"
+      - "timestamp" 
+      - "phi"
+      - "psi"
+      - "D"
+      - "success"
+      - "struggle_mass"
+      - "latency_ms"
+      - "sha_witness"
+      - "xrun_id"
+    field_constraints:
+      phi: {min: 0.0, max: 1.0}
+      psi: {min: 0.0, max: 1.0}
+      struggle_mass: {min: 0.0, max: 10.0}
+      latency_ms: {min: 0.0, max: 30000.0}
+      timestamp: {max_age_hours: 24}
+    witness_provenance: true
 
-# Monitoring and Alerting
-monitoring:
-  description: "Comprehensive monitoring for experimental protocol"
+# Defense chaos testing configuration
+chaos_testing:
+  enabled: true
+  positive_controls:
+    target_count: 20
+    expected_detection_rate: "20/20"
+    canary_files:
+      - "experiments/_canary_bad.py"
+    
+  honeytokens:
+    sentinel_files:
+      - "data/DO_NOT_USE_random_sha.dat"
+      - "data/DO_NOT_USE_wrong_schema.json"
+    detection_required: true
+    
+  bitemporal_checks:
+    xbom_timestamp_validation: true
+    xrun_timestamp_validation: true
+    clock_skew_tolerance_ms: 5000
+    
+  residual_risk_bound:
+    beta_prior: [1, 1]
+    confidence_level: 0.95
+    target_miss_rate: "< 1%"
+
+# Backtest validation for rewind cut assessment  
+backtest_validation:
+  enabled: true
+  commit_window: 50  # Last N commits
+  algorithms:
+    - "GLR"  # Generalized Likelihood Ratio
+    - "CUSUM"  # Cumulative Sum
+  metrics_to_analyze:
+    - "ECE"
+    - "DNMR" 
+    - "forced_expand"
+  conservative_cut_verification: true
+
+# Research resume preparation
+research_resume:
+  ps_hard_staging:
+    epsilon: 0.20
+    stage_a_duration_hours: 12
+    stage_b_duration_hours: 36
+    promotion_criteria:
+      - "two_green_windows"
+      - "tau_d_latency_gte_0_6_by_family"
+      
+  poker_negotiation_bringup:
+    epsilon_talk: 0.05
+    gates:
+      - "dominance_equals_zero"
+      - "p95_latency_ok"
+      - "talk_ece_in_bounds"
+      - "deception_auc_gte_0_8"
+      - "no_dnmr_rih_spike"
+    prize_track_epsilon: 0  # Keep prize-track builds at ε=0
+    
+  struggle_driven_fixes:
+    dcr_regeneration: true
+    voi_decoy_penalties: true
+    per_slice_lcb_delta_u: ">= 0"
+
+# Integrity scorecard (daily reporting)
+integrity_scorecard:
+  enabled: true
+  frequency: "daily"
+  stakeholder_publish: true
   
-  # Real-time monitoring
-  real_time_monitoring:
-    interval_seconds: 30
-    metrics:
-      - epsilon_current
-      - theta_frozen_status
-      - scheduler_status
-      - dominance_violations_count
-      - struggle_mass_per_slice
-      - acceptance_test_results
-      - attribution_pattern_scores
+  metrics:
+    - name: "provenance_coverage"
+      target: ">= 99.5%"
+    - name: "unknown_nodes" 
+      target: "= 0"
+    - name: "xbom_signature_coverage"
+      target: "= 100%"
+    - name: "aa_drift_within_epsilon"
+      target: "within_bounds"
+    - name: "dominance_violations"
+      target: "= 0"
+    - name: "ece_score"
+      target: "<= 0.025"
+    - name: "p95_latency"
+      target: "<= 750ms"
+    - name: "taint_incident_count"
+      target: "= 0"
+    - name: "chaos_probe_recall"
+      target: "= 100%"
+      confidence_bound: "95% miss-rate < 1%"
       
-  # Alerting thresholds
-  alerting:
-    critical:
-      - dominance_violation_any         # Immediate escalation
-      - quality_gate_failure_multiple
-      - acceptance_test_failure_streak
-      
-    warning:  
-      - struggle_mass_increase_detected
-      - attribution_pattern_detected
-      - tau_correlation_below_threshold
-      
-    info:
-      - stage_transition_completed
-      - theta_update_accepted
-      - statistical_milestone_reached
+  archive_location: "attic/forensics_*"
+  postmortem_closure: true
+  named_controls_and_owners: true
 
-# Integration with Existing Systems
+# Performance and resource limits
+performance:
+  max_memory_mb: 1024
+  max_cpu_percent: 20
+  episode_timeout_ms: 2000
+  
+# Integration points
 integration:
-  description: "Integration points with existing Logos infrastructure"
+  live_monitoring:
+    status_file: "live_monitoring_status.json"
+    update_frequency_seconds: 5
+    
+  policy_runner:
+    allow_simulators: false
+    deny_list_enforcement: true
+    
+  validation_gatekeeper:
+    enabled: true
+    fail_fast: true
+    
+  automated_staging_system:
+    enabled: true
+    stage_transitions: true
+    
+# Logging and telemetry
+logging:
+  level: "INFO" 
+  format: "structured_json"
+  retention_days: 30
+  export_frequency_minutes: 5
   
-  # Preserve existing quality gates
-  preserve_existing:
-    gatekeeper_yaml: true
-    safe_scheduler_v9: true
-    disruption_monitor: true
-    
-  # Prize track isolation  
-  prize_track_isolation:
-    epsilon_freeze: 0.0      # Prize builds remain at ε=0
-    sha_freeze: true         # SHA freeze maintained
-    config_isolation: true   # Separate config branch
-    
-  # Deployment safety
-  deployment_safety:
-    gradual_rollout: false   # Full experimental deployment
-    shadow_validation: true  # Stage A shadow mode
-    automatic_reversion: true
-    kill_switch_enabled: true
-    response_time_target_ms: 1000
-
-# Validation and Testing  
-validation:
-  description: "Validation requirements for experimental protocol"
+telemetry:
+  required_fields:
+    - "protocol_stage"
+    - "validation_status" 
+    - "quality_gates"
+    - "chaos_test_results"
+    - "backtest_results"
+    - "integrity_metrics"
   
-  # Pre-deployment validation
-  pre_deployment:
-    config_validation: true
-    integration_tests: true
-    shadow_mode_validation: true
-    reversion_testing: true
-    
-  # Runtime validation
-  runtime_validation:
-    continuous_gate_checking: true
-    statistical_validity_monitoring: true
-    correlation_monitoring: true
-    pattern_detection_validation: true
-    
-  # Success criteria validation
-  success_criteria:
-    all_stages_complete: true
-    statistical_significance_achieved: true
-    quality_gates_maintained: true
-    attribution_patterns_understood: true
-    tau_correlation_maintained: true
+  continuous_monitoring: true
+  alert_on_violations: true

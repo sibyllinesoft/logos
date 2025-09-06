@@ -1,0 +1,390 @@
+name: Contamination Tripwires - Policy Enforcement
+
+# This workflow implements Step 3 of the contamination protocol:
+# "CI repo tripwires (policy-as-code; hard fail)"
+# 
+# ALL 9 TRIPWIRES ARE ENFORCED:
+# 1. Forbidden paths/imports
+# 2. Seed requirements  
+# 3. Determinism checks
+# 4. Dataset attestation
+# 5. Metric plausibility
+# 6. Distribution shift detection
+# 7. Configuration hygiene
+# 8. Provenance completeness
+# 9. Taint propagation blocking
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: 'Force run even on draft PR'
+        required: false
+        default: 'false'
+
+env:
+  # Ensure deterministic environment
+  PYTHONHASHSEED: 0
+  PYTHONDONTWRITEBYTECODE: 1
+  PYTHONUNBUFFERED: 1
+  
+  # Policy enforcement configuration
+  POLICY_FILE: policies/policy.yml
+  BASELINE_DIR: policies/baselines
+  REPORT_FILE: policy_enforcement_report.json
+
+jobs:
+  policy_enforcement:
+    name: Policy Enforcement (Research Integrity Tripwires)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    # Fail the entire job if any violation is detected
+    continue-on-error: false
+    
+    outputs:
+      violations_detected: ${{ steps.enforce.outputs.violations_detected }}
+      critical_violations: ${{ steps.enforce.outputs.critical_violations }}
+      report_summary: ${{ steps.enforce.outputs.report_summary }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        # Full history needed for taint propagation and baseline comparison
+        fetch-depth: 0
+        
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+        
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y jq xmlstarlet
+        
+    - name: Install Python dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyyaml scipy numpy
+        
+    - name: Create baseline directory
+      run: |
+        mkdir -p policies/baselines
+        echo "Created baseline directory for metric plausibility checks"
+        
+    - name: Download baseline data
+      run: |
+        # Download/create baseline data for metric plausibility and distribution shift checks
+        # This would typically pull from a central baseline repository
+        cat > policies/baselines/success_rate.json << 'EOF'
+        {
+          "mean": 0.75,
+          "std": 0.05,
+          "count": 100,
+          "last_updated": "2024-09-01",
+          "features": {
+            "input_length": [45, 50, 55, 48, 52, 49, 51, 47, 53, 46],
+            "target_values": [0.1, 0.2, 0.15, 0.3, 0.25, 0.18, 0.22, 0.12, 0.28, 0.16]
+          }
+        }
+        EOF
+        
+        cat > policies/baselines/accuracy.json << 'EOF'
+        {
+          "mean": 0.82,
+          "std": 0.03,
+          "count": 100,
+          "last_updated": "2024-09-01",
+          "features": {
+            "prediction_confidence": [0.8, 0.85, 0.82, 0.88, 0.79, 0.84, 0.86, 0.81, 0.87, 0.83]
+          }
+        }
+        EOF
+        
+        echo "✅ Baseline data initialized"
+        
+    - name: Initialize taint registry
+      run: |
+        # Initialize taint registry (normally this would be persistent)
+        mkdir -p artifacts
+        cat > artifacts/taint_registry.json << 'EOF'
+        {
+          "version": "1.0",
+          "last_updated": "2024-09-06T00:00:00Z",
+          "tainted": [
+            "data/corrupted_dataset_v1",
+            "models/suspicious_model_20240901"
+          ],
+          "clean": [
+            "data/validated_dataset_v2",
+            "models/baseline_model_20240905"
+          ]
+        }
+        EOF
+        
+        echo "✅ Taint registry initialized"
+        
+    - name: Enforce all policy tripwires
+      id: enforce
+      run: |
+        echo "🔒 Starting comprehensive policy enforcement..."
+        
+        # Run policy enforcement with detailed reporting
+        if python3 tools/policy_runner.py \
+            --policy "$POLICY_FILE" \
+            --baseline-dir "$BASELINE_DIR" \
+            --repo-root . \
+            --report "$REPORT_FILE" \
+            --verbose; then
+          
+          echo "✅ ALL POLICIES PASSED - No violations detected"
+          echo "violations_detected=false" >> $GITHUB_OUTPUT
+          echo "critical_violations=0" >> $GITHUB_OUTPUT
+          
+          # Extract summary from report
+          if [ -f "$REPORT_FILE" ]; then
+            TRIPWIRES_CHECKED=$(jq -r '.result.tripwires_checked | length' "$REPORT_FILE")
+            EXECUTION_TIME=$(jq -r '.result.execution_time' "$REPORT_FILE")
+            echo "report_summary=✅ All $TRIPWIRES_CHECKED tripwires passed in ${EXECUTION_TIME}s" >> $GITHUB_OUTPUT
+          fi
+          
+        else
+          echo "❌ POLICY VIOLATIONS DETECTED - BLOCKING CI"
+          echo "violations_detected=true" >> $GITHUB_OUTPUT
+          
+          # Extract violation details from report
+          if [ -f "$REPORT_FILE" ]; then
+            TOTAL_VIOLATIONS=$(jq -r '.result.violation_count' "$REPORT_FILE")
+            CRITICAL_VIOLATIONS=$(jq -r '[.violations[] | select(.severity == "CRITICAL")] | length' "$REPORT_FILE")
+            
+            echo "critical_violations=$CRITICAL_VIOLATIONS" >> $GITHUB_OUTPUT
+            echo "report_summary=❌ $TOTAL_VIOLATIONS violations ($CRITICAL_VIOLATIONS critical)" >> $GITHUB_OUTPUT
+            
+            # Print detailed violation summary for logs
+            echo ""
+            echo "🚨 DETAILED VIOLATION REPORT:"
+            echo "================================"
+            
+            # Critical violations
+            if [ "$CRITICAL_VIOLATIONS" -gt 0 ]; then
+              echo ""
+              echo "CRITICAL VIOLATIONS (CI BLOCKING):"
+              jq -r '.violations[] | select(.severity == "CRITICAL") | "  ❌ [\(.tripwire)] \(.message)" + (if .file_path then " at \(.file_path)" else "" end) + (if .remediation then "\n    💡 Remediation: \(.remediation)" else "" end)' "$REPORT_FILE"
+            fi
+            
+            # High severity violations  
+            HIGH_VIOLATIONS=$(jq -r '[.violations[] | select(.severity == "HIGH")] | length' "$REPORT_FILE")
+            if [ "$HIGH_VIOLATIONS" -gt 0 ]; then
+              echo ""
+              echo "HIGH SEVERITY VIOLATIONS:"
+              jq -r '.violations[] | select(.severity == "HIGH") | "  ⚠️  [\(.tripwire)] \(.message)" + (if .file_path then " at \(.file_path)" else "" end) + (if .remediation then "\n    💡 Remediation: \(.remediation)" else "" end)' "$REPORT_FILE"
+            fi
+            
+            # Medium severity violations
+            MEDIUM_VIOLATIONS=$(jq -r '[.violations[] | select(.severity == "MEDIUM")] | length' "$REPORT_FILE")
+            if [ "$MEDIUM_VIOLATIONS" -gt 0 ]; then
+              echo ""
+              echo "MEDIUM SEVERITY VIOLATIONS:"
+              jq -r '.violations[] | select(.severity == "MEDIUM") | "  📋 [\(.tripwire)] \(.message)" + (if .file_path then " at \(.file_path)" else "" end) + (if .remediation then "\n    💡 Remediation: \(.remediation)" else "" end)' "$REPORT_FILE"
+            fi
+            
+            echo ""
+            echo "================================"
+            echo ""
+          fi
+          
+          # Exit with failure to block CI
+          exit 1
+        fi
+        
+    - name: Upload policy enforcement report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: policy-enforcement-report
+        path: ${{ env.REPORT_FILE }}
+        retention-days: 30
+        
+    - name: Create check annotations for violations
+      if: failure() && steps.enforce.outputs.violations_detected == 'true'
+      run: |
+        echo "Creating GitHub check annotations for policy violations..."
+        
+        if [ -f "$REPORT_FILE" ]; then
+          # Create annotations for violations with file locations
+          jq -r '.violations[] | select(.file_path != null) | "::error file=\(.file_path),line=\(.line_number // 1),title=Policy Violation [\(.tripwire)]::\(.message)" + (if .remediation then " | Remediation: \(.remediation)" else "" end)' "$REPORT_FILE" || true
+          
+          # Create summary annotation
+          TOTAL=$(jq -r '.result.violation_count' "$REPORT_FILE")
+          CRITICAL=$(jq -r '[.violations[] | select(.severity == "CRITICAL")] | length' "$REPORT_FILE")
+          echo "::error title=Policy Enforcement Failed::$TOTAL violations detected ($CRITICAL critical) - see job logs for details"
+        fi
+        
+    - name: Generate PR comment (on pull requests)
+      if: github.event_name == 'pull_request' && always()
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          
+          // Read report if it exists
+          let report = null;
+          try {
+            const reportData = fs.readFileSync('${{ env.REPORT_FILE }}', 'utf8');
+            report = JSON.parse(reportData);
+          } catch (e) {
+            console.log('Could not read report file');
+          }
+          
+          let commentBody;
+          
+          if ('${{ steps.enforce.outputs.violations_detected }}' === 'true') {
+            commentBody = `## 🚨 Policy Enforcement Failed
+            
+            **Research integrity violations detected - CI blocked**
+            
+            ${{ steps.enforce.outputs.report_summary }}
+            
+            ### Violations by Tripwire:
+            `;
+            
+            if (report) {
+              const violationsByTripwire = {};
+              report.violations.forEach(v => {
+                if (!violationsByTripwire[v.tripwire]) {
+                  violationsByTripwire[v.tripwire] = [];
+                }
+                violationsByTripwire[v.tripwire].push(v);
+              });
+              
+              for (const [tripwire, violations] of Object.entries(violationsByTripwire)) {
+                commentBody += `\n#### ${tripwire} (${violations.length} violations)\n`;
+                violations.forEach(v => {
+                  const severity = v.severity === 'CRITICAL' ? '🚨' : v.severity === 'HIGH' ? '⚠️' : '📋';
+                  const location = v.file_path ? ` in \`${v.file_path}\`` : '';
+                  commentBody += `${severity} ${v.message}${location}\n`;
+                  if (v.remediation) {
+                    commentBody += `   💡 *Remediation: ${v.remediation}*\n`;
+                  }
+                  commentBody += '\n';
+                });
+              }
+            }
+            
+            commentBody += `\n### Next Steps:
+            1. Review all violations listed above
+            2. Apply the suggested remediations  
+            3. Test locally: \`python3 tools/policy_runner.py --verbose\`
+            4. Re-push to trigger policy enforcement again
+            
+            **This PR cannot be merged until all violations are resolved.**`;
+            
+          } else {
+            commentBody = `## ✅ Policy Enforcement Passed
+            
+            ${{ steps.enforce.outputs.report_summary }}
+            
+            All research integrity tripwires passed successfully. This PR meets policy requirements.`;
+          }
+          
+          // Find existing comment to update or create new one
+          const { data: comments } = await github.rest.issues.listComments({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+          });
+          
+          const existingComment = comments.find(comment => 
+            comment.user.type === 'Bot' && 
+            comment.body.includes('Policy Enforcement')
+          );
+          
+          if (existingComment) {
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: existingComment.id,
+              body: commentBody
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: commentBody
+            });
+          }
+
+  # Conditional job that only runs if policy enforcement passes
+  continue_ci:
+    name: Continue CI Pipeline
+    runs-on: ubuntu-latest
+    needs: policy_enforcement
+    if: needs.policy_enforcement.outputs.violations_detected == 'false'
+    
+    steps:
+    - name: Policy enforcement passed
+      run: |
+        echo "✅ All policy tripwires passed - continuing with CI pipeline"
+        echo "${{ needs.policy_enforcement.outputs.report_summary }}"
+        
+    - name: Integration with existing CI
+      run: |
+        echo "🔄 This job would trigger existing CI workflows like:"
+        echo "  - Quality gates (quality-gates.yml)" 
+        echo "  - Comprehensive CI (comprehensive-ci.yml)"
+        echo "  - Property tests (v9-property-tests.yml)"
+        echo ""
+        echo "Since all policy enforcement tripwires passed, normal CI can proceed."
+
+  # Summary job for visibility
+  policy_summary:
+    name: Policy Enforcement Summary  
+    runs-on: ubuntu-latest
+    needs: policy_enforcement
+    if: always()
+    
+    steps:
+    - name: Print final summary
+      run: |
+        echo "========================================"
+        echo "CONTAMINATION TRIPWIRES - FINAL SUMMARY" 
+        echo "========================================"
+        echo ""
+        
+        if [ "${{ needs.policy_enforcement.outputs.violations_detected }}" = "true" ]; then
+          echo "❌ RESULT: FAILED"
+          echo "🚫 CI BLOCKED due to policy violations"
+          echo ""
+          echo "${{ needs.policy_enforcement.outputs.report_summary }}"
+          echo ""
+          echo "Critical violations: ${{ needs.policy_enforcement.outputs.critical_violations }}"
+          echo ""
+          echo "ACTIONS REQUIRED:"
+          echo "1. Review violation details in job logs above"
+          echo "2. Apply remediation steps for each violation"  
+          echo "3. Test policy compliance locally:"
+          echo "   python3 tools/policy_runner.py --verbose"
+          echo "4. Re-push to re-run policy enforcement"
+          echo ""
+          echo "This PR/push cannot proceed until ALL violations are resolved."
+          
+        else
+          echo "✅ RESULT: PASSED"  
+          echo "🎉 All research integrity tripwires passed"
+          echo ""
+          echo "${{ needs.policy_enforcement.outputs.report_summary }}"
+          echo ""
+          echo "CI pipeline can proceed normally."
+        fi
+        
+        echo ""
+        echo "========================================"

@@ -1,0 +1,360 @@
+# Comprehensive Policy Enforcement Configuration
+# Implements all 9 required tripwires from contamination protocol Step 3
+version: "1.0"
+description: "Policy-as-code enforcement for research integrity violations - blocks CI on any violation"
+
+# Tripwire 1: Forbidden paths/imports
+# Fail CI if denylisted files exist outside tests/attic or runtime entrypoints import them
+forbidden_paths_imports:
+  enabled: true
+  severity: "CRITICAL"
+  
+  # Files/patterns forbidden outside allowed locations
+  paths:
+    - "attic/**/*.py"
+    - "**/*_deprecated.py"
+    - "**/*_old.py"
+    - "**/*_backup.*"
+    - "**/.DS_Store"
+    - "**/Thumbs.db"
+    - "**/*.tmp"
+    - "**/*.bak"
+    - "**/simulator.py"  # Example forbidden runtime path
+    - "**/debug_*.py"
+    - "**/test_*.py"     # Test files should only be in tests/ or attic/
+  
+  # Allowed locations for forbidden files
+  allowed_locations:
+    - "tests/"
+    - "attic/"
+    - ".git/"
+    
+  # Imports forbidden in runtime entrypoints
+  imports:
+    - "simulator"         # Forbidden simulator access in runtime
+    - "debug"            # Debug modules
+    - "pdb"              # Python debugger
+    - "ipdb"             # Enhanced debugger
+    - "pudb"             # Full-screen debugger
+    - "mock"             # Mock should only be in tests
+    - "unittest.mock"    # Mock should only be in tests
+    - "pytest"           # Test framework should only be in tests
+    
+  # Patterns to identify runtime entrypoints
+  runtime_entrypoints:
+    - "scripts/*.py"
+    - "src/**/*.py"
+    - "lrm/**/*.py"
+    - "simulator/**/*.py"
+    - "*.py"
+
+# Tripwire 2: Seed requirement
+# Fail if any experiment script lacks explicit SEED
+seed_requirement:
+  enabled: true
+  severity: "HIGH"
+  
+  # Patterns to identify experiment scripts that must have seeds
+  experiment_patterns:
+    - "scripts/run_*.py"
+    - "experiments/*.py"
+    - "scripts/train_*.py"
+    - "scripts/eval_*.py"
+    - "demo_*.py"
+    - "run_*.py"
+    - "train_*.py"
+    - "validate_*.py"
+    
+  # Regex patterns that satisfy the seed requirement
+  required_patterns:
+    - "SEED\\s*=\\s*\\d+"          # SEED = 123
+    - "seed\\s*=\\s*\\d+"          # seed = 123  
+    - "random_seed\\s*=\\s*\\d+"   # random_seed = 123
+    - "np\\.random\\.seed\\(\\d+\\)" # np.random.seed(123)
+    - "torch\\.manual_seed\\(\\d+\\)" # torch.manual_seed(123)
+
+# Tripwire 3: Determinism check
+# CI reruns each experiment once; assert metric deltas ≤ ε 
+determinism_check:
+  enabled: true
+  severity: "CRITICAL"
+  
+  # Tolerance thresholds for metric comparison
+  tolerance_abs: 1.0e-6      # Absolute difference threshold
+  tolerance_rel: 0.001       # Relative difference threshold (0.1%)
+  
+  # Test scripts to run for determinism validation
+  test_scripts:
+    - path: "scripts/test_determinism_minimal.py"
+      args: ["--quick"]
+      env:
+        SEED: "1337"
+        PYTHONHASHSEED: "0"
+      timeout: 300
+      metric_patterns:
+        success_rate: 'success_rate:\s*([\d\.]+)'
+        loss: 'final_loss:\s*([\d\.e\-\+]+)'
+        accuracy: 'accuracy:\s*([\d\.]+)'
+        
+    - path: "simulator/toyworld.py" 
+      args: ["--episodes", "10", "--seed", "1337"]
+      env:
+        SEED: "1337"
+      timeout: 180
+      metric_patterns:
+        episodes_completed: 'Episodes completed:\s*(\d+)'
+        avg_reward: 'Average reward:\s*([\d\.\-e\+]+)'
+
+# Tripwire 4: Dataset attestation  
+# All datasets referenced by experiments must appear in data/_index.json with matching SHA256
+dataset_attestation:
+  enabled: true
+  severity: "CRITICAL"
+  
+  # Dataset index configuration
+  index_file: "data/_index.json"
+  data_dir: "data/"
+  
+  # Patterns to find dataset references in code
+  reference_patterns:
+    - "data/([^/\\s\"'\\)]+)"                    # data/dataset_name
+    - "dataset[_\\s]*=\\s*[\"']([^\"']+)[\"']"  # dataset = "name"
+    - "load_dataset\\([\"']([^\"']+)[\"']"      # load_dataset("name")
+    
+  # Where to search for dataset references
+  search_paths:
+    - "scripts/"
+    - "src/"
+    - "experiments/"
+    - "lrm/"
+    - "simulator/"
+
+# Tripwire 5: Metric plausibility
+# Compare to locked baselines; z-score > 6 or uplift > 10σ triggers FAIL
+metric_plausibility:
+  enabled: true
+  severity: "CRITICAL"
+  
+  # Statistical thresholds for implausible metrics
+  z_score_threshold: 6.0        # Standard deviations from baseline mean
+  uplift_sigma_threshold: 10.0  # Uplift threshold in standard deviations
+  
+  # Patterns to find experiment results
+  results_patterns:
+    - "artifacts/*/results.json"
+    - "artifacts/*/metrics.json"
+    - "results/*/final_metrics.json"
+    - "logs/**/metrics.json"
+    
+  # Metrics that require plausibility checking
+  tracked_metrics:
+    - "success_rate"
+    - "accuracy"
+    - "loss"
+    - "f1_score"
+    - "precision"
+    - "recall"
+    - "auc"
+    - "latency"
+    - "throughput"
+
+# Tripwire 6: Distribution shift check
+# KS or Cramér–von Mises vs baseline on key features; p < 1e−6 ⇒ FAIL
+distribution_shift:
+  enabled: true
+  severity: "CRITICAL"
+  
+  # Statistical test configuration
+  p_value_threshold: 1.0e-6     # Significance threshold for distribution shift
+  test_method: "ks"             # "ks" (Kolmogorov-Smirnov) or "cramervonmises"
+  
+  # Patterns to find feature distribution files
+  feature_patterns:
+    - "data/*/features.json"
+    - "data/*/distributions.json"
+    - "artifacts/*/feature_stats.json"
+    
+  # Key features to monitor for distribution shift
+  monitored_features:
+    - "input_length"
+    - "target_values"
+    - "categorical_distribution"
+    - "numeric_features"
+
+# Tripwire 7: Config hygiene
+# Forbid ALLOW_SIMULATORS=true in non-test jobs; block dynamic time/network entropy
+config_hygiene:
+  enabled: true
+  severity: "HIGH"
+  
+  # Configuration file patterns to check
+  config_patterns:
+    - "configs/*.yaml"
+    - "configs/*.yml" 
+    - "configs/*.json"
+    - ".github/workflows/*.yml"
+    - "docker-compose*.yml"
+    
+  # Forbidden configuration settings
+  forbidden_configs:
+    ALLOW_SIMULATORS: true        # Forbidden in non-test jobs
+    USE_RANDOM_TIME: true         # Dynamic time entropy forbidden
+    NETWORK_RANDOMIZATION: true   # Dynamic network entropy forbidden
+    DEBUG_MODE: true              # Debug mode forbidden in CI
+    SKIP_VALIDATION: true         # Validation skipping forbidden
+    
+  # Additional hygiene rules
+  hygiene_rules:
+    - name: "no_hardcoded_secrets"
+      description: "Block hardcoded API keys, passwords, tokens"
+      patterns:
+        - "api_key\\s*=\\s*[\"'][^\"']+[\"']"
+        - "password\\s*=\\s*[\"'][^\"']+[\"']"
+        - "secret\\s*=\\s*[\"'][^\"']+[\"']"
+        - "token\\s*=\\s*[\"'][^\"']+[\"']"
+        
+    - name: "no_localhost_hardcoding"
+      description: "Block hardcoded localhost references in configs"
+      patterns:
+        - "localhost"
+        - "127\\.0\\.0\\.1"
+        - "0\\.0\\.0\\.0"
+
+# Tripwire 8: Provenance completeness
+# XBOM + witnesses must exist for each run, else FAIL
+provenance_completeness:
+  enabled: true
+  severity: "HIGH"
+  
+  # Patterns to find artifact directories that need provenance
+  artifacts_patterns:
+    - "artifacts/*/"
+    - "results/*/"
+    - "outputs/*/"
+    
+  # Required provenance files
+  required_files:
+    - "xbom.json"      # Extended Bill of Materials
+    - "witnesses.json" # Cryptographic witnesses
+    
+  # Required XBOM fields for completeness
+  required_xbom_fields:
+    - "timestamp"
+    - "dependencies"
+    - "inputs"
+    - "outputs"
+    - "environment"
+    - "command"
+    - "working_directory"
+    - "git_commit"
+    - "python_version"
+    
+  # Required witness types
+  required_witness_types:
+    - "input_hashes"
+    - "output_hashes"  
+    - "execution_signature"
+    - "environment_hash"
+
+# Tripwire 9: Taint propagation
+# If any ancestor dataset/artifact is tainted, block the run until rebuilt on clean inputs
+taint_propagation:
+  enabled: true
+  severity: "CRITICAL"
+  
+  # Taint registry location
+  taint_registry: "artifacts/taint_registry.json"
+  
+  # Patterns to find artifacts that could be tainted
+  artifacts_patterns:
+    - "artifacts/*/"
+    - "results/*/"
+    - "models/*/"
+    - "data/*/"
+    
+  # Taint propagation rules
+  propagation_rules:
+    - name: "dependency_taint"
+      description: "Taint propagates through direct dependencies"
+      
+    - name: "data_lineage_taint" 
+      description: "Taint propagates through data lineage chain"
+      
+    - name: "model_training_taint"
+      description: "Models trained on tainted data are tainted"
+      
+  # Automatic taint detection patterns
+  auto_taint_patterns:
+    - name: "failed_validation"
+      pattern: "validation_failed: true"
+      severity: "HIGH"
+      
+    - name: "corrupted_data"
+      pattern: "data_corruption_detected"
+      severity: "CRITICAL"
+      
+    - name: "security_violation"
+      pattern: "security_check_failed"
+      severity: "CRITICAL"
+
+# Global enforcement settings
+enforcement:
+  # Fail immediately on first CRITICAL violation
+  fail_fast: true
+  
+  # Parallel execution of tripwire checks
+  parallel_checks: true
+  
+  # Maximum execution time for policy checks (seconds)
+  max_execution_time: 600
+  
+  # Logging configuration
+  logging:
+    level: "INFO"           # DEBUG, INFO, WARNING, ERROR
+    format: "structured"    # structured, simple
+    file: "policy_enforcement.log"
+    
+  # Reporting configuration  
+  reporting:
+    always_generate_report: true
+    report_format: "json"           # json, yaml, html
+    include_remediation: true
+    include_baseline_comparison: true
+
+# Baseline management
+baselines:
+  # Directory containing baseline data files
+  directory: "policies/baselines/"
+  
+  # Baseline update policy
+  update_policy: "manual"     # manual, automatic, hybrid
+  
+  # Baseline validation
+  validation:
+    # Require human approval for baseline changes
+    require_approval: true
+    
+    # Maximum allowed baseline drift before requiring update
+    max_drift_threshold: 0.2    # 20% drift threshold
+    
+    # Baseline freshness requirements (days)
+    max_age_days: 90
+    
+# Integration with existing systems
+integrations:
+  # GitHub Actions integration
+  github_actions:
+    fail_on_violations: true
+    create_pr_comments: true
+    generate_check_annotations: true
+    
+  # Quality gates integration
+  quality_gates:
+    block_merge_on_violations: true
+    severity_threshold: "HIGH"  # Block merges on HIGH and CRITICAL
+    
+  # Monitoring integration
+  monitoring:
+    send_alerts_on_violations: true
+    alert_channels: ["slack", "email"]
+    alert_threshold: "CRITICAL"

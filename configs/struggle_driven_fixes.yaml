@@ -1,0 +1,52 @@
+struggle_driven_fixes:
+  dcr_monitoring:
+    baseline_calculation: 24_hour_rolling
+    enabled: true
+    measurement_window: 1_hour
+    threshold_increase: 0.05
+  dcr_regeneration:
+    hidden_test_generation:
+      coverage_target: 0.95
+      diversity_target: 0.8
+      enabled: true
+    max_regenerations_per_hour: 3
+    method: unsat_core_hitting_sets
+    regeneration_frequency: on_trigger
+    trigger_condition: dcr_rises
+  monitoring_and_alerts:
+    dcr_spike_alert:
+      enabled: true
+      notification_channels:
+      - email
+      - dashboard
+      threshold: 0.05
+    regeneration_failure_alert:
+      enabled: true
+      escalation: human_intervention
+      max_failures: 2
+    slice_lcb_violation_alert:
+      enabled: true
+      immediate_block: true
+      notification: critical
+  per_slice_lcb_validation:
+    confidence_level: 0.95
+    enabled: true
+    merge_blocking:
+      block_on_negative_lcb: true
+      require_manual_override: true
+    requirement: "LCB(\u0394U) >= 0"
+    slice_types:
+    - phi_slice
+    - psi_slice
+    - d_slice
+  voi_decoy_penalties:
+    decoy_detection:
+      false_negative_penalty: 0.2
+      false_positive_penalty: 0.1
+      threshold: 0.7
+    enabled: true
+    learning_source: confusion_history
+    penalty_calculation:
+      decay_factor: 0.95
+      method: learned_from_confusion
+      update_frequency: per_episode

@@ -1,0 +1,44 @@
+{
+  "scaling_plan": {
+    "from_epsilon": 0.1,
+    "to_epsilon": 0.2,
+    "method": "guarded_ramp",
+    "duration_hours": 72,
+    "safety_systems": "enhanced"
+  },
+  "quality_gates": {
+    "dominance_violations": 0,
+    "lcb_improvement_min": 0.05,
+    "p95_latency_max_ms": 1200,
+    "ece_max": 0.035,
+    "dnmr_max": 0.012,
+    "rih_max": 0.12,
+    "dcr_max": 0.06
+  },
+  "enhanced_monitoring": {
+    "interval_minutes": 10,
+    "early_warning_thresholds": {
+      "performance_drop_pct": 15,
+      "latency_spike_pct": 50,
+      "error_rate_increase_pct": 25
+    },
+    "automatic_rollback": true,
+    "rollback_triggers": {
+      "consecutive_failures": 2,
+      "critical_gate_violation": true,
+      "performance_regression_pct": 20
+    }
+  },
+  "success_criteria": {
+    "minimum_episodes": 500,
+    "success_rate_target": 0.8,
+    "stability_threshold": 0.9,
+    "mixing_effectiveness_min": 0.85
+  },
+  "risk_mitigation": {
+    "gradual_rollout": true,
+    "shadow_testing": true,
+    "canary_deployment": true,
+    "instant_rollback_ready": true
+  }
+}

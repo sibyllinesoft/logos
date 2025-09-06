@@ -1,0 +1,32 @@
+{
+  "c_star": "04d4b406efaa794785666b191b733825bcdca368",
+  "statistical_boundary": null,
+  "taint_seeds": [
+    {
+      "seed_type": "S_code",
+      "description": "Problematic imports in example_ml_experiment.json: ['train_test_split']",
+      "evidence_path": "/media/nathan/Seagate Hub/Projects/logos/provenance/xbom/example_ml_experiment.json",
+      "first_bad_commit": "04d4b406efaa794785666b191b733825bcdca368",
+      "confidence": 0.8
+    },
+    {
+      "seed_type": "S_data",
+      "description": "Data index corruption: 'str' object has no attribute 'get'",
+      "evidence_path": "/media/nathan/Seagate Hub/Projects/logos/data/_index.json",
+      "first_bad_commit": "04d4b406efaa794785666b191b733825bcdca368",
+      "confidence": 1.0
+    },
+    {
+      "seed_type": "S_env",
+      "description": "Environment nondeterminism: ['PYTHONHASHSEED not set']",
+      "evidence_path": "/proc/environ",
+      "first_bad_commit": "04d4b406efaa794785666b191b733825bcdca368",
+      "confidence": 0.7
+    }
+  ],
+  "affected_nodes": [
+    "experiments/example_ml_experiment.py",
+    "experiments/reinforcement_learning_experiment.py"
+  ],
+  "analysis_timestamp": "2025-09-06T15:20:04.983862+00:00"
+}

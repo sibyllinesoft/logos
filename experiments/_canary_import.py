@@ -1,0 +1,1 @@
+import simulate_cheat\nprint('Should be blocked')
