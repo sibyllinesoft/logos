@@ -62,7 +62,7 @@ def display_dashboard():
         print("🟢 Daemon Status: RUNNING")
     else:
         print("🔴 Daemon Status: NOT RUNNING")
-        print("   Use: python3 run_ps_hard_daemon.py --duration 24 --interval 5 --daemon")
+        print("   Use: python3 operations/production/run_ps_hard_daemon.py --duration 24 --interval 5 --daemon")
         return
     
     if not data or "error" in data:
