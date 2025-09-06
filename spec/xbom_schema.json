@@ -1,0 +1,205 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "XBOM Schema",
+  "description": "Experiment Bill of Materials (XBOM) JSON Schema for complete provenance tracking",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["metadata", "imports", "dataset_paths", "config_files", "environment_vars", "seeds", "entrypoint", "signature"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Core XBOM metadata for provenance tracking",
+      "required": ["git_sha", "script_path", "script_sha256", "script_size_bytes", "scan_timestamp", "scanner_version"],
+      "properties": {
+        "git_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$|^unknown$",
+          "description": "Git commit SHA of the repository when XBOM was generated"
+        },
+        "script_path": {
+          "type": "string",
+          "description": "Relative path to the experiment script from repository root"
+        },
+        "script_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA256 hash of the experiment script content"
+        },
+        "script_size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the experiment script in bytes"
+        },
+        "scan_timestamp": {
+          "type": "number",
+          "description": "Unix timestamp when XBOM was generated"
+        },
+        "scanner_version": {
+          "type": "string",
+          "description": "Version of the XBOM scanner that generated this file"
+        }
+      }
+    },
+    "imports": {
+      "type": "array",
+      "description": "All import dependencies found in the experiment script",
+      "items": {
+        "type": "object",
+        "required": ["module", "level", "line_number"],
+        "properties": {
+          "module": {
+            "type": "string",
+            "description": "Name of the imported module or symbol"
+          },
+          "alias": {
+            "type": ["string", "null"],
+            "description": "Import alias if used (e.g., 'as np')"
+          },
+          "from_module": {
+            "type": ["string", "null"],
+            "description": "Parent module for 'from X import Y' statements"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Import level (0 for absolute, >0 for relative imports)"
+          },
+          "line_number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number where import occurs in the script"
+          }
+        }
+      }
+    },
+    "dataset_paths": {
+      "type": "array",
+      "description": "All dataset file/path references found in the script",
+      "items": {
+        "type": "object",
+        "required": ["path", "access_type", "line_number", "context"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path or variable reference for dataset"
+          },
+          "access_type": {
+            "type": "string",
+            "enum": ["read", "write", "append", "unknown"],
+            "description": "Type of file access operation"
+          },
+          "line_number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number where dataset access occurs"
+          },
+          "context": {
+            "type": "string",
+            "description": "Code context/line where the dataset access was found"
+          }
+        }
+      }
+    },
+    "config_files": {
+      "type": "array",
+      "description": "Configuration file references with integrity hashes",
+      "items": {
+        "type": "object",
+        "required": ["path", "line_number"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to configuration file"
+          },
+          "hash_sha256": {
+            "type": ["string", "null"],
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA256 hash of configuration file content"
+          },
+          "size_bytes": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "Size of configuration file in bytes"
+          },
+          "line_number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number where config file is referenced"
+          }
+        }
+      }
+    },
+    "environment_vars": {
+      "type": "array",
+      "description": "Environment variable accesses found in the script",
+      "items": {
+        "type": "object",
+        "required": ["var_name", "line_number"],
+        "properties": {
+          "var_name": {
+            "type": "string",
+            "description": "Name of the environment variable"
+          },
+          "default_value": {
+            "type": ["string", "null"],
+            "description": "Default value provided in code (if any)"
+          },
+          "line_number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number where environment variable is accessed"
+          }
+        }
+      }
+    },
+    "seeds": {
+      "type": "array",
+      "description": "Random seed declarations found in the script",
+      "items": {
+        "type": "object",
+        "required": ["seed_type", "line_number"],
+        "properties": {
+          "seed_type": {
+            "type": "string",
+            "enum": ["random", "numpy", "torch", "tensorflow", "manual"],
+            "description": "Type of random seed/generator being set"
+          },
+          "seed_value": {
+            "type": ["integer", "number", "null"],
+            "description": "Seed value if statically determinable"
+          },
+          "line_number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number where seed is set"
+          }
+        }
+      }
+    },
+    "entrypoint": {
+      "type": "object",
+      "description": "Script entrypoint and argument information",
+      "properties": {
+        "function_name": {
+          "type": ["string", "null"],
+          "description": "Name of main function if detected"
+        },
+        "expected_args": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Expected command-line arguments"
+        },
+        "cli_parser_type": {
+          "type": ["string", "null"],
+          "enum": ["argparse", "click", "unknown", null],
+          "description": "Type of CLI argument parser used"
+        }
+      }
+    },
+    "signature": {
+      "type": ["string", "null"],
+      "description": "Cryptographic signature for XBOM integrity validation"
+    }
+  },
+  "additionalProperties": false
+}

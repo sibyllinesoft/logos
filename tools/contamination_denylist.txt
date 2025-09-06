@@ -1,0 +1,84 @@
+# Contamination Denylist for Provenance Analysis
+# Patterns that indicate potential synthetic/AI-generated content or untrusted sources
+#
+# Format: One pattern per line (case-insensitive matching)
+# Comments start with #
+
+# AI/LLM Service Providers
+openai
+anthropic
+claude
+gpt
+chatgpt
+copilot
+github-copilot
+
+# AI/ML Model Names
+llm
+language_model
+transformer
+bert
+gpt-3
+gpt-4
+claude-3
+claude-2
+
+# Synthetic Generation Keywords
+synthetic
+generated
+artificial
+simulated
+mock
+fake
+dummy
+placeholder
+
+# AI Assistant Keywords
+assistant
+chatbot
+bot
+agent
+ai_assistant
+
+# Code Generation Tools
+codegen
+autocomplete
+intellisense
+ai-generated
+machine-generated
+
+# Data Generation Services
+synthetic_data
+generated_data
+artificial_data
+mock_data
+fake_data
+
+# Untrusted External Sources
+untrusted
+external
+third_party
+unverified
+unknown_source
+
+# Common AI Frameworks (if used for generation)
+huggingface
+transformers
+langchain
+llamaindex
+
+# Experiment/Research Keywords
+experiment
+research
+prototype
+proof_of_concept
+poc
+demo
+test_data
+
+# Vendor-Specific
+microsoft_copilot
+google_bard
+amazon_bedrock
+cohere
+stability_ai

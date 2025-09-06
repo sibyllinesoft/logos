@@ -1,0 +1,64 @@
+# Production Environment Configuration
+# This configuration enforces contamination kill-switch for production deployments
+
+environment:
+  name: "production"
+  stage: "live"
+  
+# Contamination Kill-switch Configuration
+security:
+  # CRITICAL: ALLOW_SIMULATORS must be false in production
+  contamination_killswitch:
+    allow_simulators: false  # Never allow contaminated patterns in production
+    enforce_strict_validation: true
+    block_synthetic_modules: true
+    audit_imports: true
+    
+# Environment Variables (to be exported)
+environment_variables:
+  ALLOW_SIMULATORS: "false"          # Kill-switch active
+  PYTEST_CURRENT_TEST: null         # Not in test environment
+  LOGOS_ENVIRONMENT: "production"    # Production environment marker
+  STRICT_VALIDATION: "true"          # Enable all validation layers
+  
+# Logging Configuration for Kill-switch
+logging:
+  contamination_events:
+    enabled: true
+    level: "ERROR"
+    destination: "/var/log/logos/contamination.log"
+    include_stack_trace: true
+    alert_on_violations: true
+    
+  import_audit:
+    enabled: true
+    level: "INFO" 
+    destination: "/var/log/logos/imports.log"
+    track_blocked_modules: true
+    
+# Monitoring and Alerting
+monitoring:
+  contamination_alerts:
+    enabled: true
+    severity: "CRITICAL"
+    channels:
+      - slack_webhook: "${SECURITY_ALERT_WEBHOOK}"
+      - email: "security-team@company.com"
+      - pager_duty: "${CONTAMINATION_PAGER_SERVICE}"
+      
+  metrics:
+    track_blocked_imports: true
+    track_killswitch_status: true
+    alert_on_bypass_attempts: true
+
+# Service Configuration
+service:
+  name: "logos-production"
+  port: 8080
+  health_check_endpoint: "/health"
+  
+  # Additional security headers
+  security_headers:
+    X-Contamination-Guard: "ACTIVE"
+    X-Environment: "PRODUCTION"
+    X-Simulator-Policy: "BLOCKED"

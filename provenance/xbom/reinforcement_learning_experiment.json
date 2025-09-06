@@ -1,0 +1,191 @@
+{
+  "config_files": [],
+  "dataset_paths": [
+    {
+      "access_type": "read",
+      "context": "with open(filepath, 'wb') as f:",
+      "line_number": 81,
+      "path": "${filepath}"
+    },
+    {
+      "access_type": "write",
+      "context": "pickle.dump(checkpoint, f)",
+      "line_number": 82,
+      "path": "${checkpoint}"
+    },
+    {
+      "access_type": "write",
+      "context": "np.savetxt(rewards_file, episode_rewards, delimiter=',',",
+      "line_number": 90,
+      "path": "${rewards_file}"
+    },
+    {
+      "access_type": "read",
+      "context": "with open(stats_file, 'w') as f:",
+      "line_number": 103,
+      "path": "${stats_file}"
+    },
+    {
+      "access_type": "write",
+      "context": "json.dump(stats, f, indent=2)",
+      "line_number": 104,
+      "path": "${stats}"
+    }
+  ],
+  "entrypoint": {
+    "cli_parser_type": null,
+    "expected_args": [],
+    "function_name": "main"
+  },
+  "environment_vars": [
+    {
+      "default_value": "configs/rl_config.ini",
+      "line_number": 55,
+      "var_name": "RL_CONFIG_FILE"
+    },
+    {
+      "default_value": "CartPole-v1",
+      "line_number": 59,
+      "var_name": "GYM_ENV_NAME"
+    },
+    {
+      "default_value": "1000",
+      "line_number": 60,
+      "var_name": "NUM_EPISODES"
+    },
+    {
+      "default_value": "0.001",
+      "line_number": 61,
+      "var_name": "LR"
+    },
+    {
+      "default_value": "0.99",
+      "line_number": 62,
+      "var_name": "GAMMA"
+    },
+    {
+      "default_value": "true",
+      "line_number": 65,
+      "var_name": "USE_CUDA"
+    },
+    {
+      "default_value": "./rl_experiments",
+      "line_number": 161,
+      "var_name": "EXPERIMENT_DIR"
+    },
+    {
+      "default_value": null,
+      "line_number": 162,
+      "var_name": "RUN_ID"
+    }
+  ],
+  "imports": [
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 12,
+      "module": "os"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 13,
+      "module": "sys"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 14,
+      "module": "json"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 15,
+      "module": "pickle"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 16,
+      "module": "configparser"
+    },
+    {
+      "alias": null,
+      "from_module": "pathlib",
+      "level": 0,
+      "line_number": 17,
+      "module": "Path"
+    },
+    {
+      "alias": "np",
+      "from_module": null,
+      "level": 0,
+      "line_number": 20,
+      "module": "numpy"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 21,
+      "module": "gym"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 22,
+      "module": "torch"
+    },
+    {
+      "alias": "nn",
+      "from_module": null,
+      "level": 0,
+      "line_number": 23,
+      "module": "torch.nn"
+    },
+    {
+      "alias": "optim",
+      "from_module": null,
+      "level": 0,
+      "line_number": 24,
+      "module": "torch.optim"
+    },
+    {
+      "alias": null,
+      "from_module": "utils",
+      "level": 1,
+      "line_number": 27,
+      "module": "reward_utils"
+    },
+    {
+      "alias": null,
+      "from_module": "common.logging",
+      "level": 2,
+      "line_number": 28,
+      "module": "setup_logger"
+    }
+  ],
+  "metadata": {
+    "git_sha": "09239f94be2616913781797cde5d2349744f90dd",
+    "scan_timestamp": 1757165521.792702,
+    "scanner_version": "1.0.0",
+    "script_path": "experiments/reinforcement_learning_experiment.py",
+    "script_sha256": "5a6dc0922a13ea43dc4d9a9a2f27230d29802a056978f91f3ebee00ef1b9e766",
+    "script_size_bytes": 5384
+  },
+  "seeds": [
+    {
+      "line_number": 113,
+      "seed_type": "torch",
+      "seed_value": null
+    }
+  ],
+  "signature": "kOX6P8kL/O6NZmA8+y71gytRQ4dByZ2Q0pKQMLNF6uil7pkqCsN9AYZmzyCsCDaB4dB4zARVot+c1A09+s/b4FQB5gWbyZoNaHHO58jPlr56AEUWks5AGRgvv9QNuR24SqoCQkrUlfqQvxK3Jyx0BwAsozYOXeahnYQTLqd1AEJhZYqSsDdc+/wjck+yKdPpSgpxMQnB/rbsMvrhKIPIksPZb04Ohp8/4w/L9dddLJIC4JJ3K9DtN8760hjlqSUvWG2MACPdVCRchKQm9fYxjllN8ikXuhHRJoVFRxxh82qkxctD+VMbWYy2XBd0gfonbDhnsh6youGhOSM1BAw9PQ=="
+}

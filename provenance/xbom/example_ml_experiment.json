@@ -1,0 +1,181 @@
+{
+  "config_files": [],
+  "dataset_paths": [
+    {
+      "access_type": "read",
+      "context": "with open(config_path, 'r') as f:",
+      "line_number": 34,
+      "path": "${config_path}"
+    },
+    {
+      "access_type": "read",
+      "context": "df = pd.read_csv(data_path)",
+      "line_number": 41,
+      "path": "${data_path}"
+    },
+    {
+      "access_type": "read",
+      "context": "with open(output_path, 'w') as f:",
+      "line_number": 47,
+      "path": "${output_path}"
+    },
+    {
+      "access_type": "write",
+      "context": "json.dump(results, f, indent=2)",
+      "line_number": 48,
+      "path": "${results}"
+    }
+  ],
+  "entrypoint": {
+    "cli_parser_type": "argparse",
+    "expected_args": [],
+    "function_name": "main"
+  },
+  "environment_vars": [
+    {
+      "default_value": null,
+      "line_number": 87,
+      "var_name": "BATCH_SIZE"
+    },
+    {
+      "default_value": null,
+      "line_number": 88,
+      "var_name": "LEARNING_RATE"
+    }
+  ],
+  "imports": [
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 15,
+      "module": "os"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 16,
+      "module": "sys"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 17,
+      "module": "json"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 18,
+      "module": "argparse"
+    },
+    {
+      "alias": null,
+      "from_module": "pathlib",
+      "level": 0,
+      "line_number": 19,
+      "module": "Path"
+    },
+    {
+      "alias": null,
+      "from_module": "typing",
+      "level": 0,
+      "line_number": 20,
+      "module": "Dict"
+    },
+    {
+      "alias": null,
+      "from_module": "typing",
+      "level": 0,
+      "line_number": 20,
+      "module": "List"
+    },
+    {
+      "alias": null,
+      "from_module": "typing",
+      "level": 0,
+      "line_number": 20,
+      "module": "Optional"
+    },
+    {
+      "alias": "np",
+      "from_module": null,
+      "level": 0,
+      "line_number": 22,
+      "module": "numpy"
+    },
+    {
+      "alias": "pd",
+      "from_module": null,
+      "level": 0,
+      "line_number": 23,
+      "module": "pandas"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 24,
+      "module": "torch"
+    },
+    {
+      "alias": "nn",
+      "from_module": null,
+      "level": 0,
+      "line_number": 25,
+      "module": "torch.nn"
+    },
+    {
+      "alias": null,
+      "from_module": "sklearn.model_selection",
+      "level": 0,
+      "line_number": 26,
+      "module": "train_test_split"
+    },
+    {
+      "alias": null,
+      "from_module": "sklearn.metrics",
+      "level": 0,
+      "line_number": 27,
+      "module": "accuracy_score"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 28,
+      "module": "yaml"
+    },
+    {
+      "alias": null,
+      "from_module": null,
+      "level": 0,
+      "line_number": 29,
+      "module": "random"
+    }
+  ],
+  "metadata": {
+    "git_sha": "09239f94be2616913781797cde5d2349744f90dd",
+    "scan_timestamp": 1757165521.7852395,
+    "scanner_version": "1.0.0",
+    "script_path": "experiments/example_ml_experiment.py",
+    "script_sha256": "7e27766e0e0c49e1adde774bcdaaa2ff45881954727db9b60107dafb14028903",
+    "script_size_bytes": 4551
+  },
+  "seeds": [
+    {
+      "line_number": 53,
+      "seed_type": "random",
+      "seed_value": null
+    },
+    {
+      "line_number": 55,
+      "seed_type": "torch",
+      "seed_value": null
+    }
+  ],
+  "signature": "NGjfgPqWz5uh2XL1sddGdZpIlhhBNLJnqhlPz4flmgrNEmm/qnq77De2mV52zXmm4lBSVKObLDPxaYzL+dvUkCracH6nPP90CMTMFr9oOWNfC+BNssbEXgRGJczD/Dq8CCHogrZuVJAKBkGLKH+Aho+6ezgybQcHFoeCMLiUpxvALazKpC7R1iegObgCGjpfLfrvm39Hj6tvQRWk0+sCu4wIWSMa1xIAONQJqu3kJvNxLs1Vo7Zzh/S06qAvSfhxX4FlKo3qgw+J0Y/OAIyxKmyURHFouw+n7kG6B8J64Ft0bSzCceCGKV3HktQ/Kqk8F1wEFqhN1iCSsGJjZQJmLQ=="
+}
