@@ -1,0 +1,1 @@
+# SHA: fake_sha_12345\nprint('Bad SHA')

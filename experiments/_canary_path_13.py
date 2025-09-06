@@ -1,0 +1,1 @@
+evil_path = '/proc/mock'\nopen(evil_path, 'w')

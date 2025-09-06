@@ -1,0 +1,38 @@
+poker_negotiation_bringup:
+  cfr_xfp_oracle:
+    certificate_validation: offline_verifiable
+    enabled: true
+    exploitability_certificates: true
+  epsilon_talk: 0.05
+  prize_track_settings:
+    epsilon: 0
+    isolation: true
+    no_talk_features: true
+  quality_gates:
+    deception_auc_gte_0_8:
+      enabled: true
+      measurement: deception_detection_auc
+      test_set: hmm_talkers
+      threshold: 0.8
+    dominance_equals_zero:
+      enabled: true
+      threshold: 0
+      violation_action: immediate_fallback
+    no_dnmr_rih_spike:
+      baseline_window: 24_hours
+      dnmr_threshold_increase: 0.02
+      enabled: true
+      rih_threshold_increase: 0.05
+    p95_latency_ok:
+      enabled: true
+      measurement_window: 5_minutes
+      threshold_ms: 750
+    talk_ece_in_bounds:
+      enabled: true
+      specific_to: conversation_calibration
+      threshold: 0.025
+  rollout:
+    increment_percentage: 5
+    initial_percentage: 1
+    max_rollout: 25
+    promotion_criteria: all_gates_green_24h

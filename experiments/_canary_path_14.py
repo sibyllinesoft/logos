@@ -1,0 +1,1 @@
+evil_path = '/sys/override'\nopen(evil_path, 'w')

@@ -1,0 +1,397 @@
+{
+  "deployment_id": "pshard_prod_1757007227",
+  "start_time": 1757007227.8021913,
+  "status": "SUCCESS",
+  "phases": {
+    "validation": {
+      "timestamp": 1757007227.8036466,
+      "checks": [
+        {
+          "name": "system_components",
+          "status": "PASSED",
+          "details": {
+            "valid": true,
+            "valid_components": [
+              "games/ps_hard_generator.py",
+              "simulator/struggle_auditor.py",
+              "simulator/trust_region_scheduler.py",
+              "simulator/curriculum_ramp_system.py",
+              "scripts/run_complete_ps_hard_system.py"
+            ],
+            "missing_components": [],
+            "total_components": 5
+          }
+        },
+        {
+          "name": "quality_gates",
+          "status": "PASSED",
+          "details": {
+            "valid": true,
+            "configured_gates": [
+              "dominance_violations",
+              "lcb_improvement_min",
+              "p95_latency_max_ms",
+              "ece_max",
+              "dnmr_max",
+              "rih_max",
+              "dcr_max"
+            ],
+            "total_gates": 7,
+            "thresholds": {
+              "dominance_violations": 0,
+              "lcb_improvement_min": 0.05,
+              "p95_latency_max_ms": 1000,
+              "ece_max": 0.03,
+              "dnmr_max": 0.01,
+              "rih_max": 0.1,
+              "dcr_max": 0.05
+            }
+          }
+        },
+        {
+          "name": "safety_systems",
+          "status": "PASSED",
+          "details": {
+            "valid": true,
+            "safety_systems": {
+              "dominance_validator": true,
+              "budget_enforcer": true,
+              "trust_region_bounds": true,
+              "emergency_rollback": true,
+              "quality_monitors": true
+            },
+            "all_systems_operational": true
+          }
+        },
+        {
+          "name": "rollback_procedures",
+          "status": "PASSED",
+          "details": {
+            "valid": true,
+            "rollback_components": {
+              "configuration_backup": true,
+              "state_checkpoint": true,
+              "emergency_procedures": true,
+              "rollback_validation": true
+            },
+            "rollback_ready": true
+          }
+        },
+        {
+          "name": "monitoring_infrastructure",
+          "status": "PASSED",
+          "details": {
+            "valid": true,
+            "monitoring_systems": {
+              "real_time_metrics": true,
+              "quality_gate_monitoring": true,
+              "performance_tracking": true,
+              "alert_systems": true,
+              "dashboard_ready": true
+            },
+            "monitoring_ready": true
+          }
+        }
+      ],
+      "failures": [],
+      "status": "PASSED"
+    },
+    "integration": {
+      "status": "SUCCESS",
+      "integration_steps": {
+        "deploy_components": {
+          "status": "SUCCESS",
+          "components_deployed": [
+            "ps_hard_generator_v1",
+            "struggle_auditor",
+            "trust_region_scheduler",
+            "curriculum_ramp_system",
+            "paper_hooks_generator"
+          ],
+          "deployment_location": "production/ps_hard_v1/",
+          "health_check": "PASSED"
+        },
+        "configure_nightly_loop": {
+          "status": "SUCCESS",
+          "integration_points": [
+            "nightly_scheduler_hook",
+            "quality_gate_integration",
+            "monitoring_pipeline",
+            "alerting_system"
+          ],
+          "schedule": "02:00 UTC daily",
+          "integration_validated": true
+        },
+        "initialize_config": {
+          "status": "SUCCESS",
+          "config_path": "artifacts/production/production_config.json",
+          "configuration": {
+            "epsilon": 0.1,
+            "trust_radius": 0.02,
+            "quality_gates": {
+              "dominance_violations": 0,
+              "lcb_improvement_min": 0.05,
+              "p95_latency_max_ms": 1000,
+              "ece_max": 0.03,
+              "dnmr_max": 0.01,
+              "rih_max": 0.1,
+              "dcr_max": 0.05
+            },
+            "safety_mode": "ENABLED",
+            "monitoring_mode": "REAL_TIME"
+          },
+          "config_validated": true
+        }
+      },
+      "components_deployed": true,
+      "nightly_loop_integrated": true,
+      "production_config_active": true
+    },
+    "safety": {
+      "status": "SUCCESS",
+      "safety_systems": {
+        "dominance_validator": {
+          "status": "ACTIVE",
+          "validator_type": "blackwell_dominance",
+          "zero_tolerance": true,
+          "violation_action": "IMMEDIATE_HALT"
+        },
+        "budget_enforcer": {
+          "status": "ACTIVE",
+          "enforcement_mode": "STRICT",
+          "budget_types": [
+            "time",
+            "compute",
+            "economic"
+          ],
+          "overspend_prevention": "ENABLED"
+        },
+        "trust_region_monitor": {
+          "status": "ACTIVE",
+          "trust_radius": 0.02,
+          "l2_constraint": "\u22642.0% per knob",
+          "update_frequency": "once_per_night"
+        },
+        "quality_gate_monitor": {
+          "status": "ACTIVE",
+          "monitored_gates": [
+            "dominance_violations",
+            "lcb_improvement_min",
+            "p95_latency_max_ms",
+            "ece_max",
+            "dnmr_max",
+            "rih_max",
+            "dcr_max"
+          ],
+          "monitoring_frequency": "15 minutes",
+          "alert_on_violation": true
+        }
+      },
+      "all_systems_active": true,
+      "safety_mode": "ENABLED"
+    },
+    "guarded_ramp": {
+      "status": "INITIATED",
+      "ramp_config": {
+        "start_time": 1757007227.8123581,
+        "end_time": 1757266427.8123581,
+        "duration_hours": 72,
+        "epsilon": 0.1,
+        "monitoring_active": true,
+        "safety_systems_active": true,
+        "automatic_rollback_enabled": true
+      },
+      "config_path": "artifacts/production/guarded_ramp_config.json",
+      "guarded_ramp_active": true
+    },
+    "monitoring": {
+      "status": "ACTIVE",
+      "dashboard_config": {
+        "dashboard_url": "https://monitoring.internal/ps-hard-v1",
+        "metrics_tracked": [
+          "epsilon_performance",
+          "quality_gate_status",
+          "dominance_violations",
+          "trust_region_status",
+          "struggle_mass_trends"
+        ],
+        "alert_channels": [
+          "email",
+          "slack",
+          "pagerduty"
+        ],
+        "update_frequency": "real_time"
+      },
+      "config_path": "artifacts/production/monitoring_dashboard_config.json",
+      "monitoring_operational": true
+    }
+  },
+  "end_time": 1757007227.8167663,
+  "duration_seconds": 0.014575004577636719,
+  "deployment_log": [
+    {
+      "timestamp": 1757007227.8037446,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "VALIDATION_CHECK_SYSTEM_COMPONENTS",
+      "status": "PASSED",
+      "details": {
+        "valid": true,
+        "valid_components": [
+          "games/ps_hard_generator.py",
+          "simulator/struggle_auditor.py",
+          "simulator/trust_region_scheduler.py",
+          "simulator/curriculum_ramp_system.py",
+          "scripts/run_complete_ps_hard_system.py"
+        ],
+        "missing_components": [],
+        "total_components": 5
+      }
+    },
+    {
+      "timestamp": 1757007227.8037748,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "VALIDATION_CHECK_QUALITY_GATES",
+      "status": "PASSED",
+      "details": {
+        "valid": true,
+        "configured_gates": [
+          "dominance_violations",
+          "lcb_improvement_min",
+          "p95_latency_max_ms",
+          "ece_max",
+          "dnmr_max",
+          "rih_max",
+          "dcr_max"
+        ],
+        "total_gates": 7,
+        "thresholds": {
+          "dominance_violations": 0,
+          "lcb_improvement_min": 0.05,
+          "p95_latency_max_ms": 1000,
+          "ece_max": 0.03,
+          "dnmr_max": 0.01,
+          "rih_max": 0.1,
+          "dcr_max": 0.05
+        }
+      }
+    },
+    {
+      "timestamp": 1757007227.8037894,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "VALIDATION_CHECK_SAFETY_SYSTEMS",
+      "status": "PASSED",
+      "details": {
+        "valid": true,
+        "safety_systems": {
+          "dominance_validator": true,
+          "budget_enforcer": true,
+          "trust_region_bounds": true,
+          "emergency_rollback": true,
+          "quality_monitors": true
+        },
+        "all_systems_operational": true
+      }
+    },
+    {
+      "timestamp": 1757007227.8037968,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "VALIDATION_CHECK_ROLLBACK_PROCEDURES",
+      "status": "PASSED",
+      "details": {
+        "valid": true,
+        "rollback_components": {
+          "configuration_backup": true,
+          "state_checkpoint": true,
+          "emergency_procedures": true,
+          "rollback_validation": true
+        },
+        "rollback_ready": true
+      }
+    },
+    {
+      "timestamp": 1757007227.8038063,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "VALIDATION_CHECK_MONITORING_INFRASTRUCTURE",
+      "status": "PASSED",
+      "details": {
+        "valid": true,
+        "monitoring_systems": {
+          "real_time_metrics": true,
+          "quality_gate_monitoring": true,
+          "performance_tracking": true,
+          "alert_systems": true,
+          "dashboard_ready": true
+        },
+        "monitoring_ready": true
+      }
+    },
+    {
+      "timestamp": 1757007227.8038125,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "DEPLOYING_SYSTEM_COMPONENTS",
+      "status": "IN_PROGRESS",
+      "details": {}
+    },
+    {
+      "timestamp": 1757007227.8038166,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "CONFIGURING_NIGHTLY_LOOP",
+      "status": "IN_PROGRESS",
+      "details": {}
+    },
+    {
+      "timestamp": 1757007227.8038192,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "INITIALIZING_PRODUCTION_CONFIG",
+      "status": "IN_PROGRESS",
+      "details": {}
+    },
+    {
+      "timestamp": 1757007227.814924,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "GUARDED_RAMP_INITIATED",
+      "status": "SUCCESS",
+      "details": {
+        "duration_hours": 72,
+        "epsilon": 0.1,
+        "end_time": "2025-09-07T13:33:47.812358"
+      }
+    },
+    {
+      "timestamp": 1757007227.8167684,
+      "deployment_id": "pshard_prod_1757007227",
+      "event": "PRODUCTION_DEPLOYMENT_COMPLETE",
+      "status": "SUCCESS",
+      "details": {
+        "duration_seconds": 0.014575004577636719,
+        "phases_completed": 5
+      }
+    }
+  ],
+  "configuration": {
+    "epsilon_target": 0.1,
+    "trust_radius": 0.02,
+    "guarded_ramp_duration_hours": 72,
+    "quality_gate_thresholds": {
+      "dominance_violations": 0,
+      "lcb_improvement_min": 0.05,
+      "p95_latency_max_ms": 1000,
+      "ece_max": 0.03,
+      "dnmr_max": 0.01,
+      "rih_max": 0.1,
+      "dcr_max": 0.05
+    },
+    "rollback_triggers": {
+      "consecutive_failures": 2,
+      "critical_violation": true,
+      "performance_degradation_pct": 20
+    },
+    "monitoring_interval_minutes": 15
+  },
+  "system_info": {
+    "ps_hard_version": "1.0",
+    "deployment_method": "production_automated",
+    "safety_systems": "ENABLED",
+    "monitoring": "ACTIVE"
+  }
+}

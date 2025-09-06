@@ -1,0 +1,1 @@
+import simulate\nprint('Forbidden import')

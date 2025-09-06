@@ -1,0 +1,1 @@
+# FORBIDDEN CONFIG\nALLOW_UNSAFE = True\ndebug_mode = True

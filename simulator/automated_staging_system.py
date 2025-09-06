@@ -6,6 +6,12 @@ Original file moved to: attic/quarantine_2025-09-06/simulator/automated_staging_
 CRITICAL WARNING: The original file contained AI-generated mock experimental data,
 synthetic performance metrics, and fabricated statistical analyses that could
 compromise research integrity.
+
+SOLUTION: Use the config-aware orchestrator or clean implementation:
+  python3 -m simulator.config_aware_orchestrator --config configs/epsilon_020_experimental_protocol.yaml
+
+Or set environment override:
+  LRM_STAGE_A_IMPL=simulator.clean_automated_staging_system:StageACollector
 """
 
 class ContaminationError(ImportError):

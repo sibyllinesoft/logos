@@ -1,0 +1,58 @@
+{
+  "timestamp": 1757037650.6646082,
+  "cycle_number": 98,
+  "monitoring_duration_hours": 8.083694193164508,
+  "remaining_hours": 15.916305806835492,
+  "system_metrics": {
+    "timestamp": 1757037650.6646082,
+    "epsilon_runtime_hours": 8.083694193164508,
+    "system_health": {
+      "dominance_violations": 0,
+      "budget_violations": 0,
+      "trust_region_violations": 0
+    },
+    "performance_metrics": {
+      "lcb_improvement": 0.0776,
+      "p95_latency_ms": 667,
+      "ece": 0.0258,
+      "success_rate": 0.83
+    },
+    "struggle_metrics": {
+      "dnmr_rate": 0.0058,
+      "rih_rate": 0.063,
+      "dcr_rate": 0.041,
+      "episode_count": 553
+    },
+    "epsilon_metrics": {
+      "current_epsilon": 0.1,
+      "mixing_effectiveness": 0.881,
+      "stability_score": 0.924
+    }
+  },
+  "quality_status": {
+    "timestamp": 1757037650.6646082,
+    "gates_evaluated": [
+      "dominance_violations",
+      "lcb_improvement",
+      "p95_latency",
+      "ece",
+      "dnmr",
+      "rih",
+      "dcr"
+    ],
+    "gates_passed": [
+      "dominance_violations",
+      "lcb_improvement",
+      "p95_latency",
+      "ece",
+      "dnmr",
+      "rih",
+      "dcr"
+    ],
+    "gates_failed": [],
+    "overall_status": "PASSED"
+  },
+  "violations_count": 0,
+  "alerts_count": 0,
+  "overall_health": "HEALTHY"
+}

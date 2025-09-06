@@ -1,0 +1,48 @@
+{
+  "baseline_epsilon_010": {
+    "performance_baseline": {
+      "lcb_improvement": 0.067,
+      "p95_latency_ms": 745,
+      "success_rate": 0.842,
+      "ece": 0.021,
+      "mixing_effectiveness": 0.89,
+      "stability_score": 0.94
+    },
+    "quality_gates": {
+      "all_passed": true,
+      "violations": 0
+    }
+  },
+  "target_epsilon_020": {
+    "expected_changes": {
+      "performance_impact": "Moderate increase in complexity",
+      "latency_impact": "10-15% increase expected",
+      "success_rate_impact": "5-10% decrease acceptable",
+      "calibration_impact": "Slight ECE increase expected"
+    },
+    "acceptable_ranges": {
+      "lcb_improvement": [
+        0.05,
+        0.1
+      ],
+      "p95_latency_ms": [
+        800,
+        1200
+      ],
+      "success_rate": [
+        0.75,
+        0.9
+      ],
+      "ece": [
+        0.02,
+        0.035
+      ]
+    }
+  },
+  "comparison_metrics": [
+    "Relative performance change (%)",
+    "Quality gate compliance rate",
+    "System stability comparison",
+    "Operational reliability delta"
+  ]
+}

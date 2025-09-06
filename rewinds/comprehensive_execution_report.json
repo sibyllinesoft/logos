@@ -1,0 +1,31 @@
+{
+  "protocol_version": "1.0",
+  "execution_timestamp": "2025-09-06T15:20:04.988953+00:00",
+  "rewind_boundary": {
+    "c_star": "04d4b406efaa794785666b191b733825bcdca368",
+    "statistical_boundary": null,
+    "taint_seeds_count": 3,
+    "affected_nodes_count": 2
+  },
+  "rebuild_summary": {
+    "total_nodes": 2,
+    "successful_rebuilds": 2,
+    "failed_rebuilds": 0,
+    "success_rate": 1.0,
+    "determinism_validation_rate": 1.0,
+    "gatekeeper_pass_rate": 1.0
+  },
+  "acceptance_criteria": {
+    "no_unknowns_remain": true,
+    "artifacts_quarantined": true,
+    "data_index_signed": true,
+    "determinism_verified": true,
+    "gatekeeper_green": true,
+    "ci_enforced": true
+  },
+  "recommendations": [
+    "Implement controls to prevent identified taint sources",
+    "Resume nightly runs with A/A testing for 2 cycles",
+    "Monitor system for 48 hours post-rebuild"
+  ]
+}

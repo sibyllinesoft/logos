@@ -1,0 +1,332 @@
+# EPSILON 0.20 EXPERIMENTAL PROTOCOL CONFIGURATION
+# Final validation protocol with 2-hour burn-in modifications
+
+# Protocol settings per TODO.md modifications
+experimental_protocol:
+  name: "epsilon_020_final_validation"
+  burn_in_duration_hours: 2  # Modified from 48-hour to 2-hour per user request
+  stage_a_impl: "simulator.clean_automated_staging_system:StageACollector"
+  
+  # Clean state lock configuration
+  frozen_state:
+    git_sha: "04d4b406efaa794785666b191b733825bcdca368"
+    config_lockdown: true
+    trust_region_scheduler_disabled: true
+    timestamp: "2025-09-05T14:48:39Z"
+  
+  # Stage A (12h shadow, θ frozen) configuration
+  stage_a_shadow:
+    duration_hours: 12
+    theta_frozen: true
+    epsilon: 0.20
+    mode: "shadow_only"
+    
+    quality_gates:
+      dominance_violations:
+        threshold: 0
+        mandatory: true
+      budget_violations:
+        threshold: 0
+        mandatory: true
+      ir_validity_rate:
+        threshold: 0.999
+        mandatory: true
+      success_rate:
+        threshold: 0.70
+        mandatory: false
+      calibration_ece:
+        threshold: 0.030
+        mandatory: false
+      struggle_mass_gates:
+        slices:
+          - "phi_simple"
+          - "phi_medium" 
+          - "phi_complex"
+          - "psi_baseline"
+          - "psi_variant"
+          - "D_low_complexity"
+          - "D_medium_complexity"
+          - "D_high_complexity"
+          
+    promotion_criteria:
+      minimum_episodes: 100
+    
+  # Stage B (36h, θ radius ≈1.5%/knob, ≤1 accept/12h) configuration  
+  stage_b_guarded:
+    duration_hours: 36
+    theta_radius_percent: 1.5
+    max_accepts_per_12h: 1
+    epsilon: 0.20
+
+# A/A continuous monitoring on curated + OOD panels
+aa_monitoring:
+  enabled: true
+  panels:
+    - type: "curated"
+      dataset: "remediation_baseline"
+    - type: "ood" 
+      dataset: "out_of_distribution_test"
+      
+  metrics:
+    - name: "cuped_adjusted_drift"
+      target: "within_epsilon_bounds"
+    - name: "success_rate"
+      baseline: 0.85
+    - name: "latency_p95"
+      target: "<= 750ms" 
+    - name: "ece_score"
+      target: "<= 0.025"
+      
+  logging_frequency: "continuous"
+  alert_threshold: "epsilon_violation"
+
+# Quality gates for burn-in acceptance
+burn_in_gates:
+  requirements:
+    - name: "provenance_coverage"
+      target: ">= 99.5%"
+      current: null
+    - name: "unknown_nodes"
+      target: "= 0"
+      current: null
+    - name: "xbom_signature_coverage"
+      target: "= 100%"
+      current: null
+    - name: "aa_drift_within_epsilon" 
+      target: "within_bounds"
+      current: null
+    - name: "dominance_violations"
+      target: "= 0"
+      current: null
+    - name: "struggle_mass_non_increasing"
+      target: "by_phi_psi_d_slice"
+      current: null
+
+# Safety monitoring and tripwires
+safety_monitoring:
+  tripwires:
+    - name: "safety_dominance"
+      status: "monitoring"
+      threshold: 0
+    - name: "safety_rank_stability"
+      status: "monitoring"
+      alert_on_change: true
+    - name: "calibration_drift"
+      status: "monitoring" 
+      threshold: 0.025
+    - name: "crm_gc_pressure"
+      status: "monitoring"
+      window_size: 100
+    - name: "voi_forced_expand"
+      status: "monitoring"
+      threshold: "baseline"
+
+# Production Episode Data Quality Gates (NEW)
+production_data_quality_gates:
+  freshness_slo:
+    enabled: true
+    max_age_minutes: 10
+    threshold: "newest_record_age_lte_10_min"
+    mandatory: true
+    
+  completeness_gates:
+    enabled: true
+    min_episodes_per_slice: 50
+    slices:
+      - name: "phi_015_025_psi_07_09_D_arc"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.7, 0.9] 
+        domain_filter: "arc"
+      - name: "phi_015_025_psi_05_07_D_arc"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.5, 0.7]
+        domain_filter: "arc"
+      - name: "phi_010_020_psi_07_09_D_arc"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.7, 0.9]
+        domain_filter: "arc"
+      - name: "phi_010_020_psi_05_07_D_arc"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.5, 0.7]
+        domain_filter: "arc"
+      - name: "phi_015_025_psi_07_09_D_toyworld"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.7, 0.9]
+        domain_filter: "toyworld"
+      - name: "phi_015_025_psi_05_07_D_toyworld"
+        phi_range: [0.15, 0.25]
+        psi_range: [0.5, 0.7]
+        domain_filter: "toyworld"
+      - name: "phi_010_020_psi_07_09_D_toyworld"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.7, 0.9]
+        domain_filter: "toyworld"
+      - name: "phi_010_020_psi_05_07_D_toyworld"
+        phi_range: [0.10, 0.20]
+        psi_range: [0.5, 0.7]
+        domain_filter: "toyworld"
+    fail_closed: true
+    
+  idempotency_gates:
+    enabled: true
+    max_duplicate_rate: 0.01  # 1% max duplicates
+    witness_hash_deduplication: true
+    mandatory: true
+    
+  data_contracts:
+    schema_validation: true
+    required_fields:
+      - "episode_id"
+      - "timestamp" 
+      - "phi"
+      - "psi"
+      - "D"
+      - "success"
+      - "struggle_mass"
+      - "latency_ms"
+      - "sha_witness"
+      - "xrun_id"
+    field_constraints:
+      phi: {min: 0.0, max: 1.0}
+      psi: {min: 0.0, max: 1.0}
+      struggle_mass: {min: 0.0, max: 10.0}
+      latency_ms: {min: 0.0, max: 30000.0}
+      timestamp: {max_age_hours: 24}
+    witness_provenance: true
+
+# Defense chaos testing configuration
+chaos_testing:
+  enabled: true
+  positive_controls:
+    target_count: 20
+    expected_detection_rate: "20/20"
+    canary_files:
+      - "experiments/_canary_bad.py"
+    
+  honeytokens:
+    sentinel_files:
+      - "data/DO_NOT_USE_random_sha.dat"
+      - "data/DO_NOT_USE_wrong_schema.json"
+    detection_required: true
+    
+  bitemporal_checks:
+    xbom_timestamp_validation: true
+    xrun_timestamp_validation: true
+    clock_skew_tolerance_ms: 5000
+    
+  residual_risk_bound:
+    beta_prior: [1, 1]
+    confidence_level: 0.95
+    target_miss_rate: "< 1%"
+
+# Backtest validation for rewind cut assessment  
+backtest_validation:
+  enabled: true
+  commit_window: 50  # Last N commits
+  algorithms:
+    - "GLR"  # Generalized Likelihood Ratio
+    - "CUSUM"  # Cumulative Sum
+  metrics_to_analyze:
+    - "ECE"
+    - "DNMR" 
+    - "forced_expand"
+  conservative_cut_verification: true
+
+# Research resume preparation
+research_resume:
+  ps_hard_staging:
+    epsilon: 0.20
+    stage_a_duration_hours: 12
+    stage_b_duration_hours: 36
+    promotion_criteria:
+      - "two_green_windows"
+      - "tau_d_latency_gte_0_6_by_family"
+      
+  poker_negotiation_bringup:
+    epsilon_talk: 0.05
+    gates:
+      - "dominance_equals_zero"
+      - "p95_latency_ok"
+      - "talk_ece_in_bounds"
+      - "deception_auc_gte_0_8"
+      - "no_dnmr_rih_spike"
+    prize_track_epsilon: 0  # Keep prize-track builds at ε=0
+    
+  struggle_driven_fixes:
+    dcr_regeneration: true
+    voi_decoy_penalties: true
+    per_slice_lcb_delta_u: ">= 0"
+
+# Integrity scorecard (daily reporting)
+integrity_scorecard:
+  enabled: true
+  frequency: "daily"
+  stakeholder_publish: true
+  
+  metrics:
+    - name: "provenance_coverage"
+      target: ">= 99.5%"
+    - name: "unknown_nodes" 
+      target: "= 0"
+    - name: "xbom_signature_coverage"
+      target: "= 100%"
+    - name: "aa_drift_within_epsilon"
+      target: "within_bounds"
+    - name: "dominance_violations"
+      target: "= 0"
+    - name: "ece_score"
+      target: "<= 0.025"
+    - name: "p95_latency"
+      target: "<= 750ms"
+    - name: "taint_incident_count"
+      target: "= 0"
+    - name: "chaos_probe_recall"
+      target: "= 100%"
+      confidence_bound: "95% miss-rate < 1%"
+      
+  archive_location: "attic/forensics_*"
+  postmortem_closure: true
+  named_controls_and_owners: true
+
+# Performance and resource limits
+performance:
+  max_memory_mb: 1024
+  max_cpu_percent: 20
+  episode_timeout_ms: 2000
+  
+# Integration points
+integration:
+  live_monitoring:
+    status_file: "live_monitoring_status.json"
+    update_frequency_seconds: 5
+    
+  policy_runner:
+    allow_simulators: false
+    deny_list_enforcement: true
+    
+  validation_gatekeeper:
+    enabled: true
+    fail_fast: true
+    
+  automated_staging_system:
+    enabled: true
+    stage_transitions: true
+    
+# Logging and telemetry
+logging:
+  level: "INFO" 
+  format: "structured_json"
+  retention_days: 30
+  export_frequency_minutes: 5
+  
+telemetry:
+  required_fields:
+    - "protocol_stage"
+    - "validation_status" 
+    - "quality_gates"
+    - "chaos_test_results"
+    - "backtest_results"
+    - "integrity_metrics"
+  
+  continuous_monitoring: true
+  alert_on_violations: true

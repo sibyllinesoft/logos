@@ -1,0 +1,1 @@
+import mock_data\nprint('Forbidden import')

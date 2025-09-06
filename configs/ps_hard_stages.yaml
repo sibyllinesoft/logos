@@ -1,0 +1,42 @@
+ps_hard_staging:
+  epsilon: 0.2
+  promotion_requirements:
+    tau_d_latency_gte_0_6_by_family:
+      description: "Tau(D, latency) \u2265 0.6 by family"
+      metric: tau_correlation
+      scope: by_family
+      threshold: 0.6
+    two_green_windows:
+      description: Two consecutive 12-hour windows with all metrics green
+      required_consecutive_windows: 2
+      window_duration_hours: 12
+  stages:
+    stage_a:
+      duration_hours: 12
+      epsilon: 0.2
+      mode: shadow_only
+      name: ps_hard_stage_a
+      promotion_criteria:
+      - two_green_windows
+      - tau_d_latency_gte_0_6_by_family
+      safety_gates:
+      - dominance_equals_zero
+      - p95_latency_ok
+      - ece_within_bounds
+      theta_frozen: true
+    stage_b:
+      duration_hours: 36
+      epsilon: 0.2
+      max_accepts_per_12h: 1
+      mode: guarded_production
+      name: ps_hard_stage_b
+      promotion_criteria:
+      - two_green_windows
+      - tau_d_latency_gte_0_6_by_family
+      safety_gates:
+      - dominance_equals_zero
+      - p95_latency_ok
+      - ece_within_bounds
+      - no_performance_degradation
+      theta_frozen: false
+      theta_radius_percent: 1.5
