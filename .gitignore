@@ -67,6 +67,10 @@ data/
 !.env.example
 !.env.template
 
+# === Runtime/Live Files ===
+# Live monitoring status - updated continuously by running systems
+live_monitoring_status.json
+
 # === Keep Important Files ===
 # Keep configuration examples and templates
 !*.example
