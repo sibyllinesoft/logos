@@ -90,33 +90,19 @@ class RootReorganizer:
             dir_path.mkdir(parents=True, exist_ok=True)
             logger.info(f"📁 Created directory: {directory}")
     
+    def is_file_tracked(self, file_path: Path) -> bool:
+        """Check if a file is tracked by git"""
+        try:
+            self.run_git_command(["ls-files", "--error-unmatch", str(file_path)])
+            return True
+        except subprocess.CalledProcessError:
+            return False
+    
     def move_files(self):
         """Execute the main file reorganization"""
         
         moves = [
-            # Python files
-            ("launch_human_learning_canary.py", "scripts/launch_human_learning_canary.py"),
-            
-            # Documentation - Implementation guides
-            ("STEP8_ENVIRONMENT_PINNING.md", "docs/implementation/"),
-            ("STEP9_TRUSTED_DATA.md", "docs/implementation/"),
-            ("STEP10_CLEANROOM_REBUILD.md", "docs/implementation/"),
-            ("STEP11_CICD_HARDENING.md", "docs/implementation/"),
-            ("STEP12_DOCUMENTATION_AUDIT.md", "docs/implementation/"),
-            ("STEP13_DEFINITION_OF_DONE.md", "docs/implementation/"),
-            
-            # Documentation - Analysis
-            ("PROOF_SYSTEM_PERFORMANCE_ANALYSIS.md", "docs/analysis/"),
-            ("uplift_analysis_appendix.md", "docs/analysis/"),
-            
-            # Documentation - Operations  
-            ("ROOT_CLEANUP_PLAN.md", "docs/operations/"),
-            ("ROLLBACK_PLAN.md", "docs/operations/"),
-            
-            # CI Configuration
-            ("docker-compose.ci.yml", "infra/ci/"),
-            
-            # Runtime artifacts
+            # Runtime artifacts (may be untracked/ignored)
             ("live_monitoring_status.json", "monitoring/live/"),
         ]
         
@@ -136,16 +122,25 @@ class RootReorganizer:
             # Ensure destination directory exists
             dest_path.parent.mkdir(parents=True, exist_ok=True)
             
-            # Use git mv for proper tracking
-            try:
-                self.run_git_command(["mv", str(source_path), str(dest_path)])
-                logger.info(f"📦 Moved: {source} → {dest}")
-            except subprocess.CalledProcessError as e:
-                logger.error(f"Failed to move {source}: {e}")
-                # Fall back to regular move + git add
+            # Check if file is tracked by git
+            if self.is_file_tracked(source_path):
+                # Use git mv for tracked files
+                try:
+                    self.run_git_command(["mv", str(source_path), str(dest_path)])
+                    logger.info(f"📦 Moved (git): {source} → {dest}")
+                except subprocess.CalledProcessError as e:
+                    logger.error(f"Failed to git move {source}: {e}")
+                    # Fall back to regular move + git add
+                    shutil.move(str(source_path), str(dest_path))
+                    try:
+                        self.run_git_command(["add", str(dest_path)])
+                        logger.info(f"📦 Moved (fallback): {source} → {dest}")
+                    except subprocess.CalledProcessError:
+                        logger.info(f"📦 Moved (untracked): {source} → {dest}")
+            else:
+                # File is untracked/ignored - just move it
                 shutil.move(str(source_path), str(dest_path))
-                self.run_git_command(["add", str(dest_path)])
-                logger.info(f"📦 Moved (fallback): {source} → {dest}")
+                logger.info(f"📦 Moved (untracked): {source} → {dest}")
     
     def handle_special_files(self):
         """Handle special cases and cleanup"""
