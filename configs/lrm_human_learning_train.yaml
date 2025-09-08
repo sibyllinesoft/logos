@@ -1,0 +1,183 @@
+# LRM Training with Human-Learning Scheduler Configuration
+# Phase 2: Neural parameter training guided by curriculum
+#
+# Based on TODO.md: "one θ accept / 12 h (radius ≈1.5%/knob) with the same struggle-guardrails"
+
+experiment:
+  name: "lrm_human_learning_training"
+  version: "phase_2"  
+  description: "LRM neural training with human-learning curriculum scheduler"
+  
+  # Neural training parameters (θ unfrozen)
+  theta_frozen: false               # Enable neural parameter updates
+  theta_accept_frequency: "12h"     # One θ accept per 12 hours
+  theta_update_radius: 0.015        # 1.5% radius per parameter knob
+  
+  # Epsilon maintained from Phase 1
+  epsilon: 0.20                     # ε=0.20 maintained per TODO.md
+  
+  # Training schedule
+  duration_hours: 24                # Extended training window
+  curriculum_guided: true           # Use human-learning scheduler
+
+# Model configuration
+model:
+  architecture: "lrm_v5"
+  
+  # Gradient isolation (per system invariants)
+  frozen_components:
+    - "encoder"                     # E parameters frozen
+    - "decoder"                     # D parameters frozen  
+    - "oracle_adapters"             # Oracle adapters frozen
+  
+  trainable_components:
+    - "planner"                     # LRM planner parameters only
+    - "voi_head"                    # Value of Information head
+  
+  # Parameter update constraints
+  parameter_constraints:
+    max_gradient_norm: 1.0          # Gradient clipping
+    learning_rate: 0.0003           # Conservative learning rate
+    update_frequency: "per_batch"   # Update frequency
+    warmup_steps: 100               # Warm-up period
+
+# Human-learning scheduler integration  
+curriculum:
+  scheduler_type: "human_learning"
+  
+  # Desirable difficulty targeting
+  target_recall: 0.67               # z* = target recall probability
+  recall_bandwidth: 0.12            # σ = standard deviation for Gaussian
+  review_budget: 0.4                # Max fraction of steps for review
+  
+  # Domain weights for periodization (12h cycle)
+  base_domain_weights:
+    arc: 0.3
+    proofs: 0.2  
+    ps_hard: 0.3
+    talk: 0.1
+    poker: 0.1
+  
+  # Interleaving constraints
+  max_consecutive_per_domain: 1
+  max_domain_share_per_batch: 0.4
+  
+  # Spacing parameters
+  min_lag_seed_by_rung:
+    easy: 1800      # 30 min
+    medium: 3600    # 60 min
+    hard: 5400      # 90 min
+  
+  # VOI integration
+  voi_weight: 1.0                   # Weight for VOI in w_s calculation
+  skill_selection_k: 3              # Top-K skills per batch
+
+# Training data
+data:
+  # Generate episodes on-the-fly using curriculum
+  live_generation: true
+  batch_size: 16
+  episodes_per_batch: 8
+  
+  # Teacher trace targets  
+  primary_target: "teacher_action"  # state_ir → teacher action
+  auxiliary_target: "delta_risk"    # state_ir → delta_risk
+  sample_weighting: "delta_risk"    # Weight by delta_risk
+  
+  # Grammar constraints
+  grammar_constrained: true         # Enforce S-expression grammar
+  ir_validation: true               # Validate IR at generation
+
+# Quality gates (same struggle-guardrails from Phase 1)
+quality_gates:
+  mandatory:
+    # Core safety constraints  
+    dominance_violations: 0         # Exactly 0 dominance violations
+    ece_threshold: 0.025           # ECE ≤ 0.025
+    p95_latency_ms: 750            # p95 latency ≤ 750 ms
+    
+    # Training-specific gates
+    gradient_explosion: false       # No gradient explosion
+    nan_detection: true            # Detect NaN/Inf in training
+    shape_invariants: true         # Validate tensor shapes
+    
+  training_gates:
+    # Learning progress validation
+    loss_convergence: true          # Loss should decrease
+    skill_improvement: true         # Skills should improve over time
+    recall_calibration: true       # Recall model stays calibrated
+    
+    # Curriculum health
+    scheduler_balance: true         # Domain balance maintained
+    interleaving_violations: 0      # No interleaving violations
+
+# Monitoring and logging
+monitoring:
+  # Neural training metrics
+  track_gradients: true
+  track_parameters: true
+  track_loss_components: true
+  
+  # Curriculum metrics  
+  track_skill_selection: true
+  track_recall_predictions: true
+  track_domain_balance: true
+  
+  # Real-time alerts
+  gradient_monitoring: true
+  loss_spike_detection: true
+  gpu_utilization_tracking: true
+
+# Hardware configuration
+hardware:
+  device: "cuda"                    # Use GPU
+  mixed_precision: true             # Enable mixed precision training
+  gradient_checkpointing: false     # Memory vs compute tradeoff
+  
+  # Resource limits
+  max_gpu_memory: 0.8               # 80% GPU memory utilization
+  num_workers: 4                    # DataLoader workers
+
+# Output and checkpointing
+output:
+  model_save_path: "artifacts/models/lrm_human_learning"
+  checkpoint_frequency: "1h"        # Save every hour
+  log_frequency: 100                # Log every 100 steps
+  
+  # Artifacts
+  save_episode_traces: true         # Save generated episodes
+  save_skill_evolution: true       # Track skill progression
+  save_curriculum_decisions: true  # Log scheduling decisions
+
+# Integration settings
+integration:
+  episode_emitter: "scripts.episode_emitter:RealEpisodeGenerator"
+  scheduler: "curriculum.learning_scheduler:HumanLearningScheduler"
+  validator: "simulator.validator:BlackwellValidator"
+  cost_ledger: "simulator.cost_ledger:CostLedger"
+  
+  # Binding witness requirements (production ready)
+  binding_witness_fields:
+    - "impl_resolved"
+    - "config_sha"  
+    - "wheel_sha"
+    - "image_sha"
+    - "inbox_path"
+    
+  # Development bypass OFF (production)
+  dev_bypass_enabled: false
+
+# Safety and fallback
+safety:
+  # Emergency stops
+  max_consecutive_failures: 5      # Stop after 5 consecutive failures
+  loss_spike_threshold: 2.0        # Stop if loss spikes 2x
+  
+  # Automatic rollback
+  checkpoint_rollback: true        # Rollback to last good checkpoint
+  parameter_reset: true            # Reset parameters if training fails
+  
+  # Guardrails
+  blackwell_validation: true       # Enforce Blackwell dominance  
+  budget_enforcement: true         # Enforce cost budgets
+  grammar_validation: true         # Validate S-expression grammar

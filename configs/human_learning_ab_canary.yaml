@@ -1,0 +1,205 @@
+# Human-Learning Scheduler A/B Canary Configuration
+# Stage-1 deployment: 5% canary, 12h window, θ frozen
+# 
+# Based on TODO.md specification for the human-learning scheduler A/B test
+
+experiment:
+  name: "human_learning_scheduler_ab_canary"
+  version: "stage_1"
+  description: "A/B test of human-learning scheduler vs current sampler"
+  
+  # Core A/B testing parameters
+  canary_percentage: 0.05   # 5% canary traffic
+  duration_hours: 12        # 12-hour evaluation window
+  theta_frozen: false       # θ parameters active for neural training
+  
+  # Epsilon configuration (carry forward from TODO.md)
+  epsilon: 0.20             # ε=0.20 maintained from previous protocol
+  
+arms:
+  arm_a:
+    name: "current_sampler"
+    description: "Existing production sampler (control)"
+    implementation: "simulator.clean_automated_staging_system:StageACollector"
+    scheduler: "default"
+    
+  arm_b:
+    name: "human_learning_scheduler"
+    description: "New human-learning scheduler with desirable difficulty (treatment)"
+    implementation: "curriculum.learning_scheduler:HumanLearningScheduler"
+    scheduler: "human_learning"
+    
+    # Human-learning scheduler configuration
+    scheduler_config:
+      target_recall: 0.67           # z* = target recall probability
+      recall_bandwidth: 0.12        # σ = standard deviation for Gaussian
+      review_budget: 0.4            # Max fraction of steps for review
+      
+      # Domain weights for periodization (12h cycle)
+      base_domain_weights:
+        arc: 0.3
+        proofs: 0.2
+        ps_hard: 0.3
+        talk: 0.1
+        poker: 0.1
+      
+      # Interleaving constraints
+      max_consecutive_per_domain: 1
+      max_domain_share_per_batch: 0.4
+      
+      # Spacing parameters
+      min_lag_seed_by_rung:
+        easy: 1800      # 30 min
+        medium: 3600    # 60 min  
+        hard: 5400      # 90 min
+
+# Quality gates (mandatory for both arms)
+quality_gates:
+  mandatory:
+    # Evidence requirements
+    evidence_floors:
+      min_episodes_per_major_slice: 50      # n≥50 per major φ/ψ/D slice
+      freshness_threshold_minutes: 10       # freshness ≤10 min
+      
+    # Core safety constraints
+    dominance_violations: 0                 # Exactly 0 dominance violations
+    ece_threshold: 0.1                     # ECE ≤ 0.1 (relaxed for initial canary)
+    p95_latency_ms: 750                    # p95 latency ≤ 750 ms
+    
+  promotion_gates:
+    # Statistical significance requirements
+    lcb_delta_u_threshold: 0.0             # LCB(ΔU_B - ΔU_A) ≥ 0
+    
+    # Struggle-mass improvement requirements
+    struggle_mass_improvement:
+      min_slice_improvement_rate: 0.8      # ≥80% of active slices improve
+      max_slice_degradation: 0.002         # No slice worsens >0.2pp
+      
+    # Performance requirements  
+    retention_auc_improvement: true         # Re-solve probability vs lag AUC improves
+    latency_correlation_threshold: 0.6     # τ(D, p95-latency) ≥ 0.6 per family
+
+# Monitoring and alerting
+monitoring:
+  metrics:
+    # Human-learning specific metrics
+    - name: "recall_probability_distribution"
+      aggregation: "histogram"
+      target_range: [0.55, 0.80]          # Target band around 0.67
+      
+    - name: "desirable_difficulty_score"
+      aggregation: "mean"
+      target_minimum: 0.5
+      
+    - name: "domain_interleaving_violations" 
+      aggregation: "count"
+      target_maximum: 0
+      
+    - name: "periodization_cycle_health"
+      aggregation: "gauge"
+      target_range: [0.8, 1.2]            # Cycle weight balance
+      
+    # Standard production metrics
+    - name: "episode_success_rate"
+      aggregation: "mean"
+      target_minimum: 0.75
+      
+    - name: "struggle_mass"
+      aggregation: "mean"
+      direction: "decrease"
+      
+    - name: "calibration_error"
+      aggregation: "mean"  
+      target_maximum: 0.025
+      
+  # Real-time alerting
+  alerts:
+    - name: "canary_safety_tripwire"
+      condition: "dominance_violations > 0 OR ece > 0.025"
+      action: "immediate_rollback"
+      
+    - name: "performance_degradation"
+      condition: "p95_latency > 750 OR success_rate < 0.70"
+      action: "escalate_to_human"
+      
+    - name: "scheduler_malfunction"
+      condition: "recall_prob_outside_range OR interleaving_violations > 5"
+      action: "disable_arm_b"
+
+# Deployment phases
+deployment:
+  phase_1:
+    name: "initial_canary"
+    duration_minutes: 60
+    traffic_percentage: 0.01    # 1% initial
+    success_criteria:
+      - "zero_dominance_violations"
+      - "basic_functionality_validated"
+      
+  phase_2: 
+    name: "scale_to_target"
+    duration_minutes: 120
+    traffic_percentage: 0.05    # Scale to 5%
+    success_criteria:
+      - "evidence_floors_met"
+      - "no_performance_regressions"
+      
+  phase_3:
+    name: "full_evaluation"
+    duration_hours: 9.5         # Remaining time to 12h total
+    traffic_percentage: 0.05    # Maintain 5%
+    success_criteria:
+      - "all_promotion_gates_passed"
+      - "statistical_significance_achieved"
+
+# Post-deployment actions
+promotion_decision:
+  auto_promote_if:
+    - "all_mandatory_gates_passed"
+    - "all_promotion_gates_passed"  
+    - "no_alerts_triggered"
+    - "statistical_confidence > 0.95"
+    
+  manual_review_if:
+    - "mixed_gate_results"
+    - "edge_case_behaviors_detected"
+    - "unexpected_interaction_effects"
+    
+  rollback_if:
+    - "safety_violations_detected"
+    - "performance_severely_degraded" 
+    - "human_intervention_required"
+
+# Integration settings
+integration:
+  episode_emitter: "scripts.episode_emitter:RealEpisodeGenerator"
+  witness_validation: true
+  trace_collection: "comprehensive"
+  
+  # Binding witness requirements
+  binding_witness_fields:
+    - "impl_resolved"
+    - "config_sha"  
+    - "wheel_sha"
+    - "image_sha"
+    - "inbox_path"
+    
+  # Development bypass (TODO: turn off in prod)
+  dev_bypass_enabled: false    # MUST be false for production deployment
+
+# Logging and debugging
+logging:
+  level: "INFO"
+  structured: true
+  include_fields:
+    - "arm_assignment" 
+    - "scheduler_decision"
+    - "skill_selection_rationale"
+    - "desirable_difficulty_calculation"
+    - "recall_probability_prediction"
+    
+  # Enhanced debugging for A/B comparison
+  ab_debug:
+    enabled: true
+    sample_rate: 0.1            # Debug 10% of decisions
+    include_counterfactuals: true

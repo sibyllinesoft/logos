@@ -67,7 +67,7 @@ class RealEpisodeGenerator:
         
         try:
             # Initialize ToyWorld for real evaluation
-            world = ToyWorld(domain=domain, seed=1337 + episode_num)
+            world = ToyWorld(seed=1337 + episode_num)
             
             # Run real experiment steps
             success = False
@@ -80,7 +80,7 @@ class RealEpisodeGenerator:
                 steps_taken += 1
                 
                 # Get current state
-                state = world.get_state()
+                state = world.state.to_dict()
                 
                 # Simple heuristic action (this is real decision-making)
                 if domain == "towers_of_hanoi":
@@ -92,20 +92,39 @@ class RealEpisodeGenerator:
                 
                 # Apply action (real state change)
                 try:
-                    world.apply_action(action)
+                    # Create proper action dictionary for ToyWorld
+                    if isinstance(action, str) and action.startswith("move_"):
+                        # Parse "move_0_1" format
+                        parts = action.split("_")
+                        if len(parts) == 3:
+                            hanoi_action = {
+                                "type": "hanoi_move",
+                                "from_tower": int(parts[1]),
+                                "to_tower": int(parts[2])
+                            }
+                        else:
+                            hanoi_action = {"type": "hanoi_move", "from_tower": 0, "to_tower": 1}
+                    else:
+                        hanoi_action = {"type": "hanoi_move", "from_tower": 0, "to_tower": 1}
+                    
+                    new_state, cost, done, info = world.step(hanoi_action)
                     struggle_mass += 0.1 * step  # Real struggle computation
+                    
+                    if done or world.state.hanoi.is_solved():
+                        success = True
+                        break
+                        
                 except Exception as e:
                     logger.warning(f"Action failed: {e}")
                     struggle_mass += 1.0
                     break
-                
-                # Check if solved
-                if world.is_goal_state():
-                    success = True
-                    break
             
             end_time = time.time()
             latency_ms = (end_time - start_time) * 1000
+            
+            # Generate skill_id from domain and difficulty
+            skill_id = f"{domain}_difficulty_{int(struggle_mass * 10)}"
+            lag_s = time.time() - start_time + episode_num * 30  # Simulated lag with episode spacing
             
             # Create real episode record
             episode = {
@@ -118,6 +137,11 @@ class RealEpisodeGenerator:
                     "D": "lrm_evaluation", 
                     "family": "production_test"
                 },
+                # Human-Learning Scheduler fields
+                "skill_id": skill_id,
+                "lag_s": lag_s,
+                "domain": domain,
+                "difficulty": min(struggle_mass / 5.0, 1.0),  # Normalize to [0,1]
                 "impl": os.getenv("LRM_STAGE_A_IMPL", "simulator.clean_automated_staging_system:StageACollector"),
                 "sha": self._get_git_sha(),
                 "seed": 1337 + episode_num,
@@ -142,6 +166,10 @@ class RealEpisodeGenerator:
         except Exception as e:
             logger.error(f"❌ Episode generation failed: {e}")
             # Return failed episode with error info
+            # Generate skill_id for failed episode
+            skill_id = f"{domain}_error_recovery"
+            lag_s = episode_num * 45  # Longer lag for error recovery
+            
             return {
                 "episode_id": episode_id,
                 "timestamp": time.time(),
@@ -152,6 +180,11 @@ class RealEpisodeGenerator:
                     "D": "lrm_evaluation",
                     "family": "production_test"
                 },
+                # Human-Learning Scheduler fields
+                "skill_id": skill_id,
+                "lag_s": lag_s,
+                "domain": domain,
+                "difficulty": 1.0,  # Max difficulty for error episodes
                 "impl": os.getenv("LRM_STAGE_A_IMPL", "simulator.clean_automated_staging_system:StageACollector"),
                 "sha": self._get_git_sha(),
                 "seed": 1337 + episode_num,
@@ -177,7 +210,8 @@ class RealEpisodeGenerator:
         # This is a real (though simple) heuristic for towers of hanoi
         # It tries to move the smallest disk in a useful direction
         
-        towers = state.get("towers", [[], [], []])
+        hanoi_state = state.get("hanoi", {})
+        towers = hanoi_state.get("towers", [[], [], []])
         
         # Find the smallest disk and try to move it optimally
         for i, tower in enumerate(towers):

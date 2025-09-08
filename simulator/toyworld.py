@@ -398,6 +398,21 @@ class ToyWorld:
 
         return best_action
 
+    def sample_valid_action(self) -> Optional[Dict[str, Any]]:
+        """
+        Sample a random valid action from the current state.
+        
+        Returns:
+            Random valid action, or None if no valid actions available
+        """
+        valid_actions = self.get_valid_actions()
+        if not valid_actions:
+            return None
+        
+        # Sample random action using the world's RNG for determinism
+        action_idx = self.rng.randint(0, len(valid_actions))
+        return valid_actions[action_idx]
+
     def reset(self, seed: Optional[int] = None) -> ToyWorldState:
         """Reset environment to initial state."""
         if seed is not None:
